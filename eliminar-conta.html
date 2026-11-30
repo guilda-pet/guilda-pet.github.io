@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eliminar conta · Guilda Pet</title>
+<meta name="description" content="Pedir a eliminação da tua conta Guilda Pet e dos dados associados.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/GuildaPet003.png">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./"><span class="brand-logo"><img src="assets/GuildaPet003.png" alt=""></span><span class="brand-name">Guilda Pet</span></a>
+    <h1>Eliminar conta</h1>
+    <p>Pede aqui a eliminação da tua conta, mesmo sem a app instalada.</p>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <h3 style="margin-top:0;">O que acontece</h3>
+    <ol class="steps">
+      <li>A conta fica <b>suspensa</b> de imediato: deixas de conseguir entrar, e o teu perfil público, os teus pets e os teus alertas deixam de estar visíveis.</li>
+      <li>Durante <b>30 dias</b> podes pedir a recuperação para <a href="mailto:guildapet@proton.me">guildapet@proton.me</a>.</li>
+      <li>Passados os 30 dias, apagamos <b>de vez</b> o perfil, os pets, a agenda, os alertas, as fotos e a conta (incluindo a ligação ao Google ou à Microsoft).</li>
+      <li>Fica só um registo técnico do pedido (identificador interno e datas, sem dados pessoais) e o mínimo que a lei obrigue a conservar. Detalhes na <a href="privacidade.html">Política de privacidade</a>.</li>
+    </ol>
+    <p class="hint">Na app: Definições › Conta › Eliminar conta.</p>
+  </div>
+
+  <div class="card">
+    <!-- Passo 1: email -->
+    <div id="step-email">
+      <h3 style="margin-top:0;">1. Confirma que a conta é tua</h3>
+      <p class="hint">Enviamos um código para o email da conta (também funciona se entras com Google ou Microsoft).</p>
+      <label for="email">Email da conta</label>
+      <input id="email" type="email" autocomplete="email" inputmode="email" placeholder="o.teu@email.pt">
+      <button class="btn" id="btn-send" type="button">Enviar código</button>
+    </div>
+
+    <!-- Passo 2: código -->
+    <div id="step-code" class="hidden">
+      <h3 style="margin-top:0;">2. Escreve o código</h3>
+      <p class="hint" id="code-hint">Se existir uma conta com este email, enviámos-lhe um código. Vê também a pasta de spam.</p>
+      <label for="code">Código recebido</label>
+      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456">
+      <button class="btn" id="btn-verify" type="button">Confirmar código</button>
+      <p class="hint"><a href="#" id="link-restart">Usar outro email</a></p>
+    </div>
+
+    <!-- Passo 3: confirmação final -->
+    <div id="step-confirm" class="hidden">
+      <h3 style="margin-top:0;">3. Confirmar eliminação</h3>
+      <p>Conta: <b id="confirm-email"></b></p>
+      <label for="typed">Escreve ELIMINAR para confirmar</label>
+      <input id="typed" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ELIMINAR">
+      <button class="btn danger" id="btn-delete" type="button" disabled>Eliminar a minha conta</button>
+    </div>
+
+    <!-- Fim -->
+    <div id="step-done" class="hidden">
+      <h3 style="margin-top:0;">Pedido registado</h3>
+      <p id="done-text">A tua conta está suspensa e será apagada de vez daqui a 30 dias.</p>
+      <p>Se mudares de ideias até lá, escreve para <a href="mailto:guildapet@proton.me">guildapet@proton.me</a>.</p>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </div>
+</main>
+<footer>
+  <p><a href="./">Início</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a> · Contacto: <a href="mailto:guildapet@proton.me">guildapet@proton.me</a></p>
+</footer>
+
+<script>
+// Valores PÚBLICOS do projecto (os mesmos da app): endereço e chave anónima.
+// A eliminação só acontece com a sessão do próprio, obtida pelo código do email.
+var SB_URL  = 'https://hkttsiuyfiseqzfouzbl.supabase.co';
+var SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhrdHRzaXV5ZmlzZXF6Zm91emJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTAxMDgsImV4cCI6MjA5NDE4NjEwOH0.8RSjjvZ3HisrkQVLYutA5p8EexYlCOz6mByb7m7y-MA';
+
+var $ = function(id) { return document.getElementById(id); };
+var state = { email: '', token: '' };
+
+function show(step) {
+  ['step-email', 'step-code', 'step-confirm', 'step-done'].forEach(function(s) { $(s).classList.toggle('hidden', s !== step); });
+  msg('');
+}
+function msg(text, kind) {
+  var m = $('msg');
+  m.textContent = text || '';
+  m.className = 'msg' + (text ? ' ' + (kind || 'err') : '');
+}
+function busy(btn, on, label) {
+  btn.disabled = on;
+  if (label) btn.textContent = label;
+}
+async function api(path, body, token) {
+  var res = await fetch(SB_URL + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SB_ANON, Authorization: 'Bearer ' + (token || SB_ANON) },
+    body: JSON.stringify(body || {}),
+  });
+  var data = null;
+  try { data = await res.json(); } catch (e) {}
+  return { ok: res.ok, status: res.status, data: data };
+}
+
+$('btn-send').onclick = async function() {
+  var email = $('email').value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg('Escreve um email válido.'); return; }
+  busy(this, true, 'A enviar…');
+  try {
+    var r = await api('/auth/v1/otp', { email: email, create_user: false });
+    // Não se revela se a conta existe: a mensagem é a mesma nos dois casos.
+    if (r.status === 429) { msg('Demasiados pedidos seguidos. Espera um minuto e tenta outra vez.'); return; }
+    state.email = email;
+    show('step-code');
+  } catch (e) {
+    msg('Sem ligação. Verifica a internet e tenta outra vez.');
+  } finally {
+    busy(this, false, 'Enviar código');
+  }
+};
+
+$('btn-verify').onclick = async function() {
+  var code = $('code').value.replace(/\s+/g, '');
+  if (!/^\d{6,10}$/.test(code)) { msg('O código tem só algarismos (normalmente 6).'); return; }
+  busy(this, true, 'A confirmar…');
+  try {
+    var r = await api('/auth/v1/verify', { type: 'email', email: state.email, token: code });
+    if (!r.ok || !r.data || !r.data.access_token) {
+      var t = ((r.data && (r.data.msg || r.data.error_description || r.data.message)) || '').toLowerCase();
+      if (t.indexOf('banned') > -1) msg('Esta conta já está em eliminação. Para a recuperar, escreve para guildapet@proton.me.');
+      else msg('Código inválido ou expirado. Pede um novo código.');
+      return;
+    }
+    state.token = r.data.access_token;
+    $('confirm-email').textContent = state.email;
+    show('step-confirm');
+  } catch (e) {
+    msg('Sem ligação. Verifica a internet e tenta outra vez.');
+  } finally {
+    busy(this, false, 'Confirmar código');
+  }
+};
+
+$('typed').oninput = function() {
+  $('btn-delete').disabled = this.value.trim().toUpperCase() !== 'ELIMINAR';
+};
+
+$('btn-delete').onclick = async function() {
+  if ($('typed').value.trim().toUpperCase() !== 'ELIMINAR') return;
+  busy(this, true, 'A registar…');
+  try {
+    var r = await api('/functions/v1/account-delete', { source: 'web' }, state.token);
+    if (!r.ok || !r.data || !r.data.ok) {
+      msg((r.data && r.data.error) || 'Não foi possível registar o pedido. Tenta outra vez.');
+      busy(this, false, 'Eliminar a minha conta');
+      return;
+    }
+    var when = '';
+    try { when = new Date(r.data.purgeAfter).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
+    $('done-text').textContent = 'A tua conta está suspensa e será apagada de vez' + (when ? ' a ' + when : ' daqui a 30 dias') + '.';
+    state.token = '';
+    show('step-done');
+  } catch (e) {
+    msg('Sem ligação. Verifica a internet e tenta outra vez.');
+    busy(this, false, 'Eliminar a minha conta');
+  }
+};
+
+$('link-restart').onclick = function(e) { e.preventDefault(); $('code').value = ''; show('step-email'); };
+</script>
+</body>
+</html>
