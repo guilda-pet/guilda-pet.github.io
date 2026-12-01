@@ -1,41 +1,27 @@
 /* Guilda Pet — páginas públicas (GitHub Pages).
-   rev 2 · 06/12/2026 · tons pastel, pesos leves (negrito só nos destaques), logótipo oficial (escudo). */
+   rev 3 · 07/12/2026 · sempre claro, aberto e alegre (sem castanhos): branco, céu, pêssego e pastéis
+   variados; texto cinzento-azulado neutro; negrito só nos destaques; logótipo horizontal oficial. */
 :root {
-  --brand: #E0694A;            /* laranja da marca, para links e acentos */
-  --brand-soft: #FCE7DE;       /* pastel do laranja */
-  --top: linear-gradient(160deg, #FFF1EA 0%, #FFE6DA 55%, #FDE0D3 100%);
-  --bg: #FFFBF8;
+  color-scheme: light;
+  --brand: #E8613F;            /* laranja da marca — links e botões */
+  --top: linear-gradient(135deg, #FFF4EE 0%, #FFFFFF 45%, #EEF6FF 100%);
+  --bg: #FFFFFF;
+  --bg-soft: #F7FAFD;
   --card: #FFFFFF;
-  --text: #3A302B;
-  --text2: #7A6C65;
-  --line: #F1E5DE;
-  --shadow: 0 6px 20px rgba(150, 90, 60, .06);
-  --gold-soft: #FFF3D1;
-  --gold-line: #F2D88A;
-  --ok: #2E8B57;
-  --err: #C4553B;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --brand: #F29B80;
-    --brand-soft: #3A2C27;
-    --top: linear-gradient(160deg, #2E2623 0%, #2A2320 100%);
-    --bg: #211D1B;
-    --card: #2A2522;
-    --text: #F1E9E4;
-    --text2: #BFB1A9;
-    --line: #3A332F;
-    --shadow: none;
-    --gold-soft: #3A3324;
-    --gold-line: #6E5C2E;
-    --ok: #6FCB95;
-    --err: #F0957F;
-  }
+  --text: #1F2937;             /* cinzento-azulado escuro (nunca castanho) */
+  --text2: #5B6675;
+  --line: #E7EDF3;
+  --shadow: 0 6px 22px rgba(30, 60, 100, .06);
+  --peach: #FFE8DE; --mint: #DFF6EC; --sky: #E1EFFF; --lilac: #EEE6FF; --lemon: #FFF4CC; --rose: #FFE3EC;
+  --gold-soft: #FFF8DF;
+  --gold-line: #F4D98A;
+  --ok: #1F8A5B;
+  --err: #D14B32;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 body {
-  background: var(--bg); color: var(--text);
+  background: var(--bg-soft); color: var(--text);
   font: 400 16px/1.65 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-text-size-adjust: 100%;
 }
@@ -47,7 +33,7 @@ a { color: var(--brand); }
 .brand-logo img { width: 40px; height: 40px; object-fit: contain; }
 .brand-name { font-weight: 800; font-size: 19px; letter-spacing: -.1px; }
 .brand-lockup { height: 46px; width: auto; display: block; }
-.top h1 { margin: 18px 0 4px; font-size: 26px; line-height: 1.25; font-weight: 800; }
+.top h1 { margin: 18px 0 4px; font-size: 26px; line-height: 1.25; font-weight: 800; color: var(--text); }
 .top p { margin: 0; color: var(--text2); font-weight: 400; }
 main { padding: 24px 16px 8px; }
 .card {
@@ -80,8 +66,8 @@ input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
 .btn[disabled] { opacity: .55; cursor: default; }
 .hint { color: var(--text2); font-size: 14px; margin: 6px 0 0; }
 .msg { margin-top: 14px; padding: 12px 14px; border-radius: 12px; font-weight: 600; display: none; }
-.msg.err { display: block; background: rgba(196,85,59,.1); color: var(--err); }
-.msg.ok  { display: block; background: rgba(46,139,87,.1); color: var(--ok); }
+.msg.err { display: block; background: rgba(209,75,50,.08); color: var(--err); }
+.msg.ok  { display: block; background: rgba(31,138,91,.08); color: var(--ok); }
 .steps { margin: 0; padding-left: 20px; }
 .steps li { margin-bottom: 6px; }
 .hidden { display: none !important; }
@@ -89,29 +75,35 @@ footer { padding: 8px 16px 32px; color: var(--text2); font-size: 14px; }
 footer a { color: var(--text2); }
 
 /* ── Página de apresentação ── */
-.hero { padding: 30px 16px 32px; }
+.hero { padding: 30px 16px 34px; }
 .hero h1 { font-size: 31px; margin-top: 24px; }
 .hero p { font-size: 17px; }
 .hero .hero-note { margin-top: 14px; font-size: 14.5px; color: var(--text); }
 .cta { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; padding: 13px 20px; border-radius: 14px;
   background: var(--brand); color: #fff; font-weight: 700; text-decoration: none; }
-.cta-soon { display: inline-block; margin-top: 20px; padding: 12px 16px; border-radius: 14px; background: var(--card);
+.cta-soon { display: inline-block; margin-top: 20px; padding: 12px 16px; border-radius: 14px; background: #fff;
   border: 1px solid var(--line); color: var(--text); font-weight: 400; box-shadow: var(--shadow); }
 .cta-soon b { font-weight: 700; }
 .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 4px 0 18px; }
 .feat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); }
-.feat-ic { width: 42px; height: 42px; border-radius: 12px; background: var(--brand-soft); display: grid; place-items: center; font-size: 21px; }
+.feat-ic { width: 44px; height: 44px; border-radius: 14px; background: var(--peach); display: grid; place-items: center; font-size: 21px; }
+.feat:nth-child(6n+2) .feat-ic { background: var(--sky); }
+.feat:nth-child(6n+3) .feat-ic { background: var(--mint); }
+.feat:nth-child(6n+4) .feat-ic { background: var(--rose); }
+.feat:nth-child(6n+5) .feat-ic { background: var(--lilac); }
+.feat:nth-child(6n+6) .feat-ic { background: var(--lemon); }
 .feat h2 { margin: 10px 0 4px; font-size: 16.5px; font-weight: 700; }
 .feat p { margin: 0; color: var(--text2); font-size: 14.5px; }
 .tag { display: inline-block; padding: 0 8px; border-radius: 10px; background: var(--gold-soft); border: 1px solid var(--gold-line);
-  color: var(--text); font-size: 11.5px; font-weight: 700; vertical-align: middle; }
+  color: #6B5200; font-size: 11.5px; font-weight: 700; vertical-align: middle; }
+.privacy { background: linear-gradient(135deg, #F1FAF5 0%, #FFFFFF 100%); }
 .privacy h2, .plans h2, .docs-title { font-size: 19px; font-weight: 700; margin: 0 0 8px; }
 .privacy ul, .plan ul { margin: 0; padding-left: 20px; color: var(--text); }
 .privacy li, .plan li { margin-bottom: 6px; }
 .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .plan { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); }
 .plan b { font-weight: 700; }
-.plan.premium { background: var(--gold-soft); border-color: var(--gold-line); }
+.plan.premium { background: linear-gradient(135deg, #FFFBEA 0%, #FFFFFF 100%); border-color: var(--gold-line); }
 .plan-note { color: var(--text2); font-size: 14px; margin: 10px 0 0; }
 .disclaimer { color: var(--text2); font-size: 14px; text-align: center; margin: 6px 0 22px; }
 .docs-title { margin-top: 8px; }
