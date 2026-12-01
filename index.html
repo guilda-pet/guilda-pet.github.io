@@ -1,22 +1,88 @@
 <!DOCTYPE html>
+<!-- GUILDA-REV: site/index.html · rev 2 · 2026-12-06 · página de apresentação da app (só o que a app faz hoje) + documentos no fim.
+     O botão da Play e as capturas são preenchidos por build-site.js (marcadores PLAY_CTA e CAPTURAS). -->
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guilda Pet</title>
-<meta name="description" content="Guilda Pet — a app do dono para cuidar dos seus animais. Política de privacidade, termos e eliminação de conta.">
+<title>Guilda Pet — a app do dono</title>
+<meta name="description" content="Saúde, agenda e segurança do teu pet num só lugar — e ajuda quando um animal se perde. Partilha com a família, mensagens privadas e SOS.">
+<meta property="og:title" content="Guilda Pet — a app do dono">
+<meta property="og:description" content="Saúde, agenda e segurança do teu pet — e ajuda quando um animal se perde.">
+<meta property="og:image" content="GuildaPet003.png">
+<meta property="og:type" content="website">
 <link rel="icon" href="GuildaPet003.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="top">
+<header class="top hero">
   <div class="top-in">
-    <a class="brand" href="./"><span class="brand-logo"><img src="GuildaPet003.png" alt=""></span><span class="brand-name">Guilda Pet</span></a>
-    <h1>A app do dono</h1>
-    <p>Ficha e agenda dos teus animais, alertas de perdidos e modo de emergência.</p>
+    <a class="brand" href="./" aria-label="Guilda Pet"><picture><source srcset="GuildaPet-logo-escuro.png" media="(prefers-color-scheme: dark)"><img class="brand-lockup" src="GuildaPet-logo.png" alt="Guilda Pet"></picture></a>
+    <h1>Tudo sobre o teu pet, num só lugar.</h1>
+    <p>Saúde, agenda e segurança — e uma comunidade que ajuda quando um animal se perde.</p>
+    <div class="cta-soon"><b>Brevemente na Google Play.</b> Queres experimentar a versão beta? Escreve para <a href="mailto:guildapet@proton.me">guildapet@proton.me</a></div>
+    <p class="hero-note">🎁 Cada conta nova tem 14 dias de Premium oferecidos — sem cartão e sem compromisso.</p>
   </div>
 </header>
+
 <main>
+  
+
+  <section class="feat-grid">
+    <div class="feat"><div class="feat-ic">🩺</div><h2>A ficha do teu pet</h2>
+      <p>Caderneta de saúde com vacinas, consultas, alergias, tratamentos e peso — sempre à mão, mesmo sem rede. Card ID pronto a mostrar.</p></div>
+    <div class="feat"><div class="feat-ic">📅</div><h2>Agenda e lembretes</h2>
+      <p>Consultas, vacinas e tratamentos marcados, com lembretes no telemóvel na hora certa.</p></div>
+    <div class="feat"><div class="feat-ic">🤝</div><h2>Cuida em família</h2>
+      <p>O mesmo pet com até 4 donos: casais, famílias e quem divide os cuidados vêem e actualizam a mesma ficha. <span class="tag">Premium</span></p></div>
+    <div class="feat"><div class="feat-ic">🆘</div><h2>Lost e SOS</h2>
+      <p>Alertas de animais perdidos, encontrados e incidentes perto de ti, com aviso no telemóvel. Protocolo de emergência para quando cada minuto conta.</p></div>
+    <div class="feat"><div class="feat-ic">💬</div><h2>Mensagens sem trocar números</h2>
+      <p>Fala com quem encontrou ou publicou um alerta sem dar o teu telefone nem guardar desconhecidos nos teus contactos.</p></div>
+    <div class="feat"><div class="feat-ic">📄</div><h2>Documentos e linha do tempo</h2>
+      <p>Ficha clínica e documento de apoio à viagem em PDF, e a linha do tempo de toda a vida do pet. <span class="tag">Premium</span></p></div>
+    <div class="feat"><div class="feat-ic">🗺️</div><h2>Perto de ti</h2>
+      <p>Veterinários, lojas e serviços na tua zona, e locais pet friendly confirmados pela comunidade.</p></div>
+    <div class="feat"><div class="feat-ic">🛡️</div><h2>Comunidade segura</h2>
+      <p>Conteúdo público verificado e com denúncia; bloqueia quem quiseres; decisões contestáveis e revistas por uma pessoa.</p></div>
+  </section>
+
+  <section class="card privacy">
+    <h2>🔒 Privacidade em primeiro lugar</h2>
+    <ul>
+      <li>Sem publicidade e sem rastreio de terceiros.</li>
+      <li>As tuas mensagens não são lidas por ninguém — a moderação só entra se alguém denunciar uma conversa.</li>
+      <li>No perfil público decides o que mostras — nunca a tua morada, só a região.</li>
+      <li>Os dados do teu pet são teus: exporta-os ou apaga-os quando quiseres.</li>
+    </ul>
+  </section>
+
+  <section class="plans">
+    <div class="plan">
+      <h2>Grátis</h2>
+      <ul>
+        <li>Até 2 pets activos · 10 fotos por pet</li>
+        <li>Ficha de saúde, agenda e lembretes</li>
+        <li>SOS, Lost, mensagens e Card ID — <b>a segurança é sempre grátis</b></li>
+        <li>Mapa pet friendly · até 10 favoritos</li>
+      </ul>
+    </div>
+    <div class="plan premium">
+      <h2>Premium</h2>
+      <ul>
+        <li>Partilha com a família (até 4 donos por pet)</li>
+        <li>Documentos em PDF e linha do tempo</li>
+        <li>Até 10 pets activos · 30 fotos por pet · favoritos sem limite</li>
+        <li>Recomendações personalizadas</li>
+      </ul>
+      <p class="plan-note">Mensal ou anual, com o preço indicado na Google Play (IVA incluído). Cancelas quando quiseres — nada do que criaste é apagado.</p>
+    </div>
+  </section>
+
+  <p class="disclaimer">A Guilda Pet não substitui o teu veterinário — ajuda-te a cuidar melhor e a não esquecer nada.</p>
+
+  <h2 class="docs-title">Documentos</h2>
   <div class="links">
     <a class="link-card" href="privacidade.html"><span class="ic">🔏</span><div><b>Política de privacidade</b><span>Que dados tratamos e os teus direitos</span></div></a>
     <a class="link-card" href="termos.html"><span class="ic">📄</span><div><b>Termos e condições</b><span>Regras de utilização da app</span></div></a>
