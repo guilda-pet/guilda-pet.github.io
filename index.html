@@ -21,13 +21,32 @@
     <a class="brand" href="./" aria-label="Guilda Pet"><picture><img class="brand-lockup" src="GuildaPet-logo.png" alt="Guilda Pet"></picture></a>
     <h1>Tudo sobre o teu pet, num só lugar.</h1>
     <p>Saúde, agenda e segurança — e uma comunidade que ajuda quando um animal se perde.</p>
-    <div class="cta-soon"><b>Brevemente na Google Play.</b> Queres experimentar a versão beta? Escreve para <a href="mailto:guildapet@proton.me">guildapet@proton.me</a></div>
+    <div class="cta-soon"><b>Brevemente na Google Play.</b> Queres experimentar antes de todos? <a href="#testar">Pede para testar</a></div>
     <p class="hero-note">🎁 Cada conta nova tem 14 dias de Premium oferecidos — sem cartão e sem compromisso.</p>
   </div>
 </header>
 
 <main>
   <div class="shots"><img src="captura-1.jpg" alt="Captura de ecrã da Guilda Pet" loading="lazy"><img src="captura-2.jpg" alt="Captura de ecrã da Guilda Pet" loading="lazy"><img src="captura-3.jpg" alt="Captura de ecrã da Guilda Pet" loading="lazy"><img src="captura-4.jpg" alt="Captura de ecrã da Guilda Pet" loading="lazy"><img src="captura-5.jpg" alt="Captura de ecrã da Guilda Pet" loading="lazy"></div>
+
+  <section class="card testers" id="testar">
+    <h2>🧪 Queres experimentar a Guilda Pet antes de todos?</h2>
+    <p>A app está em testes fechados. Se vives em Portugal e tens uma conta Gmail ligada à Google Play, pede para entrar na lista de testes.</p>
+    <p>Vais usar a app antes do lançamento e a tua opinião chega diretamente a quem a faz. Pedimos que mantenhas a app instalada e a uses durante todo o período de testes — que pode durar mais do que duas semanas — e que nos digas o que encontrares.</p>
+    <button type="button" class="btn" onclick="pedirTeste()">Pedir para testar</button>
+    <p class="hint">Abre a tua aplicação de email com a mensagem já preparada: só tens de indicar o email da tua conta Google Play e enviar.</p>
+    <p class="testers-note">Participar é voluntário e gratuito: não dá direito a pagamento, prémios ou quaisquer outras vantagens, diretas ou indiretas, nem cria qualquer vínculo. O teu email serve só para te adicionar à lista de testes e é apagado quando os testes terminarem.</p>
+  </section>
+  <script>
+  // O endereço só é montado no clique (não aparece na página nem ao passar o rato)
+  function pedirTeste() {
+    var d = ['proton', 'me'].join('.'), u = ['guilda', 'pet'].join('');
+    var assunto = 'Quero testar a Guilda Pet';
+    var corpo = 'Olá,\n\nQuero entrar na lista de testes da Guilda Pet.\n\nEmail da minha conta Google Play: \n\nVivo em Portugal.';
+    window.location.href = 'mailto:' + u + '@' + d + '?subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
+  }
+  </script>
+
 
   <section class="feat-grid">
     <div class="feat"><div class="feat-ic">🩺</div><h2>A ficha do teu pet</h2>

@@ -110,3 +110,10 @@ footer a { color: var(--text2); }
 .shots { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 14px; margin-bottom: 8px; scroll-snap-type: x mandatory; }
 .shots img { height: 420px; width: auto; border-radius: 18px; border: 1px solid var(--line); scroll-snap-align: start; flex-shrink: 0; }
 @media (max-width: 480px) { .hero h1 { font-size: 26px; } .shots img { height: 360px; } }
+
+/* Pedir para testar (só durante os testes fechados) */
+.testers { background: linear-gradient(135deg, #EEF6FF 0%, #FFFFFF 100%); scroll-margin-top: 16px; }
+.testers h2 { font-size: 19px; font-weight: 700; margin: 0 0 8px; }
+.testers p { margin: 0 0 10px; }
+.testers .hint { margin-top: 8px; }
+.testers-note { margin-top: 14px !important; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text2); font-size: 13.5px; }
