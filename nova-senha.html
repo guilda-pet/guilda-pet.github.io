@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova palavra-passe · Guilda Pet</title>
+<meta name="description" content="Definir uma nova palavra-passe na tua conta Guilda Pet.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="GuildaPet003.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+/* Olho e validação enquanto se escreve (como no registo da app) */
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 48px; }
+.pw-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: 0; cursor: pointer; font-size: 16px; line-height: 1; padding: 4px; color: rgba(0,0,0,.35); }
+.pw-rules { list-style: none; margin: 8px 0 0; padding: 0; font-size: 13.5px; color: var(--text2); }
+.pw-rules li { margin: 2px 0; }
+.pw-rules li::before { content: '○ '; }
+.pw-rules li.ok { color: #1E9E5A; font-weight: 700; }
+.pw-rules li.ok::before { content: '✓ '; }
+.pw-match { display: none; margin-top: 6px; font-weight: 700; font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./" aria-label="Guilda Pet"><picture><img class="brand-lockup" src="GuildaPet-logo.png" alt="Guilda Pet"></picture></a>
+    <h1>Nova palavra-passe</h1>
+    <p>Escolhe a nova palavra-passe da tua conta. Depois entra na app com ela.</p>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <!-- A carregar o pedido -->
+    <div id="step-wait">
+      <p>A confirmar o teu pedido…</p>
+    </div>
+
+    <!-- Formulário -->
+    <div id="step-form" class="hidden">
+      <h3 style="margin-top:0;">Escolhe a nova palavra-passe</h3>
+      <p class="hint" id="for-email"></p>
+      <label for="pw-a">Nova palavra-passe</label>
+      <div class="pw-wrap"><input type="password" id="pw-a" autocomplete="new-password" maxlength="72" placeholder="Mínimo 10 caracteres" oninput="liveCheck()"><button class="pw-eye" type="button" onclick="togglePw('pw-a',this)" aria-label="Mostrar ou esconder">👁</button></div>
+      <ul class="pw-rules" id="pw-rules">
+        <li data-r="len">Pelo menos 10 caracteres</li>
+        <li data-r="mix">Letras e números</li>
+        <li data-r="mail">Sem o teu email</li>
+      </ul>
+      <label for="pw-b">Repete a palavra-passe</label>
+      <div class="pw-wrap"><input type="password" id="pw-b" autocomplete="new-password" maxlength="72" placeholder="Repete a palavra-passe" oninput="liveCheck()"><button class="pw-eye" type="button" onclick="togglePw('pw-b',this)" aria-label="Mostrar ou esconder">👁</button></div>
+      <div id="pw-match" class="pw-match"></div>
+      <button class="btn" id="btn-save" type="button">Guardar palavra-passe</button>
+    </div>
+
+    <!-- Link inválido ou expirado -->
+    <div id="step-bad" class="hidden">
+      <h3 style="margin-top:0;">Este link já não é válido</h3>
+      <p id="bad-text">O link expirou ou já foi usado. Pede outro na app: no ecrã de entrada, escreve o teu email e toca em «Esqueci a senha».</p>
+    </div>
+
+    <!-- Fim -->
+    <div id="step-done" class="hidden">
+      <h3 style="margin-top:0;">Palavra-passe actualizada</h3>
+      <p>Volta à app Guilda Pet e entra com a nova palavra-passe.</p>
+      <p class="hint">Por segurança, esta página já não guarda a tua sessão.</p>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </div>
+</main>
+<footer>
+  <p><a href="./">Início</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a> · Contacto: <a href="mailto:guildapet@proton.me">guildapet@proton.me</a></p>
+</footer>
+
+<script>
+// Valores PÚBLICOS do projecto (os mesmos da app): endereço e chave anónima.
+// A palavra-passe só muda com a sessão temporária que vem no link do email (#access_token…&type=recovery).
+var SB_URL  = 'https://hkttsiuyfiseqzfouzbl.supabase.co';
+var SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhrdHRzaXV5ZmlzZXF6Zm91emJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTAxMDgsImV4cCI6MjA5NDE4NjEwOH0.8RSjjvZ3HisrkQVLYutA5p8EexYlCOz6mByb7m7y-MA';
+
+var $ = function(id) { return document.getElementById(id); };
+var state = { token: '', email: '' };
+
+function show(step) {
+  ['step-wait', 'step-form', 'step-bad', 'step-done'].forEach(function(s) { $(s).classList.toggle('hidden', s !== step); });
+  msg('');
+}
+function msg(text, kind) {
+  var m = $('msg');
+  m.textContent = text || '';
+  m.className = 'msg' + (text ? ' ' + (kind || 'err') : '');
+}
+async function call(method, path, body, token) {
+  var res = await fetch(SB_URL + path, {
+    method: method,
+    headers: { 'Content-Type': 'application/json', apikey: SB_ANON, Authorization: 'Bearer ' + (token || SB_ANON) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  var data = null;
+  try { data = await res.json(); } catch (e) {}
+  return { ok: res.ok, status: res.status, data: data };
+}
+
+function togglePw(id, btn) {
+  var inp = $(id); if (!inp) return;
+  var show = inp.type === 'password'; inp.type = show ? 'text' : 'password';
+  btn.textContent = show ? '🙈' : '👁';
+}
+// Enquanto se escreve: regras cumpridas e se as duas coincidem (mesmos textos e cores do registo da app)
+function liveCheck() {
+  var a = $('pw-a').value, b = $('pw-b').value;
+  var local = String(state.email || '').split('@')[0].toLowerCase();
+  var rules = {
+    len: a.length >= 10 && a.length <= 72,
+    mix: /[A-Za-z]/.test(a) && /[0-9]/.test(a),
+    mail: !!a && !(local && local.length > 2 && a.toLowerCase().indexOf(local) >= 0)
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('#pw-rules li'), function (li) { li.classList.toggle('ok', !!rules[li.getAttribute('data-r')]); });
+  var m = $('pw-match'), inp = $('pw-b');
+  if (!b) { m.style.display = 'none'; inp.style.borderColor = ''; return; }
+  var ok = a === b;
+  m.style.display = 'block';
+  m.textContent = ok ? '✓ As palavras-passe coincidem' : '✕ As palavras-passe não coincidem';
+  m.style.color = ok ? '#1E9E5A' : '#E8603C';
+  inp.style.borderColor = ok ? 'rgba(30,158,90,0.5)' : 'rgba(232,96,60,0.5)';
+}
+
+// As mesmas regras da app (modules/auth.html › _senhaValida)
+function senhaValida(pw, email) {
+  var s = String(pw || '');
+  if (s.length < 10) return 'A palavra-passe precisa de ter pelo menos 10 caracteres.';
+  if (s.length > 72) return 'A palavra-passe não pode passar de 72 caracteres.';
+  if (!/[A-Za-z]/.test(s) || !/[0-9]/.test(s)) return 'A palavra-passe precisa de letras e números.';
+  var local = String(email || '').split('@')[0].toLowerCase();
+  if (local && local.length > 2 && s.toLowerCase().indexOf(local) >= 0) return 'A palavra-passe não pode incluir o teu email.';
+  var fracas = ['1234567890', 'password123', 'senha12345', 'qwerty1234', 'guilda1234', '1111111111'];
+  if (fracas.indexOf(s.toLowerCase()) >= 0) return 'Esta palavra-passe é demasiado comum. Escolhe outra.';
+  return '';
+}
+
+(async function start() {
+  // Lê o pedido que veio no link e tira-o logo da barra de endereço
+  var raw = (location.hash || '').replace(/^#/, '') || (location.search || '').replace(/^\?/, '');
+  var p = {};
+  raw.split('&').forEach(function(part) {
+    var i = part.indexOf('=');
+    if (i > 0) p[decodeURIComponent(part.slice(0, i))] = decodeURIComponent(part.slice(i + 1).replace(/\+/g, ' '));
+  });
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+
+  if (p.error || p.error_code) { show('step-bad'); return; }
+  if (p.type !== 'recovery' || !p.access_token) {
+    $('bad-text').textContent = 'Esta página abre a partir do email «Nova palavra-passe». Para receberes um, no ecrã de entrada da app escreve o teu email e toca em «Esqueci a senha».';
+    show('step-bad');
+    return;
+  }
+  state.token = p.access_token;
+  try {
+    var me = await call('GET', '/auth/v1/user', null, state.token);
+    if (!me.ok || !me.data) { show('step-bad'); return; }
+    state.email = me.data.email || '';
+    if (state.email) $('for-email').textContent = 'Conta: ' + state.email;
+    show('step-form');
+  } catch (e) {
+    show('step-wait');
+    msg('Sem ligação. Verifica a internet e volta a abrir o link do email.');
+  }
+})();
+
+$('btn-save').onclick = async function() {
+  var a = $('pw-a').value, b = $('pw-b').value;
+  var bad = senhaValida(a, state.email);
+  if (bad) { msg(bad); return; }
+  if (a !== b) { msg('As duas palavras-passe não são iguais.'); return; }
+  var btn = this;
+  btn.disabled = true; btn.textContent = 'A guardar…';
+  try {
+    // Não repetir uma das últimas palavras-passe (mesma regra da app)
+    var h = await call('POST', '/rest/v1/rpc/guilda_password_history', { next_password: a }, state.token);
+    if (!h.ok && h.data && h.data.code !== 'PGRST202') {
+      var hm = String(h.data.message || '');
+      if (hm.indexOf('recente') >= 0 || hm.indexOf('ultima') >= 0) { msg('Não podes repetir uma das últimas 3 palavras-passe.'); return; }
+    }
+    var r = await call('PUT', '/auth/v1/user', { password: a }, state.token);
+    if (!r.ok) {
+      var t = ((r.data && (r.data.msg || r.data.error_description || r.data.message)) || '').toLowerCase();
+      if (t.indexOf('different') > -1 || t.indexOf('same') > -1) msg('A palavra-passe nova tem de ser diferente da actual.');
+      else if (r.status === 401 || r.status === 403) { show('step-bad'); }
+      else msg('Não foi possível guardar agora. Tenta outra vez.');
+      return;
+    }
+    // Termina a sessão temporária: a pessoa entra depois na app com a nova palavra-passe
+    try { await call('POST', '/auth/v1/logout', {}, state.token); } catch (e) {}
+    state.token = '';
+    $('pw-a').value = ''; $('pw-b').value = '';
+    show('step-done');
+  } catch (e) {
+    msg('Sem ligação. Verifica a internet e tenta outra vez.');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Guardar palavra-passe';
+  }
+};
+</script>
+</body>
+</html>

@@ -52,7 +52,7 @@ main { padding: 24px 16px 8px; }
 .link-card b { display: block; font-weight: 700; }
 .link-card span { color: var(--text2); font-size: 14px; }
 label { display: block; font-weight: 700; margin: 14px 0 6px; }
-input[type=email], input[type=text] {
+input[type=email], input[type=text], input[type=password] {
   width: 100%; font: inherit; padding: 13px 14px; border-radius: 12px;
   border: 1.5px solid var(--line); background: var(--bg); color: var(--text);
 }
