@@ -117,3 +117,31 @@ footer a { color: var(--text2); }
 .testers p { margin: 0 0 10px; }
 .testers .hint { margin-top: 8px; }
 .testers-note { margin-top: 14px !important; padding-top: 12px; border-top: 1px solid var(--line); color: var(--text2); font-size: 13.5px; }
+
+/* Artigos «Aprende com a Guilda» e secções da página inicial (16/12/2026) */
+.home-sec { margin: 6px 0 18px; }
+.home-sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.home-sec-h h2 { font-size: 19px; font-weight: 700; margin: 0; }
+.home-sec-h a { font-weight: 700; font-size: 14.5px; text-decoration: none; }
+.art-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.art-card { display: flex; flex-direction: column; text-decoration: none; color: var(--text); background: var(--card); border: 1px solid var(--line);
+  border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
+.art-card img, .art-ph { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--sky); }
+.art-ph { display: grid; place-items: center; font-size: 40px; }
+.art-b { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; }
+.art-b b { font-weight: 700; line-height: 1.35; }
+.art-cat { color: var(--brand); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.art-min { color: var(--text2); font-size: 13px; }
+.art-kicker { margin: 18px 0 0 !important; font-size: 14px; font-weight: 700; }
+.art-kicker a { text-decoration: none; }
+.art-hero { width: 100%; max-width: 100%; border-radius: 14px; margin: 0 0 14px; display: block; }
+.art ul { padding-left: 20px; }
+.art li { margin-bottom: 6px; }
+.art-src { font-size: 14px; }
+.art-lock { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--gold-soft); border: 1px solid var(--gold-line); }
+.art-app { background: linear-gradient(135deg, #FFF4EE 0%, #FFFFFF 60%); }
+.art-app h2 { font-size: 19px; font-weight: 700; margin: 0 0 6px; }
+.art-app p { margin: 0; color: var(--text2); }
+.together { background: linear-gradient(135deg, #F3EEFF 0%, #FFFFFF 100%); }
+.together h2 { font-size: 19px; font-weight: 700; margin: 0 0 8px; }
+.together p { margin: 0 0 8px; }
