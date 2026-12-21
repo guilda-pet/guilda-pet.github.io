@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Responsável do estabelecimento · Guilda Pet</title>
+<meta name="description" content="Confirmar ou recusar o pedido para ser o responsável por um estabelecimento na Guilda Pet.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="GuildaPet003.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+.row2 { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
+.btn.sec { background: transparent; color: var(--text2); border: 1.5px solid rgba(0,0,0,.15); }
+.biz { font-size: 20px; font-weight: 800; margin: 6px 0 4px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./" aria-label="Guilda Pet"><picture><img class="brand-lockup" src="GuildaPet-logo.png" alt="Guilda Pet"></picture></a>
+    <h1>Responsável do estabelecimento</h1>
+    <p>Um estabelecimento indicou-te como a pessoa que responde por ele na Guilda Pet.</p>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <div id="step-wait"><p>A abrir o pedido…</p></div>
+
+    <div id="step-ask" class="hidden">
+      <p class="hint" style="margin:0;">Pedido para</p>
+      <div class="biz" id="biz"></div>
+      <p class="hint" id="who"></p>
+      <p>Ao confirmar, a Guilda passa a saber que és tu quem responde por este estabelecimento. Isto é necessário para ele poder receber o selo «✓ Verificado». Não precisas de ter conta na Guilda Pet.</p>
+      <p class="hint">Se não conheces este pedido, recusa. O estabelecimento é avisado, sem ver o motivo.</p>
+      <div class="row2">
+        <button class="btn" id="btn-yes" type="button">Sim, sou o responsável</button>
+        <button class="btn sec" id="btn-no" type="button">Não sou / não conheço este pedido</button>
+      </div>
+    </div>
+
+    <div id="step-end" class="hidden">
+      <h3 style="margin-top:0;" id="end-title"></h3>
+      <p id="end-text"></p>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </div>
+  <p class="hint" style="text-align:center;margin-top:14px;">Os teus dados (nome, email e telefone indicados pelo estabelecimento) só servem este pedido. <a href="privacidade-prestadores.html">Privacidade</a></p>
+</main>
+<footer>
+  <p><a href="./">Início</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a> · Contacto: <a href="mailto:guildapet@proton.me">guildapet@proton.me</a></p>
+</footer>
+
+<script>
+// Valores PÚBLICOS do projecto (os mesmos da app): endereço e chave anónima.
+// O pedido só se abre com o código do link do email (48 caracteres), verificado no servidor.
+var SB_URL  = 'https://hkttsiuyfiseqzfouzbl.supabase.co';
+var SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhrdHRzaXV5ZmlzZXF6Zm91emJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTAxMDgsImV4cCI6MjA5NDE4NjEwOH0.8RSjjvZ3HisrkQVLYutA5p8EexYlCOz6mByb7m7y-MA';
+var $ = function (id) { return document.getElementById(id); };
+var TOKEN = (new URLSearchParams(location.search).get('t') || '').replace(/[^0-9a-f]/gi, '');
+var busy = false;
+
+function show(step) { ['step-wait', 'step-ask', 'step-end'].forEach(function (s) { $(s).classList.toggle('hidden', s !== step); }); }
+function msg(t) { var m = $('msg'); m.textContent = t || ''; m.className = 'msg' + (t ? ' err' : ''); }
+function end(title, text) { $('end-title').textContent = title; $('end-text').textContent = text; show('step-end'); }
+async function rpc(fn, body) {
+  var res = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SB_ANON, Authorization: 'Bearer ' + SB_ANON },
+    body: JSON.stringify(body)
+  });
+  var data = null; try { data = await res.json(); } catch (e) {}
+  return { ok: res.ok, data: data };
+}
+function stateText(st, biz) {
+  var b = biz ? '«' + biz + '»' : 'o estabelecimento';
+  if (st === 'confirmed') return ['Obrigado, está confirmado', 'Ficou registado que és o responsável por ' + b + '. Podes fechar esta página.'];
+  if (st === 'declined') return ['Pedido recusado', 'O estabelecimento foi avisado. Não fica nenhum dado teu associado a ele. Podes fechar esta página.'];
+  if (st === 'expired') return ['Este pedido expirou', 'Passaram mais de 14 dias. Se for mesmo contigo, pede ao estabelecimento para te indicar de novo.'];
+  return ['Este link já não é válido', 'O pedido já foi respondido, foi substituído por outro ou o link está incompleto.'];
+}
+async function start() {
+  if (TOKEN.length !== 48) { var t0 = stateText('invalid'); end(t0[0], t0[1]); return; }
+  try {
+    var r = await rpc('provider_responsible_peek', { p_token: TOKEN });
+    var d = (r && r.data) || {};
+    if (!r.ok || d.state !== 'pending') { var t = stateText(d.state, d.business); end(t[0], t[1]); return; }
+    $('biz').textContent = d.business || 'Estabelecimento';
+    $('who').textContent = (d.city ? d.city + ' · ' : '') + 'Indicado: ' + (d.name || '');
+    show('step-ask');
+  } catch (e) { msg('Sem ligação. Verifica a internet e recarrega a página.'); }
+}
+async function answer(yes) {
+  if (busy) return; busy = true; msg('');
+  $('btn-yes').disabled = $('btn-no').disabled = true;
+  try {
+    var r = await rpc('provider_responsible_respond', { p_token: TOKEN, p_accept: !!yes });
+    var d = (r && r.data) || {};
+    var t = stateText(d.state, d.business); end(t[0], t[1]);
+  } catch (e) {
+    msg('Não foi possível responder agora. Tenta de novo.');
+    $('btn-yes').disabled = $('btn-no').disabled = false;
+  } finally { busy = false; }
+}
+$('btn-yes').addEventListener('click', function () { answer(true); });
+$('btn-no').addEventListener('click', function () { answer(false); });
+start();
+</script>
+</body>
+</html>
