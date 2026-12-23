@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /editor.html
+Disallow: /nova-senha.html
+Disallow: /responsavel.html
+Disallow: /p/
+Disallow: /c/
+
+Sitemap: https://guildapet.com/sitemap.xml

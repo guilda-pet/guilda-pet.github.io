@@ -1,15 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Responsável do estabelecimento · Guilda Pet</title>
 <meta name="description" content="Confirmar ou recusar o pedido para ser o responsável por um estabelecimento na Guilda Pet.">
-<meta name="robots" content="noindex">
-<meta name="referrer" content="no-referrer">
-<link rel="icon" href="GuildaPet003.png">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<link rel="canonical" href="https://guildapet.com/responsavel.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Guilda Pet">
+<meta property="og:title" content="Responsável do estabelecimento · Guilda Pet">
+<meta property="og:description" content="Confirmar ou recusar o pedido para ser o responsável por um estabelecimento na Guilda Pet.">
+<meta property="og:url" content="https://guildapet.com/responsavel.html">
+<meta property="og:image" content="https://guildapet.com/GuildaPet003.png">
+<meta name="theme-color" content="#F7F9FC">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fontes.css">
+<link rel="stylesheet" href="estilo.css">
 <style>
 .row2 { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 18px; }
 .btn.sec { background: transparent; color: var(--text2); border: 1.5px solid rgba(0,0,0,.15); }
@@ -17,14 +25,24 @@
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="top-in">
-    <a class="brand" href="./" aria-label="Guilda Pet"><picture><img class="brand-lockup" src="GuildaPet-logo.png" alt="Guilda Pet"></picture></a>
-    <h1>Responsável do estabelecimento</h1>
-    <p>Um estabelecimento indicou-te como a pessoa que responde por ele na Guilda Pet.</p>
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<div class="top"><div class="wrap">
+  <div class="nav">
+    <a class="logo-img" href="index.html"><img src="logo-guilda-claro.png" alt="Guilda Pet — início" width="124" height="40"></a>
+    <nav class="menu" aria-label="Menu principal"><a href="index.html">Início</a><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html">Blog</a><a href="ajuda.html">Ajuda</a></nav>
+    <a class="btn btn-dark" href="testar.html">Pedir para testar</a>
+    <button class="burger" type="button" aria-label="Abrir o menu" aria-expanded="false" aria-controls="menu-movel" onclick="gpMenu(true)"><span></span></button>
   </div>
-</header>
-<main>
+</div></div>
+<div class="sheet" id="menu-movel" role="dialog" aria-modal="true" aria-label="Menu" onclick="if(event.target===this)gpMenu(false)">
+  <div class="sheet-in">
+    <div class="sheet-top"><a class="logo-img" href="index.html"><img src="logo-guilda.png" alt="Guilda Pet — início" width="124" height="40"></a><button type="button" aria-label="Fechar o menu" onclick="gpMenu(false)">✕</button></div>
+    <nav aria-label="Menu principal"><a href="index.html">Início</a><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html">Blog</a><a href="ajuda.html">Ajuda</a></nav>
+    <a class="btn btn-dark" href="testar.html">Pedir para testar</a>
+  </div>
+</div>
+<main id="conteudo">
+<header class="page-head"><div class="wrap narrow"><h1 style="font-size:clamp(30px,5vw,48px)">Responsável do estabelecimento</h1><p class="sub">Um estabelecimento indicou-te como a pessoa que responde por ele na Guilda Pet.</p></div></header><div class="wrap narrow legacy">
   <div class="card">
     <div id="step-wait"><p>A abrir o pedido…</p></div>
 
@@ -48,10 +66,8 @@
     <div class="msg" id="msg"></div>
   </div>
   <p class="hint" style="text-align:center;margin-top:14px;">Os teus dados (nome, email e telefone indicados pelo estabelecimento) só servem este pedido. <a href="privacidade-prestadores.html">Privacidade</a></p>
-</main>
-<footer>
-  <p><a href="./">Início</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a> · Contacto: <a href="mailto:contacto@guildapet.com">contacto@guildapet.com</a></p>
-</footer>
+</div>
+
 
 <script>
 // Valores PÚBLICOS do projecto (os mesmos da app): endereço e chave anónima.
@@ -107,6 +123,32 @@ async function answer(yes) {
 $('btn-yes').addEventListener('click', function () { answer(true); });
 $('btn-no').addEventListener('click', function () { answer(false); });
 start();
+</script>
+
+</main>
+<section class="getapp" aria-labelledby="getapp-t"><div class="wrap getapp-in">
+  <div><h2 id="getapp-t">Está na hora de cuidar <span class="serif">de tudo num só lugar.</span></h2>
+  <p>Experimenta a Guilda Pet com 14 dias de Premium em cada nova conta. Sem cartão, sem compromisso e com tempo para descobrires tudo o que podes fazer pelo teu pet.</p>
+  <div class="btn-row"><a class="btn btn-dark" href="testar.html">Pedir para testar</a><a class="btn btn-light" href="prestadores.html">Sou prestador</a></div><span class="soon">Em breve na Google Play, para Android.</span></div>
+  <div class="getapp-right"><div class="getapp-deco" aria-hidden="true"><span class="gbub b0">🏥</span><span class="gbub b1">🛒</span><span class="gbub b2">✂️</span><span class="gbub b3">🏨</span><span class="gbub b4">🐕</span><span class="gbub b5">🎓</span></div></div>
+</div></section>
+<footer><div class="wrap">
+  <div class="foot">
+    <div><a class="logo-img" href="index.html"><img src="logo-guilda.png" alt="Guilda Pet — início" width="136" height="44"></a>
+      <p>A app dos donos de pets e de quem cuida deles. Feita em Portugal. Uma app da KRM+.</p></div>
+    <div><h5>App</h5><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html">Blog · Aprende com a Guilda</a></div>
+    <div><h5>Ajuda</h5><a href="ajuda.html">Centro de ajuda</a><a href="testar.html">Pedir para testar</a><a href="mailto:contacto@guildapet.com">Contacto</a></div>
+    <div><h5>A tua conta</h5><a href="apagar-dados.html">Apagar dados</a><a href="eliminar-conta.html">Eliminar conta</a></div>
+    <div><h5>Legal</h5><a href="termos.html">Termos</a><a href="privacidade.html">Privacidade</a><a href="termos-prestadores.html">Termos dos prestadores</a><a href="privacidade-prestadores.html">Privacidade dos prestadores</a><a href="licencas.html">Licenças</a><a href="referencias.html">Referências</a></div>
+  </div>
+  <div class="foot-bottom"><span>© 2026 KRM+ · Guilda Pet</span><span>Contacto: <a href="mailto:contacto@guildapet.com">contacto@guildapet.com</a></span></div>
+</div></footer>
+<script>
+function gpMenu(open){var s=document.getElementById('menu-movel'),b=document.querySelector('.burger');if(!s)return;s.classList.toggle('open',!!open);if(b)b.setAttribute('aria-expanded',open?'true':'false');document.body.style.overflow=open?'hidden':'';}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')gpMenu(false);});
+(function(){if(!document.body.classList.contains('alive'))return;try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}if(!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){var t=x.target;t.classList.remove('pre');io.unobserve(t);setTimeout(function(){t.style.transitionDelay='';},1400);}});},{threshold:.12,rootMargin:'0px 0px -12% 0px'});document.querySelectorAll('.alive main .sec-head').forEach(function(el,i){el.classList.add('rv');if(el.getBoundingClientRect().top>innerHeight*.88){el.classList.add('pre');el.style.transitionDelay=(180+(i%3)*90)+'ms';io.observe(el);}});})();
+// Acordeões (regra do Flavio, 22/12/2026): só um aberto de cada vez em toda a página
+document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=='DETAILS'||!d.open)return;document.querySelectorAll('details[open]').forEach(function(o){if(o!==d&&!o.contains(d)&&!d.contains(o))o.open=false;});},true);
 </script>
 </body>
 </html>

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Artigo · Aprende com a Guilda · Guilda Pet</title>
+<meta name="description" content="Artigo do blog Aprende com a Guilda: saúde, alimentação, comportamento e bem-estar dos pets, com fontes.">
+<link rel="canonical" href="https://guildapet.com/artigo.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Guilda Pet">
+<meta property="og:title" content="Artigo · Aprende com a Guilda · Guilda Pet">
+<meta property="og:description" content="Artigo do blog Aprende com a Guilda: saúde, alimentação, comportamento e bem-estar dos pets, com fontes.">
+<meta property="og:url" content="https://guildapet.com/artigo.html">
+<meta property="og:image" content="https://guildapet.com/GuildaPet003.png">
+<meta name="theme-color" content="#F7F9FC">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fontes.css">
+<link rel="stylesheet" href="estilo.css">
+
+</head>
+<body class="warm-top">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<div class="top"><div class="wrap">
+  <div class="nav">
+    <a class="logo-img" href="index.html"><img src="logo-guilda-claro.png" alt="Guilda Pet — início" width="124" height="40"></a>
+    <nav class="menu" aria-label="Menu principal"><a href="index.html">Início</a><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html" aria-current="page">Blog</a><a href="ajuda.html">Ajuda</a></nav>
+    <a class="btn btn-dark" href="testar.html">Pedir para testar</a>
+    <button class="burger" type="button" aria-label="Abrir o menu" aria-expanded="false" aria-controls="menu-movel" onclick="gpMenu(true)"><span></span></button>
+  </div>
+</div></div>
+<div class="sheet" id="menu-movel" role="dialog" aria-modal="true" aria-label="Menu" onclick="if(event.target===this)gpMenu(false)">
+  <div class="sheet-in">
+    <div class="sheet-top"><a class="logo-img" href="index.html"><img src="logo-guilda.png" alt="Guilda Pet — início" width="124" height="40"></a><button type="button" aria-label="Fechar o menu" onclick="gpMenu(false)">✕</button></div>
+    <nav aria-label="Menu principal"><a href="index.html">Início</a><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html" aria-current="page">Blog</a><a href="ajuda.html">Ajuda</a></nav>
+    <a class="btn btn-dark" href="testar.html">Pedir para testar</a>
+  </div>
+</div>
+<main id="conteudo">
+<!-- 22/12/2026: cada artigo lê-se de public.learn_articles (artigo.html?id=SAU001). Os mesmos da app.
+     Barra de progresso, autoria e data, gostos/comentários/partilhas (contagens da app), anterior/seguinte
+     e, ao copiar texto, a fonte vai junto. -->
+<header class="page-head warm"><div class="wrap narrow">
+  <span class="eyebrow"><i></i>Blog · Aprende com a Guilda</span>
+  <h1 id="a-title" style="font-size:clamp(30px,5vw,48px)">A carregar…</h1>
+  <div class="byline" id="a-byline" hidden></div>
+</div></header>
+<div class="wrap narrow legacy">
+  <article class="card doc art" id="a-card"><p class="muted">A carregar o artigo…</p></article>
+  <div id="a-extras" hidden>
+    <div class="art-social">
+      <button type="button" onclick="artPanel('gostar')" aria-label="Gostar">❤️ Gostar <b id="n-likes"></b></button>
+      <button type="button" onclick="artPanel('gostar')" aria-label="Comentar">💬 Comentar <b id="n-comments"></b></button>
+      <button type="button" onclick="artShare()" aria-label="Partilhar">↗ Partilhar <b id="n-shares"></b></button>
+    </div>
+    <div class="art-panel" id="p-gostar"><h3>Gostar e comentar fazem-se com a tua conta</h3><p>Na app <span class="nm">Guilda Pet</span>, abre <b><span class="nm nm-w">Aprende com a Guilda</span></b> e este artigo: os gostos e os comentários são os mesmos da app. Em breve também aqui no site.</p>
+      <div class="btn-row" style="margin-top:12px"><a class="btn btn-brand" href="testar.html">Pedir para testar</a><a class="btn btn-line" href="artigos.html">Mais artigos</a></div></div>
+    <div class="art-panel" id="p-partilhar"><h3>Partilhar este artigo</h3><div class="share-grid">
+      <a id="sh-wa" target="_blank" rel="noopener">WhatsApp</a><a id="sh-fb" target="_blank" rel="noopener">Facebook</a><a id="sh-x" target="_blank" rel="noopener">X</a>
+      <a id="sh-mail">Email</a><a id="sh-in" target="_blank" rel="noopener">LinkedIn</a><button type="button" id="sh-copy" onclick="artCopyLink()">Copiar ligação</button></div></div>
+    <nav class="art-nav" id="a-nav" aria-label="Outros artigos"></nav>
+  </div>
+  <p class="disclaimer">Os artigos são informativos e não substituem o teu veterinário.</p>
+</div>
+<div class="read-bar" id="read-bar" aria-hidden="true"></div>
+<script>
+(function () {
+  var SB = 'https://hkttsiuyfiseqzfouzbl.supabase.co', K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhrdHRzaXV5ZmlzZXF6Zm91emJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTAxMDgsImV4cCI6MjA5NDE4NjEwOH0.8RSjjvZ3HisrkQVLYutA5p8EexYlCOz6mByb7m7y-MA', H = { apikey: K, Authorization: 'Bearer ' + K };
+  var ID = (new URLSearchParams(location.search).get('id') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  var MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  var $ = function (i) { return document.getElementById(i); };
+  function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function img(x) { if (!x) return ''; if (/^https?:\/\//i.test(x)) return x; return String(x).split('/').pop().replace(/\.(png|jpe?g)$/i, '.jpg'); }
+  function dataPt(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.getDate() + ' de ' + MESES[d.getMonth()] + ' de ' + d.getFullYear(); }
+  function fail(msg) { $('a-title').textContent = 'Artigo não encontrado'; $('a-card').innerHTML = '<p>' + msg + ' <a href="artigos.html">Ver todos os artigos</a>.</p>'; }
+  if (!/^[A-Z]{3}[0-9]{3}$/.test(ID)) { fail('Este endereço não corresponde a nenhum artigo.'); return; }
+
+  // Barra de progresso da leitura (como na app)
+  var bar = $('read-bar');
+  function prog() { var art = $('a-card'), r = art.getBoundingClientRect(), h = r.height - innerHeight * .6, p = h > 0 ? Math.min(1, Math.max(0, -r.top / h)) : 1; bar.style.width = (p * 100) + '%'; }
+  addEventListener('scroll', function () { requestAnimationFrame(prog); }, { passive: true }); addEventListener('resize', prog);
+
+  Promise.all([
+    fetch(SB + '/rest/v1/learn_articles?id=eq.' + ID + '&select=*', { headers: H }).then(function (r) { return r.ok ? r.json() : []; }),
+    fetch(SB + '/rest/v1/learn_articles?select=id,title,image,published_at&order=published_at.asc', { headers: H }).then(function (r) { return r.ok ? r.json() : []; })
+  ]).then(function (res) {
+    var a = (res[0] || [])[0], list = res[1] || [];
+    if (!a) { fail('Este artigo não existe ou ainda não foi publicado.'); return; }
+    var TITLE = a.title, URL = location.origin + location.pathname + '?id=' + a.id;
+    document.title = a.title + ' · Aprende com a Guilda · Guilda Pet';
+    var md = document.querySelector('meta[name="description"]'); if (md) md.setAttribute('content', String(a.body || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 155));
+    $('a-title').textContent = a.title;
+    var by = $('a-byline');
+    by.innerHTML = '<span class="by"><img src="escudo-96.png" alt="">Por Equipa Guilda Pet</span>' + (a.published_at ? '<span>' + dataPt(a.published_at) + '</span>' : '') + '<span>' + esc(a.category) + '</span>' + (a.read_min ? '<span>' + a.read_min + ' min de leitura</span>' : '');
+    by.hidden = false;
+    var im = img(a.image), src = Array.isArray(a.sources) ? a.sources : [];
+    // O corpo vem do editor (só blocos permitidos; o servidor recusa código)
+    $('a-card').innerHTML = (im ? '<img class="art-hero" src="' + esc(im) + '" alt="">' : '') + (a.body || '')
+      + (src.length ? '<h3>Fontes</h3><ul class="art-src">' + src.map(function (s) { var u = /^https?:\/\//i.test(s.url || '') ? s.url : ''; return '<li>' + (u ? '<a href="' + esc(u) + '" rel="noopener">' + esc(s.name || u) + '</a>' : esc(s.name || '')) + '</li>'; }).join('') + '</ul>' : '');
+    $('a-extras').hidden = false;
+    prog();
+
+    // Anterior / seguinte (por data de publicação)
+    var i = list.findIndex(function (x) { return x.id === a.id; }), prev = i > 0 ? list[i - 1] : null, next = i >= 0 && i < list.length - 1 ? list[i + 1] : null;
+    function card(x, cls, lbl) { return x ? '<a class="' + cls + '" href="artigo.html?id=' + encodeURIComponent(x.id) + '">' + (img(x.image) ? '<img src="' + esc(img(x.image)) + '" alt="" loading="lazy">' : '') + '<span><small>' + lbl + '</small><b>' + esc(x.title) + '</b></span></a>' : '<span class="empty"></span>'; }
+    $('a-nav').innerHTML = card(prev, 'prev', '← Artigo anterior') + card(next, 'next', 'Artigo seguinte →');
+
+    // Contagens reais (as mesmas da app)
+    function n(id, v) { var el = $(id); if (el) el.textContent = v > 0 ? String(v) : ''; }
+    fetch(SB + '/rest/v1/learn_article_stats?article_id=eq.' + a.id + '&select=likes_count,comments_count,shares_count', { headers: H })
+      .then(function (r) { return r.ok ? r.json() : []; }).then(function (d) { var s = (d && d[0]) || {}; n('n-likes', s.likes_count || 0); n('n-comments', s.comments_count || 0); n('n-shares', s.shares_count || 0); }).catch(function () {});
+
+    // Partilhar
+    function countShare() { try { fetch(SB + '/rest/v1/rpc/increment_learn_article_share', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ p_article_id: a.id }) }).catch(function () {}); } catch (e) {} }
+    var u = encodeURIComponent(URL), t = encodeURIComponent(TITLE + ' · Guilda Pet');
+    function set(id, h) { var el = $(id); if (el) { el.href = h; el.addEventListener('click', countShare); } }
+    set('sh-wa', 'https://wa.me/?text=' + t + '%20' + u); set('sh-fb', 'https://www.facebook.com/sharer/sharer.php?u=' + u); set('sh-x', 'https://x.com/intent/post?text=' + t + '&url=' + u);
+    set('sh-in', 'https://www.linkedin.com/sharing/share-offsite/?url=' + u); set('sh-mail', 'mailto:?subject=' + t + '&body=' + u);
+    window.artShare = function () { if (navigator.share) navigator.share({ title: TITLE, text: TITLE + ' · Guilda Pet', url: URL }).then(countShare).catch(function () {}); else artPanel('partilhar'); };
+    window.artCopyLink = function () { var b = $('sh-copy'); try { navigator.clipboard.writeText(URL).then(function () { if (b) b.textContent = 'Ligação copiada'; countShare(); }); } catch (e) {} };
+
+    // Ao copiar texto do artigo, vai junto a fonte
+    document.addEventListener('copy', function (e) {
+      try {
+        var sel = String(getSelection() || ''); if (sel.trim().length < 20 || !e.clipboardData) return;
+        e.clipboardData.setData('text/plain', sel + '\n\n— ' + TITLE + ' · Aprende com a Guilda, Guilda Pet\n' + URL);
+        var div = document.createElement('div'); div.appendChild(getSelection().getRangeAt(0).cloneContents());
+        e.clipboardData.setData('text/html', div.innerHTML + '<p>— <a href="' + URL + '">' + esc(TITLE) + '</a> · Aprende com a Guilda, Guilda Pet</p>');
+        e.preventDefault();
+      } catch (x) {}
+    });
+  }).catch(function () { fail('Não foi possível carregar o artigo agora.'); });
+
+  window.artPanel = function (k) { ['gostar', 'partilhar'].forEach(function (x) { var p = $('p-' + x); if (p) p.classList.toggle('open', x === k && !p.classList.contains('open')); }); };
+})();
+</script>
+
+</main>
+<section class="getapp" aria-labelledby="getapp-t"><div class="wrap getapp-in">
+  <div><h2 id="getapp-t">Está na hora de cuidar <span class="serif">de tudo num só lugar.</span></h2>
+  <p>Experimenta a Guilda Pet com 14 dias de Premium em cada nova conta. Sem cartão, sem compromisso e com tempo para descobrires tudo o que podes fazer pelo teu pet.</p>
+  <div class="btn-row"><a class="btn btn-dark" href="testar.html">Pedir para testar</a><a class="btn btn-light" href="prestadores.html">Sou prestador</a></div><span class="soon">Em breve na Google Play, para Android.</span></div>
+  <div class="getapp-right"><div class="getapp-deco" aria-hidden="true"><span class="gbub b0">🏥</span><span class="gbub b1">🛒</span><span class="gbub b2">✂️</span><span class="gbub b3">🏨</span><span class="gbub b4">🐕</span><span class="gbub b5">🎓</span></div></div>
+</div></section>
+<footer><div class="wrap">
+  <div class="foot">
+    <div><a class="logo-img" href="index.html"><img src="logo-guilda.png" alt="Guilda Pet — início" width="136" height="44"></a>
+      <p>A app dos donos de pets e de quem cuida deles. Feita em Portugal. Uma app da KRM+.</p></div>
+    <div><h5>App</h5><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html">Blog · Aprende com a Guilda</a></div>
+    <div><h5>Ajuda</h5><a href="ajuda.html">Centro de ajuda</a><a href="testar.html">Pedir para testar</a><a href="mailto:contacto@guildapet.com">Contacto</a></div>
+    <div><h5>A tua conta</h5><a href="apagar-dados.html">Apagar dados</a><a href="eliminar-conta.html">Eliminar conta</a></div>
+    <div><h5>Legal</h5><a href="termos.html">Termos</a><a href="privacidade.html">Privacidade</a><a href="termos-prestadores.html">Termos dos prestadores</a><a href="privacidade-prestadores.html">Privacidade dos prestadores</a><a href="licencas.html">Licenças</a><a href="referencias.html">Referências</a></div>
+  </div>
+  <div class="foot-bottom"><span>© 2026 KRM+ · Guilda Pet</span><span>Contacto: <a href="mailto:contacto@guildapet.com">contacto@guildapet.com</a></span></div>
+</div></footer>
+<script>
+function gpMenu(open){var s=document.getElementById('menu-movel'),b=document.querySelector('.burger');if(!s)return;s.classList.toggle('open',!!open);if(b)b.setAttribute('aria-expanded',open?'true':'false');document.body.style.overflow=open?'hidden':'';}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')gpMenu(false);});
+(function(){if(!document.body.classList.contains('alive'))return;try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}if(!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){var t=x.target;t.classList.remove('pre');io.unobserve(t);setTimeout(function(){t.style.transitionDelay='';},1400);}});},{threshold:.12,rootMargin:'0px 0px -12% 0px'});document.querySelectorAll('.alive main .sec-head').forEach(function(el,i){el.classList.add('rv');if(el.getBoundingClientRect().top>innerHeight*.88){el.classList.add('pre');el.style.transitionDelay=(180+(i%3)*90)+'ms';io.observe(el);}});})();
+// Acordeões (regra do Flavio, 22/12/2026): só um aberto de cada vez em toda a página
+document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=='DETAILS'||!d.open)return;document.querySelectorAll('details[open]').forEach(function(o){if(o!==d&&!o.contains(d)&&!d.contains(o))o.open=false;});},true);
+</script>
+</body>
+</html>

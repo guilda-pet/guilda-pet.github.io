@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Editor de artigos · Guilda Pet</title>
+<meta name="description" content="Área reservada.">
+<link rel="canonical" href="https://guildapet.com/editor.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Guilda Pet">
+<meta property="og:title" content="Editor de artigos · Guilda Pet">
+<meta property="og:description" content="Área reservada.">
+<meta property="og:url" content="https://guildapet.com/editor.html">
+<meta property="og:image" content="https://guildapet.com/GuildaPet003.png">
+<meta name="theme-color" content="#F7F9FC">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fontes.css">
+<link rel="stylesheet" href="estilo.css">
+<meta name="robots" content="noindex,nofollow"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body class="editor-page">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<div class="top"><div class="wrap">
+  <div class="nav">
+    <a class="logo-img" href="index.html"><img src="logo-guilda-claro.png" alt="Guilda Pet — início" width="124" height="40"></a>
+    <nav class="menu" aria-label="Menu principal"><a href="index.html">Início</a><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html">Blog</a><a href="ajuda.html">Ajuda</a></nav>
+    <a class="btn btn-dark" href="testar.html">Pedir para testar</a>
+    <button class="burger" type="button" aria-label="Abrir o menu" aria-expanded="false" aria-controls="menu-movel" onclick="gpMenu(true)"><span></span></button>
+  </div>
+</div></div>
+<div class="sheet" id="menu-movel" role="dialog" aria-modal="true" aria-label="Menu" onclick="if(event.target===this)gpMenu(false)">
+  <div class="sheet-in">
+    <div class="sheet-top"><a class="logo-img" href="index.html"><img src="logo-guilda.png" alt="Guilda Pet — início" width="124" height="40"></a><button type="button" aria-label="Fechar o menu" onclick="gpMenu(false)">✕</button></div>
+    <nav aria-label="Menu principal"><a href="index.html">Início</a><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html">Blog</a><a href="ajuda.html">Ajuda</a></nav>
+    <a class="btn btn-dark" href="testar.html">Pedir para testar</a>
+  </div>
+</div>
+<main id="conteudo">
+<!-- 22/12/2026: editor dos artigos «Aprende com a Guilda». Só administração (public.is_current_user_admin, a
+     mesma marca do super-admin). Grava em public.learn_articles pelas funções admin_article_*; imagens no
+     espaço learn-images. Os artigos saem iguais aos existentes: parágrafo, subtítulo, lista, imagem no texto e
+     caixa de destaque (Dica / Atenção). Publicar põe o artigo logo no site e na app. -->
+<header class="page-head" style="padding-bottom:8px"><div class="wrap narrow">
+  <span class="eyebrow"><i></i>Área reservada</span>
+  <h1 style="font-size:clamp(28px,4.6vw,44px)">Editor de artigos</h1>
+  <p class="sub" id="ed-who"></p>
+</div></header>
+
+<div class="wrap narrow ed">
+  <!-- Entrar -->
+  <div class="card" id="v-login" hidden>
+    <h2>Entrar</h2>
+    <p class="muted small">Com a conta de administração da <span class="nm">Guilda Pet</span> (a mesma do super-admin).</p>
+    <div id="lg-pass">
+      <label for="lg-email">Email</label><input id="lg-email" type="email" autocomplete="username">
+      <label for="lg-pw">Palavra-passe</label><input id="lg-pw" type="password" autocomplete="current-password">
+      <div class="ed-row one"><button class="btn btn-brand" type="button" onclick="edLogin()">Entrar</button></div>
+      <button class="ed-link" type="button" onclick="edCodeMode(true)">Entrar com um código enviado por email</button>
+    </div>
+    <div id="lg-code" hidden>
+      <label for="lg-email2">Email</label><input id="lg-email2" type="email" autocomplete="username">
+      <div class="ed-row one"><button class="btn btn-line" type="button" onclick="edSendCode()">Enviar código</button></div>
+      <label for="lg-otp">Código recebido</label><input id="lg-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+      <div class="ed-row one"><button class="btn btn-brand" type="button" onclick="edVerifyCode()">Entrar</button></div>
+      <button class="ed-link" type="button" onclick="edCodeMode(false)">Entrar com a palavra-passe</button>
+    </div>
+    <p class="cf-err" id="lg-err" hidden></p>
+  </div>
+
+  <!-- Dois passos (23/12/2026): conta com app autenticadora confirma o código antes de entrar -->
+  <div class="card" id="v-mfa" hidden>
+    <h2>Confirma que és tu</h2>
+    <p class="muted small">Abre a tua app autenticadora e escreve o código de 6 dígitos da <span class="nm">Guilda Pet</span>.</p>
+    <label for="mfa-code">Código</label><input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+    <div class="ed-row one"><button class="btn btn-brand" type="button" onclick="edMfa()">Confirmar</button></div>
+    <button class="ed-link" type="button" onclick="edLogout()">Sair</button>
+    <p class="cf-err" id="mfa-err" hidden></p>
+  </div>
+
+  <!-- Sem permissão -->
+  <div class="card" id="v-noadmin" hidden>
+    <h2>Esta conta não tem acesso</h2>
+    <p class="muted">O editor é só para a administração da <span class="nm">Guilda Pet</span>. Por segurança, já saímos desta conta neste browser.</p>
+    <div class="ed-row one"><button class="btn btn-line" type="button" onclick="edCodeMode(false);show('v-login')">Entrar com outra conta</button></div>
+  </div>
+
+  <!-- Lista -->
+  <div id="v-list" hidden>
+    <div class="ex">
+      <div class="ex-top">
+        <div class="ex-title"><b>Artigos</b><span id="ex-count"></span></div>
+        <button class="btn btn-brand" type="button" onclick="edNew()">＋ Novo artigo</button>
+      </div>
+      <div class="ex-tools">
+        <input id="ex-q" type="search" placeholder="Procurar por título ou código" oninput="exRender()">
+        <select id="ex-cat" onchange="exRender()" aria-label="Categoria"><option value="">Todas as categorias</option></select>
+      </div>
+      <div class="ex-status" id="ex-status"></div>
+      <div class="ex-table" role="table" aria-label="Artigos">
+        <div class="ex-head" role="row" id="ex-head"></div>
+        <div id="ed-list"><p class="muted ex-empty">A carregar…</p></div>
+      </div>
+    </div>
+    <div class="ed-row one" style="margin-top:14px"><button class="btn btn-line" type="button" onclick="edLogout()">Sair do editor</button></div>
+  </div>
+
+  <!-- Editar -->
+  <div id="v-edit" hidden>
+    <div class="ex-crumb"><button type="button" onclick="edBack()">← Artigos</button><span id="ed-crumb"></span></div>
+    <div class="card">
+      <p class="muted small" id="ed-state"></p>
+      <label for="f-title">Título</label>
+      <input id="f-title" maxlength="160" placeholder="Ex.: Como cuidar dos dentes do teu cão">
+      <label>Categoria</label>
+      <div class="ed-cats" id="f-cats"></div>
+      <label>Capa</label>
+      <div class="ed-cover" id="f-cover"></div>
+      <div class="ed-row"><button class="btn btn-line" type="button" onclick="pickCover()">Escolher foto da capa</button><button class="btn btn-line" type="button" onclick="setCover('')">Tirar a capa</button></div>
+      <p class="muted small">A foto é cortada sozinha ao formato das capas (16:10).</p>
+    </div>
+
+    <div class="card">
+      <h3 class="ed-h">Texto</h3>
+      <p class="muted small">Escreve em blocos. Para pôr uma palavra a <b>negrito</b>, rodeia-a com dois asteriscos: **assim**.</p>
+      <div id="f-blocks"></div>
+      <p class="muted small" style="margin-top:14px">Acrescentar:</p>
+      <div class="ed-add">
+        <button type="button" class="main" onclick="addBlock('p')">＋ Parágrafo</button>
+        <button type="button" onclick="addBlock('h3')">＋ Subtítulo</button>
+        <button type="button" onclick="addBlock('ul')">＋ Lista</button>
+        <button type="button" onclick="addBlock('img')">＋ Imagem</button>
+        <button type="button" onclick="addBlock('box')">＋ Caixa de destaque</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="ed-h">Fontes</h3>
+      <p class="muted small">Nome da fonte e endereço (começado por https://).</p>
+      <div id="f-sources"></div>
+      <div class="ed-row one"><button class="btn btn-line" type="button" onclick="addSource()">＋ Fonte</button></div>
+      <label for="f-min">Minutos de leitura</label>
+      <div class="ed-min"><input id="f-min" type="number" min="1" max="60"><span class="muted small" id="f-min-auto"></span></div>
+    </div>
+
+    <div class="ed-bar">
+      <button class="btn btn-line" type="button" onclick="edPreview()">Pré-visualizar</button>
+      <button class="btn btn-line" type="button" onclick="edSave('draft')" id="b-draft">Guardar rascunho</button>
+      <button class="btn btn-brand" type="button" onclick="edSave('published')" id="b-pub">Publicar</button>
+    </div>
+    <div class="ed-row" style="margin-top:8px"><button class="btn btn-line" type="button" onclick="edBack()">← Voltar à lista</button><button class="btn btn-line" type="button" id="b-more" onclick="edMore()">Despublicar</button></div>
+    <p class="cf-err" id="ed-err" hidden></p>
+  </div>
+</div>
+
+<!-- Pré-visualização: o mesmo desenho da página do artigo -->
+<div class="ed-prev" id="v-prev" hidden>
+  <div class="ed-prev-top"><b>Pré-visualização</b><button class="btn btn-line" type="button" onclick="document.getElementById('v-prev').hidden=true">Fechar</button></div>
+  <div class="ed-prev-body">
+    <header class="page-head warm" style="margin-top:0;padding-top:40px"><div class="wrap narrow"><span class="eyebrow"><i></i>Blog · Aprende com a Guilda</span><h1 id="pv-title" style="font-size:clamp(28px,5vw,44px)"></h1><div class="byline" id="pv-by"></div></div></header>
+    <div class="wrap narrow legacy"><article class="card doc art" id="pv-card"></article></div>
+  </div>
+</div>
+<input type="file" id="f-file" accept="image/jpeg,image/png,image/webp" hidden>
+
+<script>
+(function () {
+  var SB = 'https://hkttsiuyfiseqzfouzbl.supabase.co', K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhrdHRzaXV5ZmlzZXF6Zm91emJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTAxMDgsImV4cCI6MjA5NDE4NjEwOH0.8RSjjvZ3HisrkQVLYutA5p8EexYlCOz6mByb7m7y-MA';
+  var CATS = ['Saúde', 'Alimentação', 'Convívio', 'Fora de casa', 'Em casa'];
+  var MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  var $ = function (i) { return document.getElementById(i); };
+  var sb = null, ART = null, BLOCKS = [], SOURCES = [], DIRTY = false, MIN_TOUCHED = false;
+  function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function inline(t) { return esc(t).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
+  function img(x) { if (!x) return ''; if (/^https?:\/\//i.test(x)) return x; return String(x).split('/').pop().replace(/\.(png|jpe?g)$/i, '.jpg'); }
+  window.show = show;
+  function show(v) { ['v-login', 'v-mfa', 'v-noadmin', 'v-list', 'v-edit'].forEach(function (x) { $(x).hidden = x !== v; }); scrollTo(0, 0); }
+  function err(id, m) { var e = $(id); e.textContent = m || ''; e.hidden = !m; }
+  var _tt = null;
+  function toast(m) { var t = document.getElementById('ed-toast'); if (!t) { t = document.createElement('div'); t.id = 'ed-toast'; t.className = 'ed-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = m; t.classList.add('on'); clearTimeout(_tt); _tt = setTimeout(function () { t.classList.remove('on'); }, 3200); }
+  var ERR = { not_admin: 'Esta conta não tem acesso ao editor.', article_bad_body: 'O texto tem algo que não é permitido (código).', article_only_drafts: 'Só se podem apagar rascunhos. Despublica primeiro.' };
+  function errMsg(e) { var m = String((e && (e.message || e.error_description)) || ''); for (var k in ERR) if (m.indexOf(k) >= 0) return ERR[k]; if (/Invalid login/i.test(m)) return 'Email ou palavra-passe errados.'; return m || 'Não foi possível concluir agora.'; }
+
+  if (!window.supabase || !window.supabase.createClient) { $('v-login').hidden = false; err('lg-err', 'Não foi possível carregar o editor. Verifica a ligação e recarrega a página.'); return; }
+  sb = window.supabase.createClient(SB, K, { auth: { persistSession: true, storageKey: 'gp_editor_session' } });
+
+  // ── Entrar / sair ──
+  function afterLogin() {
+    sb.auth.getUser().then(function (r) {
+      var u = r.data && r.data.user;
+      if (!u) { show('v-login'); return; }
+      $('ed-who').textContent = 'Sessão: ' + (u.email || '');
+      sb.auth.mfa.getAuthenticatorAssuranceLevel().then(function (l) {
+        var d = l && l.data;
+        if (d && d.nextLevel === 'aal2' && d.currentLevel !== 'aal2') { show('v-mfa'); setTimeout(function () { try { $('mfa-code').focus(); } catch (e) {} }, 50); return; }
+        sb.rpc('admin_whoami').then(function (a) {
+          if (a.error || a.data !== true) { show('v-noadmin'); sb.auth.signOut().then(function () { $('ed-who').textContent = ''; }); return; }
+          loadList();
+        });
+      });
+    });
+  }
+  window.edLogin = function () {
+    err('lg-err', '');
+    sb.auth.signInWithPassword({ email: $('lg-email').value.trim(), password: $('lg-pw').value }).then(function (r) { if (r.error) return err('lg-err', errMsg(r.error)); afterLogin(); });
+  };
+  window.edMfa = function () {
+    err('mfa-err', '');
+    var code = ($('mfa-code').value || '').replace(/[^0-9]/g, '');
+    if (code.length !== 6) return err('mfa-err', 'Escreve os 6 dígitos.');
+    sb.auth.mfa.listFactors().then(function (f) {
+      var t = ((f.data && f.data.totp) || []).filter(function (x) { return x.status === 'verified'; })[0];
+      if (!t) return err('mfa-err', 'Não encontrámos os dois passos desta conta.');
+      sb.auth.mfa.challengeAndVerify({ factorId: t.id, code: code }).then(function (r) {
+        if (r.error) { $('mfa-code').value = ''; return err('mfa-err', 'Código errado ou expirado. Usa o código que está agora na app.'); }
+        afterLogin();
+      });
+    });
+  };
+  window.edCodeMode = function (on) { $('lg-pass').hidden = on; $('lg-code').hidden = !on; err('lg-err', ''); };
+  window.edSendCode = function () {
+    err('lg-err', '');
+    sb.auth.signInWithOtp({ email: $('lg-email2').value.trim(), options: { shouldCreateUser: false } }).then(function (r) { if (r.error) return err('lg-err', errMsg(r.error)); toast('Código enviado. Vê o teu email.'); });
+  };
+  window.edVerifyCode = function () {
+    err('lg-err', '');
+    sb.auth.verifyOtp({ email: $('lg-email2').value.trim(), token: $('lg-otp').value.trim(), type: 'email' }).then(function (r) { if (r.error) return err('lg-err', 'Código errado ou expirado.'); afterLogin(); });
+  };
+  window.edLogout = function () { if (DIRTY && !confirm('Há alterações por guardar. Sair mesmo assim?')) return; DIRTY = false; sb.auth.signOut().then(function () { $('ed-who').textContent = ''; show('v-login'); }); };
+
+  // ── Lista: explorador de artigos (pesquisa, estado, categoria, colunas ordenáveis) ──
+  var ROWS = [], EX = { st: '', sort: 'updated_at', dir: -1 };
+  var COLS = [['title', 'Título'], ['category', 'Categoria'], ['status', 'Estado'], ['updated_at', 'Alterado']];
+  function loadList() {
+    show('v-list');
+    sb.from('learn_articles').select('id,title,category,status,image,read_min,published_at,updated_at').then(function (r) {
+      if (r.error) { $('ed-list').innerHTML = '<p class="cf-err">' + esc(errMsg(r.error)) + '</p>'; return; }
+      ROWS = r.data || [];
+      var sel = $('ex-cat'); if (sel.options.length < 2) CATS.forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+      exRender();
+    });
+  }
+  window.exStatus = function (v) { EX.st = v; exRender(); };
+  window.exSort = function (k) { if (EX.sort === k) EX.dir = -EX.dir; else { EX.sort = k; EX.dir = k === 'updated_at' ? -1 : 1; } exRender(); };
+  window.exRender = function () {
+    try {
+      var q = ($('ex-q').value || '').trim().toLowerCase(), cat = $('ex-cat').value;
+      var n = function (st) { return ROWS.filter(function (a) { return !st || a.status === st; }).length; };
+      $('ex-status').innerHTML = [['', 'Todos'], ['published', 'Publicados'], ['draft', 'Rascunhos']].map(function (o) {
+        return '<button type="button" class="' + (o[0] ? '' : 'all ') + (EX.st === o[0] ? 'on' : '') + '" onclick="exStatus(\'' + o[0] + '\')">' + o[1] + '<span class="n">' + n(o[0]) + '</span></button>';
+      }).join('');
+      $('ex-head').innerHTML = '<span></span>' + COLS.map(function (c) {
+        var on = EX.sort === c[0];
+        return '<button type="button" role="columnheader" class="' + (on ? 'on' : '') + '" onclick="exSort(\'' + c[0] + '\')">' + c[1] + (on ? (EX.dir > 0 ? ' ↑' : ' ↓') : '') + '</button>';
+      }).join('');
+      var list = ROWS.filter(function (a) {
+        return (!EX.st || a.status === EX.st) && (!cat || a.category === cat) && (!q || (a.title || '').toLowerCase().indexOf(q) >= 0 || (a.id || '').toLowerCase().indexOf(q) >= 0);
+      }).sort(function (a, b) { var x = a[EX.sort] || '', y = b[EX.sort] || ''; return (x < y ? -1 : x > y ? 1 : 0) * EX.dir; });
+      $('ex-count').textContent = list.length === ROWS.length ? ROWS.length + ' no total' : list.length + ' de ' + ROWS.length;
+      $('ed-list').innerHTML = list.length ? list.map(function (a) {
+        try {
+          var pub = a.status === 'published', im = img(a.image), d = a.updated_at ? new Date(a.updated_at).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+          return '<div class="ex-row" role="row" tabindex="0" onclick="edOpen(\'' + esc(a.id) + '\')" onkeydown="if(event.key===\'Enter\')edOpen(\'' + esc(a.id) + '\')">'
+            + '<span class="ex-thumb">' + (im ? '<img src="' + esc(im) + '" alt="" loading="lazy">' : '🐾') + '</span>'
+            + '<span class="ex-name"><b title="' + esc(a.title) + '">' + esc(a.title) + '</b><small>' + esc(a.id) + (a.read_min ? ' · ' + a.read_min + ' min' : '') + '</small></span>'
+            + '<span class="ex-cat">' + esc(a.category) + '</span>'
+            + '<span><span class="ed-chip ' + (pub ? 'pub' : '') + '">' + (pub ? 'Publicado' : 'Rascunho') + '</span></span>'
+            + '<span class="ex-date">' + esc(d) + (pub ? '<a href="artigo.html?id=' + encodeURIComponent(a.id) + '" target="_blank" rel="noopener" title="Ver no site" onclick="event.stopPropagation()">↗</a>' : '') + '</span></div>';
+        } catch (e) { console.error('[editor] linha', a && a.id, e); return ''; }
+      }).join('') : '<p class="muted ex-empty">' + (ROWS.length ? 'Nenhum artigo com estes filtros.' : 'Ainda não há artigos.') + '</p>';
+    } catch (e) { console.error('[editor] lista', e); }
+  };
+
+  // ── Blocos: ler o HTML existente e voltar a escrevê-lo ──
+  function toText(node) { var h = node.innerHTML.replace(/<\s*(b|strong)\s*>/gi, '**').replace(/<\s*\/\s*(b|strong)\s*>/gi, '**').replace(/<br\s*\/?>/gi, '\n'); var d = document.createElement('div'); d.innerHTML = h; return d.textContent.trim(); }
+  function parseBody(html) {
+    var d = document.createElement('div'); d.innerHTML = html || ''; var out = [];
+    Array.prototype.forEach.call(d.children, function (n) {
+      var tag = n.tagName.toLowerCase();
+      if (tag === 'p') out.push({ t: 'p', text: toText(n) });
+      else if (tag === 'h3' || tag === 'h2') out.push({ t: 'h3', text: toText(n) });
+      else if (tag === 'ul' || tag === 'ol') out.push({ t: 'ul', items: Array.prototype.map.call(n.querySelectorAll('li'), toText) });
+      else if (tag === 'figure') { var im = n.querySelector('img'), fc = n.querySelector('figcaption'); out.push({ t: 'img', src: im ? im.getAttribute('src') : '', cap: fc ? toText(fc) : '' }); }
+      else if (tag === 'aside') { var bb = n.querySelector('b'), tt = bb ? bb.textContent : ''; if (bb) bb.remove(); out.push({ t: 'box', kind: n.classList.contains('atencao') ? 'atencao' : 'dica', title: tt, text: toText(n) }); }
+      else if (n.textContent.trim()) out.push({ t: 'p', text: toText(n) });
+    });
+    return out;
+  }
+  function bodyHtml() {
+    return BLOCKS.map(function (b) {
+      if (b.t === 'p') return b.text.trim() ? '<p>' + inline(b.text.trim()).replace(/\n/g, '<br>') + '</p>' : '';
+      if (b.t === 'h3') return b.text.trim() ? '<h3>' + esc(b.text.trim()) + '</h3>' : '';
+      if (b.t === 'ul') { var it = (b.items || []).filter(function (x) { return x.trim(); }); return it.length ? '<ul>' + it.map(function (x) { return '<li>' + inline(x.trim()) + '</li>'; }).join('') + '</ul>' : ''; }
+      if (b.t === 'img') return /^https:\/\//.test(b.src || '') ? '<figure><img src="' + esc(b.src) + '" alt="' + esc(b.cap || '') + '" loading="lazy">' + (b.cap ? '<figcaption>' + esc(b.cap) + '</figcaption>' : '') + '</figure>' : '';
+      if (b.t === 'box') return (b.text || '').trim() ? '<aside class="art-box ' + (b.kind === 'atencao' ? 'atencao' : 'dica') + '"><b>' + esc(b.title || (b.kind === 'atencao' ? 'Atenção' : 'Dica')) + '</b><p>' + inline(b.text.trim()).replace(/\n/g, '<br>') + '</p></aside>' : '';
+      return '';
+    }).join('');
+  }
+  function words() { return bodyHtml().replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length + ($('f-title').value || '').split(/\s+/).length; }
+  function autoMin() { var m = Math.max(1, Math.ceil(words() / 200)); $('f-min-auto').textContent = 'calculado pelo texto: ' + m + ' min'; if (!MIN_TOUCHED) $('f-min').value = m; }
+  function touch() { DIRTY = true; autoMin(); }
+
+  var LABEL = { p: 'Parágrafo', h3: 'Subtítulo', ul: 'Lista', img: 'Imagem', box: 'Caixa de destaque' };
+  function renderBlocks() {
+    $('f-blocks').innerHTML = BLOCKS.map(function (b, i) {
+      var head = '<div class="ed-bk-h"><b>' + LABEL[b.t] + '</b><span><button type="button" title="Subir" onclick="mvBlock(' + i + ',-1)">↑</button><button type="button" title="Descer" onclick="mvBlock(' + i + ',1)">↓</button><button type="button" title="Apagar bloco" onclick="rmBlock(' + i + ')">✕</button></span></div>';
+      var body = '';
+      if (b.t === 'p') body = '<textarea rows="4" oninput="setB(' + i + ',\'text\',this.value)">' + esc(b.text) + '</textarea>';
+      else if (b.t === 'h3') body = '<input oninput="setB(' + i + ',\'text\',this.value)" value="' + esc(b.text) + '" placeholder="Subtítulo">';
+      else if (b.t === 'ul') body = '<textarea rows="4" oninput="setB(' + i + ',\'items\',this.value.split(\'\\n\'))" placeholder="Um item por linha">' + esc((b.items || []).join('\n')) + '</textarea><small class="muted">Um item por linha.</small>';
+      else if (b.t === 'img') body = (b.src ? '<img class="ed-bk-img" src="' + esc(b.src) + '" alt="">' : '<p class="muted small">Sem imagem.</p>') + '<div class="ed-row"><button type="button" class="btn btn-line" onclick="pickBlockImg(' + i + ')">' + (b.src ? 'Trocar imagem' : 'Escolher imagem') + '</button><input oninput="setB(' + i + ',\'cap\',this.value)" value="' + esc(b.cap || '') + '" placeholder="Legenda (opcional)"></div>';
+      else if (b.t === 'box') body = '<div class="ed-kind"><button type="button" class="' + (b.kind !== 'atencao' ? 'on' : '') + '" onclick="setB(' + i + ',\'kind\',\'dica\',1)">💡 Dica</button><button type="button" class="' + (b.kind === 'atencao' ? 'on' : '') + '" onclick="setB(' + i + ',\'kind\',\'atencao\',1)">⚠️ Atenção</button></div>'
+        + '<input oninput="setB(' + i + ',\'title\',this.value)" value="' + esc(b.title || '') + '" placeholder="Título da caixa (por defeito: Dica / Atenção)"><textarea rows="3" oninput="setB(' + i + ',\'text\',this.value)" placeholder="Texto da caixa">' + esc(b.text || '') + '</textarea>';
+      return '<div class="ed-bk ed-bk-' + b.t + '">' + head + body + '</div>';
+    }).join('') || '<p class="muted small">Ainda sem texto. Começa por um parágrafo.</p>';
+  }
+  window.setB = function (i, k, v, redraw) { BLOCKS[i][k] = v; touch(); if (redraw) renderBlocks(); };
+  window.addBlock = function (t) { BLOCKS.push(t === 'ul' ? { t: t, items: [] } : t === 'box' ? { t: t, kind: 'dica', title: '', text: '' } : t === 'img' ? { t: t, src: '', cap: '' } : { t: t, text: '' }); touch(); renderBlocks(); if (t === 'img') pickBlockImg(BLOCKS.length - 1); };
+  window.mvBlock = function (i, d) { var j = i + d; if (j < 0 || j >= BLOCKS.length) return; var x = BLOCKS[i]; BLOCKS[i] = BLOCKS[j]; BLOCKS[j] = x; touch(); renderBlocks(); };
+  window.rmBlock = function (i) { if (!confirm('Apagar este bloco?')) return; BLOCKS.splice(i, 1); touch(); renderBlocks(); };
+
+  // ── Fontes ──
+  function renderSources() {
+    $('f-sources').innerHTML = SOURCES.map(function (s, i) {
+      return '<div class="ed-src"><input value="' + esc(s.name || '') + '" placeholder="Nome (ex.: AVMA — Pet care)" oninput="setS(' + i + ',\'name\',this.value)"><input value="' + esc(s.url || '') + '" placeholder="https://…" oninput="setS(' + i + ',\'url\',this.value)"><button type="button" onclick="rmSource(' + i + ')" title="Tirar">✕</button></div>';
+    }).join('');
+  }
+  window.setS = function (i, k, v) { SOURCES[i][k] = v; DIRTY = true; };
+  window.addSource = function () { SOURCES.push({ name: '', url: '' }); DIRTY = true; renderSources(); };
+  window.rmSource = function (i) { SOURCES.splice(i, 1); DIRTY = true; renderSources(); };
+
+  // ── Categoria e capa ──
+  var CAT = '';
+  function renderCats() { $('f-cats').innerHTML = CATS.map(function (c) { return '<button type="button" class="' + (CAT === c ? 'on' : '') + '" onclick="setCat(\'' + c + '\')">' + esc(c) + '</button>'; }).join(''); }
+  window.setCat = function (c) { CAT = c; DIRTY = true; renderCats(); };
+  var COVER = '';
+  window.setCover = function (u) { COVER = u; DIRTY = true; $('f-cover').innerHTML = u ? '<img src="' + esc(img(u)) + '" alt="">' : '<span class="muted small">Sem capa</span>'; };
+
+  // Imagens: cortar/reduzir no telemóvel ou computador e enviar para o espaço learn-images
+  var PICK = null;
+  $('f-file').addEventListener('change', function () { var f = this.files && this.files[0]; this.value = ''; if (f && PICK) PICK(f); });
+  function resize(file, cover) {
+    return new Promise(function (res, rej) {
+      var im = new Image(), url = URL.createObjectURL(file);
+      im.onload = function () {
+        var w = im.naturalWidth, h = im.naturalHeight, sx = 0, sy = 0, sw = w, sh = h;
+        if (cover) { var r = 16 / 10; if (w / h > r) { sw = h * r; sx = (w - sw) / 2; } else { sh = w / r; sy = (h - sh) / 2; } }
+        var tw = Math.min(1600, sw), th = Math.round(tw * sh / sw), c = document.createElement('canvas'); c.width = tw; c.height = th;
+        c.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, tw, th); URL.revokeObjectURL(url);
+        c.toBlob(function (b) { b ? res(b) : rej(new Error('imagem')); }, 'image/jpeg', 0.85);
+      };
+      im.onerror = function () { rej(new Error('Não foi possível ler esta imagem.')); }; im.src = url;
+    });
+  }
+  function upload(file, cover) {
+    toast('A enviar a imagem…');
+    return resize(file, cover).then(function (blob) {
+      var path = (cover ? 'capas/' : 'texto/') + new Date().toISOString().slice(0, 10) + '-' + Math.random().toString(36).slice(2, 10) + '.jpg';
+      return sb.storage.from('learn-images').upload(path, blob, { contentType: 'image/jpeg', upsert: false }).then(function (r) {
+        if (r.error) throw r.error;
+        return sb.storage.from('learn-images').getPublicUrl(path).data.publicUrl;
+      });
+    });
+  }
+  window.pickCover = function () { PICK = function (f) { upload(f, true).then(setCover).catch(function (e) { toast(errMsg(e)); }); }; $('f-file').click(); };
+  window.pickBlockImg = function (i) { PICK = function (f) { upload(f, false).then(function (u) { BLOCKS[i].src = u; touch(); renderBlocks(); }).catch(function (e) { toast(errMsg(e)); }); }; $('f-file').click(); };
+
+  // ── Abrir / novo ──
+  function fill(a) {
+    ART = a; DIRTY = false; MIN_TOUCHED = !!(a && a.id);
+    $('f-title').value = a ? a.title : ''; CAT = a ? a.category : ''; renderCats();
+    setCover(a ? (a.image || '') : ''); DIRTY = false;
+    BLOCKS = a ? parseBody(a.body) : [{ t: 'p', text: '' }]; renderBlocks();
+    SOURCES = a && Array.isArray(a.sources) ? a.sources.map(function (s) { return { name: s.name || '', url: s.url || '' }; }) : []; renderSources();
+    $('f-min').value = a ? a.read_min : ''; autoMin();
+    var pub = a && a.status === 'published';
+    $('ed-state').textContent = a ? (a.id + ' · ' + (pub ? 'Publicado' + (a.published_at ? ' a ' + new Date(a.published_at).toLocaleDateString('pt-PT') : '') : 'Rascunho')) : 'Artigo novo · o identificador é dado ao guardar';
+    $('b-pub').textContent = pub ? 'Guardar e manter publicado' : 'Publicar';
+    $('b-draft').textContent = pub ? 'Passar a rascunho' : 'Guardar rascunho';
+    $('b-more').textContent = !a ? 'Cancelar' : pub ? 'Despublicar' : 'Apagar rascunho';
+    $('ed-crumb').textContent = a ? a.title : 'Artigo novo';
+    err('ed-err', ''); show('v-edit');
+  }
+  window.edNew = function () { fill(null); };
+  window.edOpen = function (id) { sb.from('learn_articles').select('*').eq('id', id).single().then(function (r) { if (r.error) return toast(errMsg(r.error)); fill(r.data); }); };
+  window.edBack = function () { if (DIRTY && !confirm('Há alterações por guardar. Voltar mesmo assim?')) return; DIRTY = false; loadList(); };
+  $('f-title').addEventListener('input', touch);
+  $('f-min').addEventListener('input', function () { MIN_TOUCHED = true; DIRTY = true; });
+
+  // ── Guardar / publicar ──
+  function payload(status) {
+    var body = bodyHtml();
+    var src = SOURCES.filter(function (s) { return s.name.trim() || s.url.trim(); }).map(function (s) { return { name: s.name.trim() || s.url.trim(), url: s.url.trim() }; });
+    return { id: ART ? ART.id : '', title: $('f-title').value.trim(), category: CAT, read_min: parseInt($('f-min').value, 10) || 5, image: COVER, body: body, sources: src, status: status };
+  }
+  function check(p) {
+    if (p.title.length < 3) return 'Escreve o título.';
+    if (!p.category) return 'Escolhe a categoria.';
+    if (!p.body.replace(/<[^>]+>/g, '').trim()) return 'Escreve o texto do artigo.';
+    var bad = p.sources.filter(function (s) { return s.url && !/^https:\/\//.test(s.url); })[0]; if (bad) return 'O endereço da fonte «' + bad.name + '» tem de começar por https://';
+    if (p.status === 'published' && !p.image) return 'Para publicar, escolhe uma capa.';
+    return '';
+  }
+  window.edSave = function (status) {
+    var p = payload(status), m = check(p); if (m) return err('ed-err', m);
+    if (status === 'published' && !(ART && ART.status === 'published') && !confirm('Publicar agora? O artigo aparece logo no site e na app.')) return;
+    err('ed-err', '');
+    sb.rpc('admin_article_save', { p: p }).then(function (r) {
+      if (r.error) return err('ed-err', errMsg(r.error));
+      DIRTY = false;
+      var id = r.data && r.data.id;
+      toast(status === 'published' ? 'Publicado: já está no site e na app.' : 'Guardado como rascunho.');
+      edOpen(id);
+    });
+  };
+  window.edMore = function () {
+    if (!ART) { edBack(); return; }
+    if (ART.status === 'published') {
+      if (!confirm('Despublicar? Deixa de aparecer no site e na app; quem tiver a ligação vê «não encontrado».')) return;
+      sb.rpc('admin_article_unpublish', { p_id: ART.id }).then(function (r) { if (r.error) return err('ed-err', errMsg(r.error)); toast('Despublicado.'); edOpen(ART.id); });
+    } else {
+      if (!confirm('Apagar este rascunho de vez?')) return;
+      sb.rpc('admin_article_delete', { p_id: ART.id }).then(function (r) { if (r.error) return err('ed-err', errMsg(r.error)); DIRTY = false; toast('Rascunho apagado.'); loadList(); });
+    }
+  };
+
+  // ── Pré-visualizar (mesmo desenho da página do artigo) ──
+  window.edPreview = function () {
+    var p = payload('draft'), d = ART && ART.published_at ? new Date(ART.published_at) : new Date();
+    $('pv-title').textContent = p.title || 'Sem título';
+    $('pv-by').innerHTML = '<span class="by"><img src="escudo-96.png" alt="">Por Equipa Guilda Pet</span><span>' + d.getDate() + ' de ' + MESES[d.getMonth()] + ' de ' + d.getFullYear() + '</span>' + (p.category ? '<span>' + esc(p.category) + '</span>' : '') + '<span>' + p.read_min + ' min de leitura</span>';
+    $('pv-card').innerHTML = (p.image ? '<img class="art-hero" src="' + esc(img(p.image)) + '" alt="">' : '') + p.body
+      + (p.sources.length ? '<h3>Fontes</h3><ul class="art-src">' + p.sources.map(function (s) { return '<li>' + (s.url ? '<a href="' + esc(s.url) + '" rel="noopener" target="_blank">' + esc(s.name) + '</a>' : esc(s.name)) + '</li>'; }).join('') + '</ul>' : '');
+    $('v-prev').hidden = false;
+  };
+
+  // verificação: abrir e guardar sem mexer devolve o mesmo corpo (usado nos testes)
+  window.__edRoundtrip = function (html) { var keep = BLOCKS; BLOCKS = parseBody(html); var out = bodyHtml(); BLOCKS = keep; return out; };
+  addEventListener('beforeunload', function (e) { if (DIRTY) { e.preventDefault(); e.returnValue = ''; } });
+  sb.auth.getSession().then(function (r) { if (r.data && r.data.session) afterLogin(); else show('v-login'); });
+})();
+</script>
+
+</main>
+
+<footer><div class="wrap">
+  <div class="foot">
+    <div><a class="logo-img" href="index.html"><img src="logo-guilda.png" alt="Guilda Pet — início" width="136" height="44"></a>
+      <p>A app dos donos de pets e de quem cuida deles. Feita em Portugal. Uma app da KRM+.</p></div>
+    <div><h5>App</h5><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html">Blog · Aprende com a Guilda</a></div>
+    <div><h5>Ajuda</h5><a href="ajuda.html">Centro de ajuda</a><a href="testar.html">Pedir para testar</a><a href="mailto:contacto@guildapet.com">Contacto</a></div>
+    <div><h5>A tua conta</h5><a href="apagar-dados.html">Apagar dados</a><a href="eliminar-conta.html">Eliminar conta</a></div>
+    <div><h5>Legal</h5><a href="termos.html">Termos</a><a href="privacidade.html">Privacidade</a><a href="termos-prestadores.html">Termos dos prestadores</a><a href="privacidade-prestadores.html">Privacidade dos prestadores</a><a href="licencas.html">Licenças</a><a href="referencias.html">Referências</a></div>
+  </div>
+  <div class="foot-bottom"><span>© 2026 KRM+ · Guilda Pet</span><span>Contacto: <a href="mailto:contacto@guildapet.com">contacto@guildapet.com</a></span></div>
+</div></footer>
+<script>
+function gpMenu(open){var s=document.getElementById('menu-movel'),b=document.querySelector('.burger');if(!s)return;s.classList.toggle('open',!!open);if(b)b.setAttribute('aria-expanded',open?'true':'false');document.body.style.overflow=open?'hidden':'';}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')gpMenu(false);});
+(function(){if(!document.body.classList.contains('alive'))return;try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}if(!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){var t=x.target;t.classList.remove('pre');io.unobserve(t);setTimeout(function(){t.style.transitionDelay='';},1400);}});},{threshold:.12,rootMargin:'0px 0px -12% 0px'});document.querySelectorAll('.alive main .sec-head').forEach(function(el,i){el.classList.add('rv');if(el.getBoundingClientRect().top>innerHeight*.88){el.classList.add('pre');el.style.transitionDelay=(180+(i%3)*90)+'ms';io.observe(el);}});})();
+// Acordeões (regra do Flavio, 22/12/2026): só um aberto de cada vez em toda a página
+document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=='DETAILS'||!d.open)return;document.querySelectorAll('details[open]').forEach(function(o){if(o!==d&&!o.contains(d)&&!d.contains(o))o.open=false;});},true);
+</script>
+</body>
+</html>

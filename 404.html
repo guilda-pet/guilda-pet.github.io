@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guilda Pet</title>
+<meta name="description" content="Página da Guilda Pet.">
+<link rel="canonical" href="https://guildapet.com/404.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Guilda Pet">
+<meta property="og:title" content="Guilda Pet">
+<meta property="og:description" content="Página da Guilda Pet.">
+<meta property="og:url" content="https://guildapet.com/404.html">
+<meta property="og:image" content="https://guildapet.com/GuildaPet003.png">
+<meta name="theme-color" content="#F7F9FC">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><base href="/">
+<link rel="stylesheet" href="fontes.css">
+<link rel="stylesheet" href="estilo.css">
+<meta name="robots" content="noindex,nofollow">
+</head>
+<body class="card-page">
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<div class="top"><div class="wrap">
+  <div class="nav">
+    <a class="logo-img" href="index.html"><img src="logo-guilda-claro.png" alt="Guilda Pet — início" width="124" height="40"></a>
+    <nav class="menu" aria-label="Menu principal"><a href="index.html">Início</a><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html">Blog</a><a href="ajuda.html">Ajuda</a></nav>
+    <a class="btn btn-dark" href="testar.html">Pedir para testar</a>
+    <button class="burger" type="button" aria-label="Abrir o menu" aria-expanded="false" aria-controls="menu-movel" onclick="gpMenu(true)"><span></span></button>
+  </div>
+</div></div>
+<div class="sheet" id="menu-movel" role="dialog" aria-modal="true" aria-label="Menu" onclick="if(event.target===this)gpMenu(false)">
+  <div class="sheet-in">
+    <div class="sheet-top"><a class="logo-img" href="index.html"><img src="logo-guilda.png" alt="Guilda Pet — início" width="124" height="40"></a><button type="button" aria-label="Fechar o menu" onclick="gpMenu(false)">✕</button></div>
+    <nav aria-label="Menu principal"><a href="index.html">Início</a><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html">Blog</a><a href="ajuda.html">Ajuda</a></nav>
+    <a class="btn btn-dark" href="testar.html">Pedir para testar</a>
+  </div>
+</div>
+<main id="conteudo">
+<!-- O GitHub Pages serve esta página para qualquer endereço que não exista. Três casos:
+     1) /p/<nº de registo> — código QR do Card ID: Card ID público (só dados do pet) + «Avisar o dono» pelo site;
+     2) /c/<ligação privada> — a conversa entre quem encontrou e o dono (sem conta; Edge Function card-public);
+     3) qualquer outro endereço — página não encontrada. <base href="/"> faz as ligações funcionarem em /p/… e /c/… -->
+
+<!-- ── 1) Card ID público ── -->
+<header class="page-head" id="qr" hidden><div class="wrap narrow">
+  <span class="eyebrow"><i></i>Card ID</span>
+  <h1>Encontraste <span class="serif">este pet?</span></h1>
+  <p>Este código QR é do <span class="nm">Card ID</span> de um pet registado na <span class="nm">Guilda Pet</span>. Obrigado por ajudares.</p>
+</div></header>
+
+<section id="qr-card" hidden style="padding-top:8px;padding-bottom:24px">
+  <div class="wrap narrow">
+    <div class="pcard" id="pcard" aria-live="polite">
+      <div class="pcard-top"><img src="escudo-96.png" alt="" width="26" height="26"><span>CARD ID · GUILDA PET</span><b id="pc-code"></b></div>
+      <div class="pcard-body">
+        <div class="pcard-photo" id="pc-photo"><span id="pc-icon">🐾</span></div>
+        <div class="pcard-info">
+          <div class="pcard-lost" id="pc-lost" hidden>Dado como perdido</div>
+          <h2 id="pc-name">A carregar…</h2>
+          <dl id="pc-rows"></dl>
+          <div class="pcard-life">COMPANHEIRO PARA A VIDA</div>
+        </div>
+      </div>
+      <p class="pcard-note">Versão pública do <span class="nm">Card ID</span>: só dados do pet. Os dados do dono nunca aparecem aqui.</p>
+    </div>
+    <p class="muted small" id="pc-msg" style="text-align:center;margin-top:12px" hidden></p>
+  </div>
+</section>
+
+<section id="qr-contact" hidden style="padding-top:8px">
+  <div class="wrap narrow">
+    <div class="card cform" id="cform">
+      <h2>Avisar o dono</h2>
+      <p class="muted">Não precisas de conta nem da app. A tua mensagem chega ao dono no telemóvel e por email; ele responde-te aqui.</p>
+      <label for="cf-body">Mensagem</label>
+      <textarea id="cf-body" rows="4" maxlength="1000" placeholder="Onde e quando o encontraste, como está, onde está agora…"></textarea>
+      <div class="cf-grid">
+        <div><label for="cf-email">O teu email <small>(opcional)</small></label><input id="cf-email" type="email" maxlength="254" autocomplete="email" placeholder="para receberes a resposta"></div>
+        <div><label for="cf-contact">Telefone <small>(opcional)</small></label><input id="cf-contact" type="text" maxlength="120" autocomplete="tel" placeholder="se quiseres que o dono te ligue"></div>
+      </div>
+      <label for="cf-area">Zona onde está o animal <small>(opcional)</small></label>
+      <input id="cf-area" type="text" maxlength="160" placeholder="ex.: Parque da Cidade, junto à entrada norte">
+      <div id="cf-captcha" data-key="0x4AAAAAAG9IYeXZXW6NAdsw"></div>
+      <button type="button" class="btn btn-brand cf-send" id="cf-send" onclick="cardSend()">Enviar ao dono</button>
+      <p class="cf-note">O que escreves aqui só serve para falares com o dono deste pet. O email e o telefone são opcionais e o dono só vê o telefone, se o deixares. A conversa fica aberta até o dono dizer que o pet já está em casa (ou 30 dias), fica depois só para leitura durante 30 dias e é apagada. Mais em <a href="privacidade.html">Privacidade</a>.</p>
+      <p class="cf-err" id="cf-err" hidden></p>
+    </div>
+    <script>(function(){try{var k=document.getElementById("cf-captcha").getAttribute("data-key");if(!k)return;window.gpTurnstile=function(){if(window.turnstile)turnstile.render("#cf-captcha",{sitekey:k,language:"pt-PT"});};var sc=document.createElement("script");sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=gpTurnstile&render=explicit";sc.async=true;sc.defer=true;document.head.appendChild(sc);}catch(e){console.error("[card] verificação",e);}})();</script>
+    <div class="card cform" id="cdone" hidden>
+      <h2>Mensagem enviada. Obrigado!</h2>
+      <p>O dono já foi avisado. <b>Guarda esta ligação:</b> é aqui que vês a resposta e continuas a conversa, mesmo depois de fechares a página.</p>
+      <div class="cf-link"><input id="cd-link" type="text" readonly><button type="button" class="btn btn-line" onclick="cardCopy()" id="cd-copy">Copiar</button></div>
+      <p class="muted small" id="cd-mailnote">Se deixaste o email, também a recebes lá.</p>
+      <div class="btn-row one" style="max-width:320px;margin:14px auto 0"><a class="btn btn-brand" id="cd-open" href="#">Abrir a conversa</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="qr-steps" hidden style="padding-top:24px">
+  <div class="wrap narrow">
+    <div class="sec-head"><span class="eyebrow"><i></i>O que fazer</span><h2>Ajuda este pet <span class="serif">a voltar a casa.</span></h2></div>
+    <ol class="steps">
+      <li data-n="1"><h3>Mantém o animal em segurança</h3><p>Se puderes, num sítio fechado e com água. Não o deixes ir.</p></li>
+      <li data-n="2"><h3>Avisa o dono aqui</h3><p>Usa «Avisar o dono» acima. Se tiveres a app <span class="nm">Guilda Pet</span>, também podes publicar um alerta em <span class="nm">Perdidos</span>.</p></li>
+      <li data-n="3"><h3>Ou leva-o a uma clínica veterinária</h3><p>Qualquer clínica lê o chip e consegue chegar ao dono pelo registo oficial.</p></li>
+    </ol>
+    <div class="notice"><span class="ic">⚠️</span><span><b>Nunca pagues nada adiantado</b> a quem diz ter um animal perdido, e combina a entrega num local público. Em perigo imediato, liga 112.</span></div>
+  </div>
+</section>
+
+<!-- ── 2) Conversa ── -->
+<header class="page-head" id="cv" hidden><div class="wrap narrow">
+  <span class="eyebrow"><i></i>Conversa privada</span>
+  <h1 id="cv-title">Conversa <span class="serif">sobre o pet</span></h1>
+  <p id="cv-sub">Só tu e a outra pessoa têm esta ligação. Não a partilhes.</p>
+</div></header>
+<section id="cv-body" hidden style="padding-top:8px">
+  <div class="wrap narrow">
+    <div class="card cthread">
+      <div class="ct-head"><div class="ct-photo" id="ct-photo">🐾</div><div><b id="ct-pet"></b><small id="ct-state"></small></div></div>
+      <div class="ct-info" id="ct-info" hidden></div>
+      <div class="ct-msgs" id="ct-msgs"></div>
+      <div id="ct-reply">
+        <textarea id="ct-text" rows="3" maxlength="1000" placeholder="Escreve a tua mensagem"></textarea>
+        <button type="button" class="btn btn-brand cf-send" id="ct-send" onclick="threadSend()">Enviar</button>
+      </div>
+      <div class="btn-row one" id="ct-closebox" hidden style="margin-top:10px"><button type="button" class="btn btn-line" onclick="threadClose()">O pet já está em casa</button></div>
+      <p class="cf-err" id="ct-err" hidden></p>
+    </div>
+    <div class="notice"><span class="ic">⚠️</span><span><b>Nunca pagues nada adiantado</b> e combina a entrega num local público. Desconfia de pedidos de dinheiro ou de códigos. Em perigo imediato, liga 112.</span></div>
+  </div>
+</section>
+
+<!-- ── 3) Não encontrada ── -->
+<header class="page-head" id="nf" hidden><div class="wrap narrow">
+  <span class="eyebrow"><i></i>404</span>
+  <h1>Esta página <span class="serif">não existe.</span></h1>
+  <p>Pode ter mudado de endereço. Começa pelo início ou procura na ajuda.</p>
+  <div class="cta-row"><a class="btn btn-dark" href="index.html">Ir para o início</a><a class="btn btn-line" href="ajuda.html">Centro de ajuda</a></div>
+</div></header>
+
+<script>
+(function () {
+  var FN = 'https://hkttsiuyfiseqzfouzbl.supabase.co/functions/v1/card-public';
+  var KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhrdHRzaXV5ZmlzZXF6Zm91emJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTAxMDgsImV4cCI6MjA5NDE4NjEwOH0.8RSjjvZ3HisrkQVLYutA5p8EexYlCOz6mByb7m7y-MA';
+  var HDR = { apikey: KEY, Authorization: 'Bearer ' + KEY };
+  var $ = function (id) { return document.getElementById(id); };
+  var show = function (ids) { ids.forEach(function (id) { $(id).hidden = false; }); };
+  function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function err(id, msg) { var e = $(id); e.textContent = msg; e.hidden = !msg; }
+  function post(body) { return fetch(FN, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, HDR), body: JSON.stringify(body) }).then(function (r) { return r.json(); }); }
+  var MSG = { bad_body: 'Escreve uma mensagem (até 1000 caracteres).', bad_email: 'Confirma o email.', rate_limited: 'Já foram enviadas muitas mensagens. Tenta mais tarde.', not_found: 'Não encontrámos este pet.', closed: 'Esta conversa já está fechada.', captcha: 'Confirma que não és um robô.', error: 'Não foi possível enviar agora. Tenta de novo.' };
+
+  var pm = location.pathname.match(/^\/p\/([^\/?#]+)/), cm = location.pathname.match(/^\/c\/([^\/?#]+)/);
+  // /p/GP-CFXX-0001000.<chave>  — o nº de registo e a chave do QR
+  if (pm) { var raw = decodeURIComponent(pm[1]).replace(/[^A-Za-z0-9.-]/g, ''), dot = raw.lastIndexOf('.');
+    return cardPage((dot > 0 ? raw.slice(0, dot) : raw).slice(0, 64), dot > 0 ? raw.slice(dot + 1, dot + 11) : ''); }
+  if (cm) return threadPage(decodeURIComponent(cm[1]).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60));
+  $('nf').hidden = false; document.title = 'Página não encontrada · Guilda Pet';
+
+  // ── Card ID público + avisar o dono ──
+  function cardPage(code, key) {
+    show(['qr', 'qr-card', 'qr-contact', 'qr-steps']);
+    document.title = 'Encontraste este pet? · Guilda Pet';
+    $('pc-code').textContent = code ? 'Nº ' + code : '';
+    var SPECIES = { dog: 'Cão', cat: 'Gato', bird: 'Ave', ave: 'Ave', rabbit: 'Coelho', roedor: 'Roedor', reptile: 'Réptil', reptil: 'Réptil', aquatico: 'Aquático', other: 'Outro', outro: 'Outro' };
+    var SEX = { m: 'Macho', macho: 'Macho', f: 'Fêmea', 'fêmea': 'Fêmea', femea: 'Fêmea' }; // a base guarda 'M'/'F' ou o nome por extenso
+    function fallback(msg) { $('pcard').classList.add('empty'); $('pc-name').textContent = 'Pet registado na Guilda Pet'; $('pc-rows').innerHTML = ''; var el = $('pc-msg'); el.textContent = msg; el.hidden = false; }
+    fetch(FN + '?code=' + encodeURIComponent(code) + '&key=' + encodeURIComponent(key), { headers: HDR })
+      .then(function (r) { return r.ok ? r.json() : { status: 'error' }; })
+      .then(function (d) {
+        if (!d || d.status !== 'ok') {
+          if (d && (d.status === 'not_found' || d.status === 'no_key')) $('qr-contact').hidden = true;
+          fallback(d && d.status === 'hidden' ? 'O dono escolheu não mostrar os dados do pet aqui. Podes avisá-lo na mesma, abaixo.'
+            : d && d.status === 'rate_limited' ? 'Muitas consultas seguidas. Tenta daqui a pouco.'
+            : d && d.status === 'not_found' ? 'Não encontrámos este Card ID. Confirma o código, ou leva o animal a uma clínica veterinária.'
+            : d && d.status === 'no_key' ? 'Este código não traz a chave de segurança do Card ID (pode ser de uma versão antiga). Leva o animal a uma clínica veterinária, que lê o chip, ou publica um alerta em Perdidos na app.'
+            : 'Não foi possível carregar o Card ID agora. Podes avisar o dono na mesma, abaixo.');
+          return;
+        }
+        $('pc-name').textContent = d.name || 'Pet';
+        if (d.photo_url) $('pc-photo').innerHTML = '<img src="' + esc(d.photo_url) + '" alt="Foto de ' + esc(d.name || 'pet') + '">';
+        else $('pc-icon').textContent = d.icon || '🐾';
+        var rows = [['Espécie', SPECIES[d.species] || ''], ['Raça', d.breed], ['Sexo', SEX[String(d.gender || '').toLowerCase()] || ''], ['Cor', d.color]];
+        $('pc-rows').innerHTML = rows.filter(function (x) { return x[1]; }).map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('');
+        if (d.lost) {
+          var since = d.lost_since ? new Date(d.lost_since) : null;
+          $('pc-lost').textContent = 'Dado como perdido' + (since && !isNaN(since) ? ' desde ' + since.toLocaleDateString('pt-PT') : '');
+          $('pc-lost').hidden = false;
+        }
+        document.title = (d.name ? d.name + ' · ' : '') + 'Card ID · Guilda Pet';
+      })
+      .catch(function () { fallback('Não foi possível carregar o Card ID agora. Podes avisar o dono na mesma, abaixo.'); });
+
+    window.cardSend = function () {
+      var body = $('cf-body').value.trim(), btn = $('cf-send');
+      if (body.length < 2) return err('cf-err', MSG.bad_body);
+      err('cf-err', ''); btn.disabled = true; btn.textContent = 'A enviar…';
+      var cap = (window.turnstile && document.querySelector('#cf-captcha [name="cf-turnstile-response"]')) ? document.querySelector('#cf-captcha [name="cf-turnstile-response"]').value : '';
+      post({ action: 'open', code: code, key: key, body: body, email: $('cf-email').value.trim(), contact: $('cf-contact').value.trim(), area: $('cf-area').value.trim(), captcha: cap })
+        .then(function (d) {
+          btn.disabled = false; btn.textContent = 'Enviar ao dono';
+          if (!d || d.status !== 'ok') { try { if (window.turnstile) turnstile.reset('#cf-captcha'); } catch (e) {} return err('cf-err', MSG[d && d.status] || MSG.error); }
+          $('cform').hidden = true; $('cdone').hidden = false;
+          var link = location.origin + '/c/' + d.token;
+          $('cd-link').value = link; $('cd-open').href = link;
+          if (!$('cf-email').value.trim()) $('cd-mailnote').textContent = 'Não deixaste email: guarda bem a ligação, é a única forma de voltares à conversa.';
+        })
+        .catch(function () { btn.disabled = false; btn.textContent = 'Enviar ao dono'; try { if (window.turnstile) turnstile.reset('#cf-captcha'); } catch (e) {} err('cf-err', MSG.error); });
+    };
+    window.cardCopy = function () { var i = $('cd-link'); try { navigator.clipboard.writeText(i.value).then(function () { $('cd-copy').textContent = 'Copiado'; }); } catch (e) { i.select(); } };
+  }
+
+  // ── Conversa privada ──
+  function threadPage(t) {
+    show(['cv', 'cv-body']);
+    document.title = 'Conversa privada · Guilda Pet';
+    var role = '';
+    function load() {
+      fetch(FN + '?t=' + encodeURIComponent(t), { headers: HDR }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || d.status !== 'ok') { $('ct-pet').textContent = 'Conversa não encontrada'; $('ct-state').textContent = 'A ligação pode estar errada ou a conversa já foi apagada.'; $('ct-reply').hidden = true; return; }
+        role = d.role;
+        $('cv-title').innerHTML = 'Conversa sobre <span class="serif">o ' + esc(d.pet) + '.</span>';
+        $('ct-pet').textContent = d.pet;
+        $('ct-photo').innerHTML = d.photo_url ? '<img src="' + esc(d.photo_url) + '" alt="">' : esc(d.icon || '🐾');
+        $('ct-state').textContent = d.open ? (role === 'owner' ? 'Estás a falar com quem encontrou o teu pet' : 'Estás a falar com o dono') : 'Conversa fechada: só para leitura' + (d.purge_at ? ', apagada a ' + new Date(d.purge_at).toLocaleDateString('pt-PT') : '');
+        if (role === 'owner' && (d.contact || d.area)) { $('ct-info').innerHTML = (d.contact ? '<div><b>Contacto deixado:</b> ' + esc(d.contact) + '</div>' : '') + (d.area ? '<div><b>Zona:</b> ' + esc(d.area) + '</div>' : ''); $('ct-info').hidden = false; }
+        $('ct-msgs').innerHTML = (d.messages || []).map(function (m) {
+          var mine = m.who === role, who = mine ? 'Tu' : (m.who === 'owner' ? 'Dono' : 'Quem encontrou');
+          var at = new Date(m.at), when = isNaN(at) ? '' : at.toLocaleDateString('pt-PT') + ' ' + at.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+          return '<div class="ct-m' + (mine ? ' me' : '') + '"><small>' + who + ' · ' + when + '</small><p>' + esc(m.body) + '</p></div>';
+        }).join('');
+        $('ct-reply').hidden = !d.open;
+        $('ct-closebox').hidden = !(d.open && role === 'owner');
+      }).catch(function () { err('ct-err', 'Não foi possível carregar a conversa agora.'); });
+    }
+    window.threadSend = function () {
+      var b = $('ct-text').value.trim(), btn = $('ct-send');
+      if (!b) return;
+      btn.disabled = true;
+      post({ action: 'post', t: t, body: b }).then(function (d) {
+        btn.disabled = false;
+        if (!d || d.status !== 'ok') return err('ct-err', MSG[d && d.status] || MSG.error);
+        err('ct-err', ''); $('ct-text').value = ''; load();
+      }).catch(function () { btn.disabled = false; err('ct-err', MSG.error); });
+    };
+    window.threadClose = function () {
+      if (!confirm('Confirmas que o pet já está em casa? A conversa fecha e fica só para leitura durante 30 dias.')) return;
+      post({ action: 'close', t: t }).then(load).catch(function () { err('ct-err', MSG.error); });
+    };
+    load();
+  }
+})();
+</script>
+
+</main>
+
+<footer><div class="wrap">
+  <div class="foot">
+    <div><a class="logo-img" href="index.html"><img src="logo-guilda.png" alt="Guilda Pet — início" width="136" height="44"></a>
+      <p>A app dos donos de pets e de quem cuida deles. Feita em Portugal. Uma app da KRM+.</p></div>
+    <div><h5>App</h5><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html">Blog · Aprende com a Guilda</a></div>
+    <div><h5>Ajuda</h5><a href="ajuda.html">Centro de ajuda</a><a href="testar.html">Pedir para testar</a><a href="mailto:contacto@guildapet.com">Contacto</a></div>
+    <div><h5>A tua conta</h5><a href="apagar-dados.html">Apagar dados</a><a href="eliminar-conta.html">Eliminar conta</a></div>
+    <div><h5>Legal</h5><a href="termos.html">Termos</a><a href="privacidade.html">Privacidade</a><a href="termos-prestadores.html">Termos dos prestadores</a><a href="privacidade-prestadores.html">Privacidade dos prestadores</a><a href="licencas.html">Licenças</a><a href="referencias.html">Referências</a></div>
+  </div>
+  <div class="foot-bottom"><span>© 2026 KRM+ · Guilda Pet</span><span>Contacto: <a href="mailto:contacto@guildapet.com">contacto@guildapet.com</a></span></div>
+</div></footer>
+<script>
+function gpMenu(open){var s=document.getElementById('menu-movel'),b=document.querySelector('.burger');if(!s)return;s.classList.toggle('open',!!open);if(b)b.setAttribute('aria-expanded',open?'true':'false');document.body.style.overflow=open?'hidden':'';}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')gpMenu(false);});
+(function(){if(!document.body.classList.contains('alive'))return;try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}if(!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){var t=x.target;t.classList.remove('pre');io.unobserve(t);setTimeout(function(){t.style.transitionDelay='';},1400);}});},{threshold:.12,rootMargin:'0px 0px -12% 0px'});document.querySelectorAll('.alive main .sec-head').forEach(function(el,i){el.classList.add('rv');if(el.getBoundingClientRect().top>innerHeight*.88){el.classList.add('pre');el.style.transitionDelay=(180+(i%3)*90)+'ms';io.observe(el);}});})();
+// Acordeões (regra do Flavio, 22/12/2026): só um aberto de cada vez em toda a página
+document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=='DETAILS'||!d.open)return;document.querySelectorAll('details[open]').forEach(function(o){if(o!==d&&!o.contains(d)&&!d.contains(o))o.open=false;});},true);
+</script>
+</body>
+</html>

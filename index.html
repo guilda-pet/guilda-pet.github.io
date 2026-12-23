@@ -1,137 +1,266 @@
-<!DOCTYPE html>
-<!-- Página de apresentação da app (só o que a app faz hoje) + documentos no fim.
-     Preenchida por build-site.js: PLAY_CTA, CAPTURAS, TESTERS e ARTIGOS (os 3 mais recentes da app). -->
+<!doctype html>
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guilda Pet — a app do dono</title>
-<meta name="description" content="Saúde, agenda e segurança do teu pet num só lugar — e uma comunidade que ajuda quando um animal se perde. Partilha com a família, mensagens privadas, SOS e artigos.">
-<meta property="og:title" content="Guilda Pet — a app do dono">
-<meta property="og:description" content="Saúde, agenda e segurança do teu pet — e ajuda quando um animal se perde.">
-<meta property="og:image" content="GuildaPet003.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guilda Pet</title>
+<meta name="description" content="Ficha de saúde, agenda, SOS e alertas de animais perdidos, e os prestadores da tua zona. Tudo num só sítio, feito em Portugal.">
+<link rel="canonical" href="https://guildapet.com/">
 <meta property="og:type" content="website">
-<script>
-// Link do email «Nova palavra-passe» (Supabase › Site URL = este site): segue para a página que trata dele
-(function(){var h=location.hash||"";if(/type=recovery|error_code=/.test(h))location.replace("nova-senha.html"+h);})();
-</script>
-<link rel="icon" href="GuildaPet003.png">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site.css">
+<meta property="og:site_name" content="Guilda Pet">
+<meta property="og:title" content="Guilda Pet">
+<meta property="og:description" content="Ficha de saúde, agenda, SOS e alertas de animais perdidos, e os prestadores da tua zona. Tudo num só sítio, feito em Portugal.">
+<meta property="og:url" content="https://guildapet.com/">
+<meta property="og:image" content="https://guildapet.com/GuildaPet003.png">
+<meta name="theme-color" content="#F7F9FC">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="fontes.css">
+<link rel="stylesheet" href="estilo.css">
+<script>(function(){var h=location.hash||'';if(/type=recovery|error_code=/.test(h))location.replace('nova-senha.html'+h);try{if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('anim');}catch(e){}})();</script><style>.hero{position:relative;overflow:hidden;margin-top:-84px;padding-top:110px;padding-bottom:150px;background:linear-gradient(180deg,rgba(247,249,252,0) 62%,var(--bg) 100%),radial-gradient(140% 125% at 50% 0%,#C9541A 0%,#E8772E 42%,#F29257 66%,#F9C9A6 82%,#FCE3CF 90%,var(--bg) 100%)}.eco-first{padding-top:16px}.stage-sec{position:relative;padding:24px 0 0;background:radial-gradient(44% 48% at 50% 50%,#F6A66C 0%,#F9C9A6 40%,#FCE3CF 60%,rgba(247,249,252,0) 82%)}.hero-copy{position:relative;z-index:2;text-align:center;padding-top:40px;margin:0 auto}.hero-copy .eyebrow{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.42);color:#fff}.hero-copy .eyebrow i,.hero-copy .eyebrow::after{background:#fff}.hero .btn-glass{background:rgba(110,38,4,.28);color:#fff;border:1px solid rgba(255,255,255,.6)}.hero .btn-dark{background:var(--prov);color:#fff}.hero h1{color:#fff;margin-top:22px;font:900 clamp(38px,6.2vw,76px)/1 var(--f-ui);letter-spacing:-.035em}.hero h1 .serif{display:block;font-size:1.08em;letter-spacing:-.02em;margin-top:4px}.hero p.lead{color:rgba(255,255,255,.95);font-size:clamp(16px,1.6vw,18.5px);font-weight:600;margin:22px auto 0}.hero .btn-row{max-width:440px;margin:28px auto 0}.stage{position:relative;z-index:2;height:600px;margin-top:40px}.phone{position:absolute;left:50%;top:0;transform:translateX(-50%);width:300px;height:600px;border-radius:46px;background:#141A22;padding:11px;box-shadow:0 40px 80px rgba(120,45,5,.28)}.screen{width:100%;height:100%;border-radius:36px;overflow:hidden;background:var(--bg);position:relative}.screen .real{display:block;width:100%;height:calc(100% - 34px);margin-top:34px;object-fit:cover;object-position:top center}.screen:has(.real){background:#3D83F6}.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96px;height:26px;border-radius:20px;background:#141A22;z-index:2}.app-head{background:var(--owner);color:#fff;padding:46px 16px 54px;position:relative;overflow:hidden}.app-head::after{content:'';position:absolute;right:-50px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.13)}.app-head small{font:700 11px/1 var(--f-ui);opacity:.85}.app-head b{display:block;font:900 19px/1.2 var(--f-ui);margin-top:5px}.pet{margin:-40px 12px 0;position:relative;background:#fff;border-radius:18px;padding:12px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 20px rgba(30,42,56,.08)}.pet-av{width:46px;height:46px;border-radius:14px;background:var(--owner-soft);display:grid;place-items:center;font-size:24px}.pet b{font:900 15px/1.2 var(--f-ui)}.pet small{display:block;font:700 11.5px/1.3 var(--f-ui);color:var(--ink3)}.chip{font:800 10px/1 var(--f-ui);padding:5px 8px;border-radius:999px;background:var(--ok-soft);color:var(--ok);margin-left:auto;white-space:nowrap}.sos{margin:12px;border-radius:16px;background:#fff;border:1.5px solid #FBD5D5;padding:11px 12px;display:flex;align-items:center;gap:10px}.sos-dot{width:38px;height:38px;border-radius:50%;background:var(--sos);color:#fff;display:grid;place-items:center;font:900 11px/1 var(--f-ui)}.sos b{font:900 13.5px/1.2 var(--f-ui)}.sos small{display:block;font:700 11px/1.3 var(--f-ui);color:var(--ink3)}.lbl{font:800 10.5px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);padding:6px 16px 8px}.appt{margin:0 12px 8px;background:#fff;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center;border-left:4px solid var(--owner)}.appt.v{border-left-color:var(--ok)}.appt time{font:900 13px/1.1 var(--f-ui);min-width:44px}.appt time small{display:block;font:700 10px/1.2 var(--f-ui);color:var(--ink3)}.appt b{font:800 12.5px/1.25 var(--f-ui)}.appt span{display:block;font:700 11px/1.3 var(--f-ui);color:var(--ink3)}.tabbar{position:absolute;bottom:0;left:0;right:0;height:62px;background:rgba(255,255,255,.95);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center;font:700 9.5px/1.2 var(--f-ui);color:var(--ink3)}.tabbar .on{color:var(--owner)}.tabbar .mid{width:46px;height:46px;margin:-22px auto 0;border-radius:14px;background:var(--prov);display:grid;place-items:center}.tabbar .mid img{width:28px;height:28px}.float{position:absolute;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:14px 16px;box-shadow:0 18px 40px rgba(120,45,5,.14);width:250px;animation:bob 6s ease-in-out infinite}.float .k{font:600 10.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}.float b{display:block;font:900 16px/1.25 var(--f-ui);margin-top:7px}.float small{display:block;font:700 12px/1.4 var(--f-ui);color:var(--ink2);margin-top:3px}.f1{left:4%;top:40px}.f2{right:4%;top:20px;animation-delay:-2s}.f3{left:0;top:330px;animation-delay:-4s}.f4{right:1%;top:300px;animation-delay:-1s}.bar{height:6px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;width:75%;background:var(--brand);border-radius:4px}.pin{display:inline-block;width:12px;height:15px;vertical-align:-2px;margin-right:4px}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}.float{z-index:1;padding:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;transition:translate .3s ease-out}.phone{z-index:3}.float-in{background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:14px 16px;box-shadow:0 18px 40px rgba(120,45,5,.14)}@keyframes up{from{transform:translateY(26px);opacity:.001}to{transform:none;opacity:1}}@keyframes rise{from{transform:translate(-50%,90px) rotate(-4deg)}to{transform:translate(-50%,0) rotate(0)}}@keyframes emerge{0%{transform:translate(var(--dx,0),var(--dy,0)) scale(.45);opacity:0}10%{opacity:1}100%{transform:none;opacity:1}}.anim .hero-copy>*{animation:up .8s cubic-bezier(.2,.8,.2,1) both}.anim .hero-copy>*:nth-child(2){animation-delay:.08s}.anim .hero-copy>*:nth-child(3){animation-delay:.18s}.anim .hero-copy>*:nth-child(4){animation-delay:.28s}.anim .nav{animation:up .7s cubic-bezier(.2,.8,.2,1) both}.anim .phone{transform:translateX(-50%) translateY(var(--rise,0px));will-change:transform}.anim .float-in{opacity:0}.anim .stage.go .float-in{animation:emerge 1s cubic-bezier(.22,.9,.25,1) both}.anim .stage.go .f1 .float-in{animation-delay:0s}.anim .stage.go .f2 .float-in{animation-delay:.14s}.anim .stage.go .f3 .float-in{animation-delay:.28s}.anim .stage.go .f4 .float-in{animation-delay:.42s}.rv{transition:opacity 1.1s ease}.rv.pre{opacity:.12}.fact,.feat div,.plan,.promise div{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease}.feat div:hover,.plan:hover,.promise div:hover{transform:translateY(-6px);box-shadow:0 24px 44px rgba(27,36,48,.12)}.fact:hover{transform:rotate(0) translateY(-8px) scale(1.02)!important}.marquee span em{display:inline-block;animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.marquee{overflow:hidden;padding:56px 0 0}.marquee-track{display:flex;width:max-content;animation:slide 38s linear infinite}.marquee span{font:900 clamp(56px,10vw,128px)/1 var(--f-ui);letter-spacing:-.04em;color:var(--ink);padding-right:.35em;white-space:nowrap}.marquee span em{font-style:normal;color:var(--brand)}@keyframes slide{to{transform:translateX(-50%)}}.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:48px}.fact{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:22px 22px 24px;box-shadow:0 20px 40px rgba(27,36,48,.07)}.fact:nth-child(1){transform:rotate(-3deg)}.fact:nth-child(2){transform:rotate(2deg) translateY(18px);background:var(--brand);color:#fff;border-color:var(--brand)}.fact:nth-child(3){transform:rotate(-1.5deg)}.fact:nth-child(4){transform:rotate(3deg) translateY(14px)}.fact .tag{font:600 10.5px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;opacity:.75}.fact strong{display:block;font:900 54px/1 var(--f-ui);letter-spacing:-.04em;margin-top:28px}.fact b{display:block;font:900 17px/1.25 var(--f-ui);margin-top:12px}.fact p{margin:6px 0 0;font-weight:600;font-size:13.5px;opacity:.85}.feat{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}.feat div{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px}.feat .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--owner-soft)}.feat h3{font:900 17px/1.25 var(--f-ui);margin-top:14px}.feat p{margin:6px 0 0;color:var(--ink2);font-weight:600;font-size:14px}.more{display:grid;grid-template-columns:1fr;max-width:420px;margin:28px auto 0}.prov{background:var(--prov);color:#fff;border-radius:40px;margin-inline:max(8px,env(safe-area-inset-left,0px));position:relative;overflow:hidden}.prov::before{content:'';position:absolute;right:-90px;top:-90px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.07)}.prov .eyebrow{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.18)}.prov .sec-head p{color:rgba(255,255,255,.78)}.prov .sec-head h2 .serif{color:#F6B07E}.prov .feat div{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}.prov .feat .ic{background:rgba(255,255,255,.1)}.prov .feat p{color:rgba(255,255,255,.75)}@media (max-width:980px){.float{width:210px;padding:12px 14px}.f1{left:0}.f2{right:0}.f3,.f4{display:none}.facts{grid-template-columns:1fr 1fr}.feat{grid-template-columns:1fr 1fr}}@media (prefers-reduced-motion:reduce){.float,.marquee-track,.marquee span em{animation:none!important}.rv.pre{transform:none!important;opacity:1!important}}@media (max-width:640px){.stage{height:690px}.phone{transform:translateX(-50%) scale(.92);transform-origin:top center}.float{display:none}.facts{grid-template-columns:1fr}.fact:nth-child(n){transform:none}.feat{grid-template-columns:1fr}}.feat .k,.smart-grid .k,.eco-c .k{display:block;margin-top:14px;font:600 10.5px/1.2 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}.feat .k .nm,.smart-grid .k .nm,.eco-c .k .nm{color:inherit}.feat .k+h3,.smart-grid .k+h3,.eco-c .k+h3{margin-top:6px}.prov .feat .k{color:rgba(255,255,255,.6)}.prov-soon{text-align:center;margin-top:12px;font-weight:700;font-size:13.5px;color:rgba(255,255,255,.7)}.float b{font-size:15px}@media (min-width:981px){.eco{gap:26px}.eco::before{content:'';position:absolute;left:6%;right:6%;top:50%;border-top:2px dashed #F2C4A0;z-index:0}.eco-c{position:relative;z-index:1}.eco-c:not(:last-child)::after{content:'';position:absolute;right:-19px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--bg)}}.screen .real{position:absolute;left:0;top:34px;margin-top:0;opacity:0;transition:opacity .7s ease}.screen .real.on{opacity:1}.float-in{transition:box-shadow .45s ease,border-color .45s ease}.float.lit .float-in{border-color:rgba(232,119,46,.75);box-shadow:0 0 0 3px rgba(232,119,46,.28),0 18px 40px rgba(120,45,5,.16)}.plan-lead{margin:18px 0 -8px;font-weight:800;font-size:13.5px;color:var(--ink2)}.plan.dark .plan-lead{margin:-6px 0 20px;color:rgba(255,255,255,.75);font-weight:700}</style>
 </head>
 <body>
-<header class="top hero">
-  <div class="top-in">
-    <a class="brand" href="./" aria-label="Guilda Pet"><picture><img class="brand-lockup" src="GuildaPet-logo.png" alt="Guilda Pet"></picture></a>
-    <h1>Tudo sobre o teu pet, num só lugar.</h1>
-    <p>Saúde, agenda e segurança — e uma comunidade que ajuda quando um animal se perde.</p>
-    <div class="cta-soon"><b>Brevemente na Google Play.</b> Queres experimentar antes de todos? <a href="#testar">Pede para testar</a></div>
-    <p class="hero-note">🎁 Cada conta nova tem 14 dias de Premium oferecidos — sem cartão e sem compromisso.</p>
+<a class="skip" href="#conteudo">Saltar para o conteúdo</a>
+<div class="top"><div class="wrap">
+  <div class="nav">
+    <a class="logo-img" href="index.html"><img src="logo-guilda-claro.png" alt="Guilda Pet — início" width="124" height="40"></a>
+    <nav class="menu" aria-label="Menu principal"><a href="index.html" aria-current="page">Início</a><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html">Blog</a><a href="ajuda.html">Ajuda</a></nav>
+    <a class="btn btn-dark" href="testar.html">Pedir para testar</a>
+    <button class="burger" type="button" aria-label="Abrir o menu" aria-expanded="false" aria-controls="menu-movel" onclick="gpMenu(true)"><span></span></button>
+  </div>
+</div></div>
+<div class="sheet" id="menu-movel" role="dialog" aria-modal="true" aria-label="Menu" onclick="if(event.target===this)gpMenu(false)">
+  <div class="sheet-in">
+    <div class="sheet-top"><a class="logo-img" href="index.html"><img src="logo-guilda.png" alt="Guilda Pet — início" width="124" height="40"></a><button type="button" aria-label="Fechar o menu" onclick="gpMenu(false)">✕</button></div>
+    <nav aria-label="Menu principal"><a href="index.html" aria-current="page">Início</a><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html">Blog</a><a href="ajuda.html">Ajuda</a></nav>
+    <a class="btn btn-dark" href="testar.html">Pedir para testar</a>
+  </div>
+</div>
+<main id="conteudo">
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="eyebrow"><i></i>A plataforma para quem tem e cuida de animais</span>
+      <h1>O que o teu pet precisa.<span class="serif">Tudo no mesmo lugar.</span></h1>
+      <p class="lead">Acompanha a saúde, organiza os cuidados, recebe lembretes, identifica o teu animal e encontra prestadores de serviços. A <span class="nm">Guilda Pet</span> reúne tudo o que faz parte da vida de quem tem um pet.</p>
+      <div class="btn-row"><a class="btn btn-dark" href="testar.html">Pedir para testar</a><a class="btn btn-glass" href="prestadores.html">Sou prestador</a></div>
+    </div>
   </div>
 </header>
 
-<main>
-  <div class="shots"><img src="captura-1.jpg" alt="Captura de ecrã da Guilda Pet" loading="lazy"><img src="captura-2.jpg" alt="Captura de ecrã da Guilda Pet" loading="lazy"><img src="captura-3.jpg" alt="Captura de ecrã da Guilda Pet" loading="lazy"><img src="captura-4.jpg" alt="Captura de ecrã da Guilda Pet" loading="lazy"><img src="captura-5.jpg" alt="Captura de ecrã da Guilda Pet" loading="lazy"></div>
-
-  <section class="card testers" id="testar">
-    <h2>🧪 Queres experimentar a Guilda Pet antes de todos?</h2>
-    <p>A app está em testes fechados. Se vives em Portugal e tens uma conta Gmail ligada à Google Play, pede para entrar na lista de testes.</p>
-    <p>Vais usar a app antes do lançamento e a tua opinião chega diretamente a quem a faz. Pedimos que mantenhas a app instalada e a uses durante todo o período de testes — que pode durar mais do que duas semanas — e que nos digas o que encontrares.</p>
-    <button type="button" class="btn" onclick="pedirTeste()">Pedir para testar</button>
-    <p class="hint">Abre a tua aplicação de email com a mensagem já preparada: só tens de indicar o email da tua conta Google Play e enviar.</p>
-    <p class="testers-note">Participar é voluntário e gratuito: não dá direito a pagamento, prémios ou quaisquer outras vantagens, diretas ou indiretas, nem cria qualquer vínculo. O teu email serve só para te adicionar à lista de testes e é apagado quando os testes terminarem.</p>
-  </section>
-  <script>
-  // O endereço só é montado no clique (não aparece na página nem ao passar o rato)
-  function pedirTeste() {
-    var d = ['proton', 'me'].join('.'), u = ['guilda', 'pet'].join('');
-    var assunto = 'Quero testar a Guilda Pet';
-    var corpo = 'Olá,\n\nQuero entrar na lista de testes da Guilda Pet.\n\nEmail da minha conta Google Play: \n\nVivo em Portugal.';
-    window.location.href = 'mailto:' + u + '@' + d + '?subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
-  }
-  </script>
-
-
-  <section class="feat-grid">
-    <div class="feat"><div class="feat-ic">🩺</div><h2>A ficha do teu pet</h2>
-      <p>Caderneta de saúde com vacinas, consultas, alergias, tratamentos e peso — sempre à mão, mesmo sem rede. Card ID pronto a mostrar.</p></div>
-    <div class="feat"><div class="feat-ic">📅</div><h2>Agenda e lembretes</h2>
-      <p>Consultas, vacinas e tratamentos marcados, com lembretes no telemóvel na hora certa.</p></div>
-    <div class="feat"><div class="feat-ic">🤝</div><h2>Cuida em família</h2>
-      <p>O mesmo pet com até 4 donos: casais, famílias e quem divide os cuidados vêem e actualizam a mesma ficha. <span class="tag">Premium</span></p></div>
-    <div class="feat"><div class="feat-ic">🆘</div><h2>Lost e SOS</h2>
-      <p>Alertas de animais perdidos, encontrados e incidentes perto de ti, com aviso no telemóvel. Protocolo de emergência para quando cada minuto conta.</p></div>
-    <div class="feat"><div class="feat-ic">💬</div><h2>Mensagens sem trocar números</h2>
-      <p>Fala com quem encontrou ou publicou um alerta sem dar o teu telefone nem guardar desconhecidos nos teus contactos.</p></div>
-    <div class="feat"><div class="feat-ic">🐾</div><h2>Companheiros da Guilda</h2>
-      <p>Mostra o teu pet à comunidade, só se quiseres: aparece o nome, a foto e o teu @, nunca os teus dados. Conversa com outros donos, sempre com o acordo de ambos. <span class="tag">Premium para começar</span></p></div>
-    <div class="feat"><div class="feat-ic">📄</div><h2>Documentos e linha do tempo</h2>
-      <p>Ficha clínica e documento de apoio à viagem em PDF, e a linha do tempo com tudo o que registas desde que o pet entrou na app. <span class="tag">Premium</span></p></div>
-    <div class="feat"><div class="feat-ic">🗺️</div><h2>Perto de ti</h2>
-      <p>Veterinários, lojas e serviços na tua zona, e locais pet friendly confirmados pela comunidade.</p></div>
-    <div class="feat"><div class="feat-ic"><img src="GuildaPet003.png" alt="" style="width:1em;height:1em;object-fit:contain;vertical-align:-0.12em;"></div><h2>Comunidade segura</h2>
-      <p>Conteúdo público verificado e com denúncia; bloqueia quem quiseres; decisões contestáveis e revistas por uma pessoa.</p></div>
-  </section>
-
-  <section class="home-sec">
-    <div class="home-sec-h"><h2>Aprende com a Guilda</h2><a href="artigos.html">Ver todos os artigos →</a></div>
-    <div class="art-grid"><a class="art-card" href="artigo-cas002.html"><img src="edu-bem-estar-5-pilares.jpg" alt="" loading="lazy"><div class="art-b"><span class="art-cat">Em casa</span><b>Bem-estar animal: os 5 pilares essenciais para o teu pet</b><span class="art-min">8 min de leitura</span></div></a><a class="art-card" href="artigo-for002.html"><img src="edu-caminhadas-diarias.jpg" alt="" loading="lazy"><div class="art-b"><span class="art-cat">Fora de casa</span><b>Caminhadas diárias com o teu pet: cuidados que deves ter</b><span class="art-min">6 min de leitura</span></div></a><a class="art-card" href="artigo-cas001.html"><img src="edu-brincadeiras-mente.jpg" alt="" loading="lazy"><div class="art-b"><span class="art-cat">Em casa</span><b>Brincadeiras que estimulam a mente e o comportamento do teu pet</b><span class="art-min">7 min de leitura</span></div></a></div>
-  </section>
-
-  <section class="card together">
-    <h2>🗳️ Feita com quem a usa</h2>
-    <p>Na app, sugeres ideias e votas nas que mais te fazem falta. Todos os meses, as mais votadas passam a candidatas à versão seguinte, e quem sugeriu é avisado quando a ideia chega à app.</p>
-    <p class="hint">Uma ideia muito votada não tem lugar garantido: o que choque com a lei, a privacidade ou a segurança não avança — e dizemos porquê.</p>
-  </section>
-
-  <section class="card privacy">
-    <h2>🔒 Privacidade em primeiro lugar</h2>
-    <ul>
-      <li>Sem publicidade de terceiros: os únicos destaques são de prestadores da Guilda, sempre marcados e verificados.</li>
-      <li>Sem rastreio de terceiros.</li>
-      <li>As tuas mensagens não são lidas por ninguém — a moderação só entra se alguém denunciar uma conversa.</li>
-      <li>No perfil público decides o que mostras — nunca a tua morada, só a região.</li>
-      <li>Os dados do teu pet são teus: exporta-os ou apaga-os quando quiseres.</li>
-    </ul>
-  </section>
-
-  <section class="plans">
-    <div class="plan">
-      <h2>Grátis</h2>
-      <ul>
-        <li>Até 2 pets activos · 10 fotos por pet</li>
-        <li>Ficha de saúde, agenda e lembretes</li>
-        <li>SOS, Lost, mensagens e Card ID — <b>a segurança é sempre grátis</b></li>
-        <li>Mapa pet friendly · até 10 favoritos</li>
-      </ul>
+<div class="stage-sec" id="app">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow"><i></i>Na app</span><h2>O cuidado do teu pet, <span class="serif">sempre organizado.</span></h2>
+      <p>Saúde, compromissos, lembretes e segurança. Os recursos essenciais para acompanhares o teu pet, com a informação à mão.</p></div>
+    <div class="stage" aria-hidden="true">
+      <div class="float f1" data-depth="18"><div class="float-in"><div class="k">Lembrete</div><b>Não deixes passar os cuidados importantes.</b><small>Vacinas, tratamentos e medicação.</small></div></div>
+      <div class="float f2" data-depth="26"><div class="float-in"><div class="k">Marcação</div><b>Os próximos cuidados já têm hora marcada.</b><small>Consultas e serviços confirmados.</small></div></div>
+      <div class="float f3" data-depth="32"><div class="float-in"><div class="k">Segurança</div><b>O teu pet tem uma identificação própria.</b><small>Os dados certos, prontos a mostrar.</small></div></div>
+      <div class="float f4" data-depth="22"><div class="float-in"><div class="k">Saúde</div><b>Acompanha a evolução do teu pet.</b><small>Peso, alergias e historial clínico.</small></div></div>
+      <div class="phone"><div class="screen">
+        <div class="island"></div>
+        <img class="real on" src="ecra-inicio.jpg" data-f="f1 f2" alt="Ecrã inicial da app Guilda Pet, com dados fictícios" width="390" height="844">
+        <img class="real" src="ecra-saude.jpg" data-f="f4" alt="Caderneta de saúde de um pet, com dados fictícios" width="454" height="995" loading="lazy">
+        <img class="real" src="ecra-lost.jpg" data-f="f3" alt="Mapa de alertas de animais perdidos, com dados fictícios" width="454" height="995" loading="lazy">
+        <img class="real" src="ecra-alerta.jpg" data-f="f3" alt="Alerta de um animal perdido, com dados fictícios" width="454" height="995" loading="lazy">
+      </div></div>
     </div>
-    <div class="plan premium">
-      <h2>Premium</h2>
-      <ul>
-        <li>Partilha com a família (até 4 donos por pet)</li>
-        <li>Documentos em PDF e linha do tempo</li>
-        <li>Até 10 pets activos · 30 fotos por pet · favoritos sem limite</li>
-        <li>Começar conversas com outros donos</li>
-        <li>Recomendações personalizadas</li>
-      </ul>
-      <p class="plan-note">Mensal ou anual, com o preço indicado na Google Play (IVA incluído). Cancelas quando quiseres — nada do que criaste é apagado.</p>
-    </div>
-  </section>
-
-  <p class="disclaimer">A Guilda Pet não substitui o teu veterinário — ajuda-te a cuidar melhor e a não esquecer nada.</p>
-
-  <h2 class="docs-title">Documentos</h2>
-  <div class="links">
-    <a class="link-card" href="privacidade.html"><span class="ic">🔏</span><div><b>Política de privacidade</b><span>Que dados tratamos e os teus direitos</span></div></a>
-    <a class="link-card" href="termos.html"><span class="ic">📄</span><div><b>Termos e condições</b><span>Regras de utilização da app</span></div></a>
-    <a class="link-card" href="licencas.html"><span class="ic">📜</span><div><b>Licenças de terceiros</b><span>Software e serviços usados na app</span></div></a>
-    <a class="link-card" href="referencias.html"><span class="ic">📚</span><div><b>Referências</b><span>Fontes oficiais citadas na app</span></div></a>
-    <a class="link-card" href="apagar-dados.html"><span class="ic">🧹</span><div><b>Apagar dados</b><span>Apagar alguns dados sem eliminar a conta</span></div></a>
-    <a class="link-card" href="eliminar-conta.html"><span class="ic">🗑️</span><div><b>Eliminar conta</b><span>Pedir a eliminação da tua conta e dados</span></div></a>
   </div>
+</div>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track">
+  <span>CUIDAR <em>·</em> MARCAR <em>·</em> ENCONTRAR <em>·</em> PROTEGER <em>·</em></span><span>CUIDAR <em>·</em> MARCAR <em>·</em> ENCONTRAR <em>·</em> PROTEGER <em>·</em></span>
+</div></div>
+
+<section id="donos">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow"><i></i>Para donos</span><h2>Mais controlo sobre os cuidados. <span class="serif">Tranquilidade no dia a dia.</span></h2>
+      <p>Da ficha de saúde até encontrar o teu pet, tens as ferramentas certas para cuidar melhor de quem faz parte da tua família.</p></div>
+    <div class="feat">
+      <div><span class="ic">🩺</span><span class="k">Ficha de saúde</span><h3>O historial do teu pet, sempre contigo.</h3><p>Regista vacinas, peso e alergias. Revê os <span class="nm nm-w">Registos de saúde</span> e acompanha tudo, mesmo sem rede.</p></div>
+      <div><span class="ic">📅</span><span class="k">Agenda e lembretes</span><h3>Os cuidados importantes sempre em dia.</h3><p>Organiza na <span class="nm">Agenda</span> consultas, banhos e compromissos. Recebe avisos e evita esquecimentos.</p></div>
+      <div><span class="ic">🆘</span><span class="k">SOS e Lost</span><h3>A segurança do teu pet sempre a postos.</h3><p>Abre o <span class="nm nm-w">protocolo de emergência</span> e activa o <span class="nm">SOS</span>. Se desaparecer, alerta quem está perto.</p></div>
+      <div><span class="ic">🪪</span><span class="k">Card ID</span><h3>A identificação do teu pet sempre pronta.</h3><p>Reúne os dados importantes no <span class="nm">Card ID</span>. Pelo código QR, quem o encontrar pode avisar-te.</p></div>
+    </div>
+    <div class="more"><a class="btn btn-line" href="donos.html">Tudo o que a app faz pelos donos</a></div>
+  </div>
+</section>
+
+<section id="inteligencia" class="smart">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow"><i></i>Recomendações personalizadas</span><h2>Cada pet é único. <span class="serif">Os cuidados também.</span></h2>
+      <p>Raça, idade e porte influenciam as necessidades de cada animal. A <span class="nm">Guilda Pet</span> cruza estes dados para te ajudar a compreender melhor o teu pet e a estar um passo à frente.</p></div>
+    <div class="smart-grid">
+      <div><span class="ic">🧬</span><span class="k">Raças</span><h3>60 raças, 10 delas portuguesas.</h3><p>As características e necessidades de cada uma, do porte à pelagem, da energia às sensibilidades.</p></div>
+      <div><span class="ic">⏳</span><span class="k">Fases de vida</span><h3>Cada idade tem os seus cuidados.</h3><p>Do filhote ao sénior, à medida da espécie, para acompanhares cada etapa do crescimento e do envelhecimento.</p></div>
+      <div><span class="ic">🛁</span><span class="k">Cuidados</span><h3>Rotinas pensadas para o teu pet.</h3><p>Orientações sobre banho, escovagem, exercício e consultas, com a frequência certa para a idade, o porte e a raça.</p></div>
+      <div><span class="ic">⚠️</span><span class="k">Atenção aos riscos</span><h3>Conhecer os riscos também é prevenir.</h3><p>Avisos quando a combinação de raça, idade e actividade pede atenção extra, para agires a tempo.</p></div>
+      <div><span class="ic">💡</span><span class="k">Sabias que…?</span><h3>Há sempre algo novo a descobrir.</h3><p>Curiosidades sobre a aparência, o comportamento e as particularidades das raças de cães e gatos.</p></div>
+      <div><span class="ic">🩺</span><span class="k">Informação de referência</span><h3>Conhecimento para cuidar melhor.</h3><p>Baseada em fontes veterinárias, para entenderes o teu animal sem substituir a avaliação clínica.</p></div>
+    </div>
+    <p class="smart-note"><span class="pill">Premium</span> As recomendações personalizadas estão incluídas no <span class="nm">Premium</span>. Experimenta durante 14 dias e descobre tudo o que podes aprender sobre o teu pet.</p>
+    <p class="smart-note muted small" style="font-weight:600;margin-top:8px">A <span class="nm">Guilda Pet</span> não substitui o teu veterinário: ajuda-te a cuidar melhor e a não esquecer nada.</p>
+  </div>
+</section>
+
+<section id="numeros">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow"><i></i>Em números</span><h2>Números concretos. <span class="serif">Sem promessas vagas.</span></h2><p>Uma plataforma pensada para responder às diferentes necessidades de quem tem animais e de quem cuida deles.</p></div>
+    <div class="facts">
+      <div class="fact"><div class="tag">Serviços</div><strong>6</strong><b>áreas de serviços</b><p>Nas <span class="nm">Categorias</span>: veterinários, banhos e tosquias, pet sitters e passeadores, hospedagem, adestradores e pet shops.</p></div>
+      <div class="fact"><div class="tag">Segurança</div><strong>0 €</strong><b>no <span class="nm">SOS</span>, <span class="nm">Lost</span> e <span class="nm">Card ID</span></b><p>Estão incluídos em todos os planos, também no <span class="nm">Grátis</span>. Proteger o teu pet nunca fica atrás de um pagamento.</p></div>
+      <div class="fact"><div class="tag">Marcações</div><strong>24 h</strong><b>para responder</b><p>É o prazo do prestador para responder a um pedido. Se ligar o <span class="nm nm-w">Aceitar automaticamente</span>, fica logo confirmado.</p></div>
+      <div class="fact"><div class="tag">Família</div><strong>4</strong><b>pessoas por pet</b><p>Partilha os cuidados e mantém todos ligados à mesma <span class="nm">Ficha do pet</span>, com o plano <span class="nm">Premium</span>.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ecossistema">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow"><i></i>Ecossistema</span><h2>Não é apenas uma app. <span class="serif" style="display:block">É um ecossistema para os pets.</span></h2>
+      <p>Quem tem um pet precisa de mais do que uma ficha de saúde ou uma agenda: precisa de encontrar serviços, organizar cuidados, ler conteúdos úteis e estar perto de quem partilha o mesmo carinho pelos animais. A <span class="nm">Guilda Pet</span> reúne estas experiências, aproximando donos, prestadores e comunidade.</p></div>
+    <div class="eco">
+      <div class="eco-c o"><span class="ic">🐾</span><span class="k">App do dono</span><h3>Tudo começa com o teu pet.</h3><p>Acompanha a saúde na <span class="nm">Ficha do pet</span>, marca consultas e compromissos, recebe lembretes no telemóvel e guarda o que importa.</p></div>
+      <div class="eco-c p"><span class="ic">🏪</span><span class="k">Área do prestador</span><h3>Mais perto de quem procura os teus serviços.</h3><p>Apresenta a tua actividade, responde aos pedidos na <span class="nm">Agenda</span> e gere marcações e equipa. Disponível ao público em breve.</p></div>
+      <div class="eco-c c"><span class="ic">🤝</span><span class="k">Comunidade</span><h3>Quem está perto também ajuda.</h3><p>Descobre locais <span class="nm">Pet Friendly</span>, ajuda a localizar animais perdidos através do <span class="nm">Lost</span> e conhece os <span class="nm nm-w">Companheiros da Guilda</span>.</p></div>
+      <div class="eco-c w"><span class="ic">🌐</span><span class="k">Site e conteúdos</span><h3>Para aprender e para ajudar.</h3><p>Explora os artigos do <span class="nm">Blog</span>, consulta o centro de ajuda e acede à página do <span class="nm">Card ID</span> para identificar um animal encontrado.</p></div>
+    </div>
+    <div class="eco-link"><span>📅</span><p><b>Exemplo:</b> um pedido de marcação começa na app do dono, chega ao prestador e transforma-se numa marcação organizada para os dois. <b>Tudo ligado, sem complicações.</b></p></div>
+  </div>
+</section>
+
+<section class="prov" id="prestadores">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow"><i></i>Para prestadores</span><h2>Mais visibilidade para o teu negócio. <span class="serif">Novas oportunidades para crescer.</span></h2><p>Aproxima os teus serviços de quem procura cuidados para os seus animais. Recebe pedidos, confirma marcações e mantém a tua actividade ligada aos clientes.</p></div>
+    <div class="feat">
+      <div><span class="ic">📥</span><span class="k">Pedidos de marcação</span><h3>Os novos pedidos chegam à tua agenda.</h3><p>Vê os detalhes e aceita, propõe outra hora ou liga o <span class="nm nm-w">Aceitar automaticamente</span>, só dentro do teu horário.</p></div>
+      <div><span class="ic">👥</span><span class="k">Equipa</span><h3>Cada pessoa, com tarefas bem definidas.</h3><p>No plano <span class="nm">Equipa</span>, distribui funções e dias. As marcações respeitam a capacidade e evitam compromissos que não consegues cumprir.</p></div>
+      <div><span class="ic">⭐</span><span class="k">Avaliações verificadas</span><h3>Clientes reais, opiniões verdadeiras.</h3><p>Só avalia quem concluiu uma marcação contigo pela <span class="nm">Guilda Pet</span>. A tua reputação assenta na qualidade do teu trabalho.</p></div>
+      <div><span class="ic">💬</span><span class="k">Mensagens</span><h3>Uma ligação directa com os teus clientes.</h3><p>Esclarece dúvidas e combina pormenores antes e depois do serviço nas <span class="nm">Mensagens</span>, sem partilhares o teu número pessoal.</p></div>
+    </div>
+    <div class="more"><a class="btn btn-light" href="prestadores.html">Descobrir a Guilda Pet para prestadores</a></div>
+    <p class="prov-soon">A área do prestador abre ao público em breve.</p>
+  </div>
+</section>
+
+<section id="planos">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow"><i></i>Preços</span><h2>Escolhe como queres fazer parte <span class="serif">da Guilda Pet.</span></h2><p>Começa sem pagar nada, descobre tudo o que podes fazer e escolhe o plano que melhor acompanha as tuas necessidades.</p></div>
+    <div class="plans three">
+      <div class="plan"><div class="tag">Donos</div><h3>Grátis</h3><div class="who">O essencial para cuidar do teu pet.</div><div class="price"><b>0 €</b><span>por mês</span></div><ul><li>Ficha de saúde, <span class="nm">Agenda</span> e lembretes</li><li><span class="nm">SOS</span>, <span class="nm">Lost</span>, <span class="nm">Mensagens</span> e <span class="nm">Card ID</span></li><li>Marcações com prestadores sem custos</li><li>Mapa de locais <span class="nm">Pet Friendly</span></li><li>Até 2 pets activos e 10 fotos por pet</li><li>Co-dono de até 2 pets de donos <span class="nm">Premium</span></li></ul><a class="btn btn-line" href="precos.html#donos">Conhecer o plano</a></div>
+      <div class="plan gold"><div class="tag">Donos · 14 dias oferecidos</div><h3>Premium</h3><div class="who">Para cuidar de toda a família.</div><div class="price"><b>5,99 €</b><span>por mês</span></div><p class="plan-lead">Tudo o que tens no plano <span class="nm">Grátis</span>, mais:</p><ul><li class="plus">Família: até 4 donos por pet</li><li class="plus">Documentos em PDF e linha do tempo</li><li class="plus"><span class="nm nm-w">Recomendações personalizadas</span></li><li class="plus">Até 10 pets activos e 30 fotos por pet</li><li class="plus">Favoritos <span class="nm">Pet Friendly</span> sem limite</li><li class="plus">Conversas com outros donos</li></ul><a class="btn btn-light" href="precos.html#donos">Descobrir o Premium</a></div>
+      <div class="plan dark"><div class="tag">Prestadores</div><h3>Essencial e Equipa</h3><div class="who">Tudo o que precisas para gerir o teu negócio.</div><div class="price"><span>a partir de</span><b>0 €</b><span>por mês</span></div><ul><li>A tua página na app dos donos</li><li><span class="nm">Pedidos</span> de marcação no teu horário</li><li><span class="nm">Agenda</span> com <span class="nm nm-w">Aceitar automaticamente</span></li><li><span class="nm">Mensagens</span> sem dares o teu número</li><li>Avaliações verificadas e selo <span class="nm">Verificado</span></li><li>Sem comissões nem fidelização</li></ul><p class="plan-lead">No plano <span class="nm">Equipa</span> (24,90 €/mês), mais: equipa, capacidade e linha do tempo do dia.</p><a class="btn btn-light" href="precos.html#prestadores">Ver planos para prestadores</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="privacidade" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow"><i></i>Privacidade</span><h2>Os dados do teu pet <span class="serif">são teus.</span></h2><p>A privacidade faz parte do cuidado. Na <span class="nm">Guilda Pet</span>, os teus dados e os do teu pet são tratados com respeito e transparência, e a última palavra é sempre tua.</p></div>
+    <div class="promise">
+      <div><h3>Sem publicidade de terceiros</h3><p>Os destaques são apenas de prestadores da Guilda, sempre identificados como «<span class="nm">Patrocinado</span>».</p></div>
+      <div><h3>Sem rastreio de terceiros</h3><p>Não acompanhamos a tua actividade fora da <span class="nm">Guilda Pet</span> nem cedemos os teus dados para fins comerciais.</p></div>
+      <div><h3>As tuas conversas são privadas</h3><p>Ninguém consulta as tuas <span class="nm">Mensagens</span>. A moderação só intervém quando alguém faz uma denúncia.</p></div>
+      <div><h3>Tu decides o que partilhas</h3><p>O <span class="nm">Perfil público</span> mostra apenas a região, nunca a tua morada. Podes exportar ou apagar os teus dados.</p></div>
+      <div><h3>O teu contacto fica protegido</h3><p>Quem encontrar o teu pet pelo <span class="nm">Card ID</span> fala contigo sem ver o teu número de telemóvel nem o teu email.</p></div>
+      <div><h3>Alertas sem expor a tua casa</h3><p>No <span class="nm">Lost</span>, os alertas indicam uma localização aproximada, nunca o sítio exacto onde vives.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="comunidade" style="padding-top:24px">
+  <div class="wrap narrow">
+    <div class="card" style="text-align:center;padding:36px 28px">
+      <span class="eyebrow"><i></i>Feita com quem a usa</span>
+      <h2 style="margin-top:16px;font:900 clamp(26px,3.6vw,38px)/1.1 var(--f-ui);letter-spacing:-.02em">As tuas ideias contam. <span class="serif" style="color:var(--brand-deep)">Ajuda-nos a construir a próxima versão.</span></h2>
+      <p style="color:var(--ink2);font-weight:600;margin:14px auto 0">Todos os meses, as ideias mais votadas na app tornam-se candidatas à próxima versão da <span class="nm">Guilda Pet</span>. Quem as sugeriu recebe uma notificação quando a ideia é lançada. Nem todas podem avançar: propostas incompatíveis com a lei, a privacidade ou a segurança são excluídas, com uma explicação do motivo.</p>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  if(!document.documentElement.classList.contains('anim'))return;
+  var stage=document.querySelector('.stage'),phone=document.querySelector('.phone'),hero=document.querySelector('.stage-sec');
+  var cardsOut=false,tilt='';
+  // Cartões: calculados a partir do centro do telemóvel na posição final; saem de trás dele quando já subiu
+  function cards(){
+    if(cardsOut||!stage)return;cardsOut=true;
+    try{var sr=stage.getBoundingClientRect(),cx=sr.left+sr.width/2,cy=sr.top+300;
+      stage.querySelectorAll('.float').forEach(function(f){var r=f.getBoundingClientRect(),fi=f.querySelector('.float-in');if(!fi||!r.width)return;fi.style.setProperty('--dx',(cx-(r.left+r.width/2))+'px');fi.style.setProperty('--dy',(cy-(r.top+r.height/2))+'px');});
+    }catch(e){console.error('[site] cartões',e);}
+    stage.classList.add('go');
+    setTimeout(lit,1300);
+  }
+  // Ecrãs da app a rodar dentro do telemóvel; acende o cartão à volta que corresponde ao ecrã
+  var shots=[].slice.call(document.querySelectorAll('.screen .real')),si=0,inView=true;
+  function lit(){try{var on=(shots[si].getAttribute('data-f')||'').split(' ');stage.querySelectorAll('.float').forEach(function(f){f.classList.toggle('lit',on.some(function(c){return c&&f.classList.contains(c);}));});}catch(e){console.error('[site] ecrãs',e);}}
+  if(shots.length>1){
+    if('IntersectionObserver' in window)new IntersectionObserver(function(es){inView=es[0].isIntersecting;},{threshold:.2}).observe(stage);
+    setInterval(function(){if(!inView||document.hidden||!stage.classList.contains('go'))return;shots[si].classList.remove('on');si=(si+1)%shots.length;shots[si].classList.add('on');lit();},4000);
+  }
+  // Telemóvel a subir com o scroll: começa mais em baixo e chega ao lugar ao descer a página
+  var START=Math.min(170,Math.max(110,innerHeight*.17));
+  if(stage&&stage.getBoundingClientRect().top<innerHeight*.9)START=0; // ecrã alto: já se vê ao abrir, começa no lugar
+  function apply(){
+    if(!phone||!stage)return;
+    var top=stage.getBoundingClientRect().top+scrollY;
+    var range=Math.max(260,top-innerHeight*.35); // chega ao lugar antes de a faixa de baixo entrar no ecrã
+    var p=Math.max(0,Math.min(1,scrollY/range));
+    var e=1-Math.pow(1-p,2);
+    phone.style.transform='translateX(-50%) translateY('+((1-e)*START)+'px)'+(innerWidth<=640?' scale(.92)':'')+tilt;
+    if(p>.55)cards();
+  }
+  addEventListener('scroll',function(){requestAnimationFrame(apply);},{passive:true});
+  addEventListener('resize',apply);
+  apply();
+  if(innerHeight>=stage.getBoundingClientRect().top+620)cards(); // ecrã alto: o telemóvel já se vê todo
+  var els=document.querySelectorAll('.sec-head');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var t=e.target;t.classList.remove('pre');io.unobserve(t);setTimeout(function(){t.style.transitionDelay='';},1400);}});},{threshold:.15,rootMargin:'0px 0px -12% 0px'});
+    els.forEach(function(el,i){var r=el.getBoundingClientRect();el.classList.add('rv');if(r.top>innerHeight*.88){el.classList.add('pre');el.style.transitionDelay=(180+(i%4)*80)+'ms';io.observe(el);}});
+    document.querySelectorAll('.fact strong').forEach(function(s){
+      var m=s.textContent.match(/^(d+)(.*)$/);if(!m)return;var end=+m[1],suf=m[2],done=false;
+      var run=function(){if(done)return;done=true;var t0=performance.now();(function step(t){var p=Math.min(1,(t-t0)/1100),v=Math.round(end*(1-Math.pow(1-p,3)));s.textContent=v+suf;if(p<1)requestAnimationFrame(step);})(t0);};
+      var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){run();o.disconnect();}},{threshold:.4});o.observe(s);
+    });
+  }
+  // Profundidade ao mexer o rato (como na demonstração)
+  var fl=document.querySelectorAll('.float[data-depth]');
+  if(phone&&hero&&window.matchMedia&&matchMedia('(pointer:fine)').matches){
+    hero.addEventListener('mousemove',function(e){
+      var x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;
+      tilt=' perspective(900px) rotateY('+(x*10)+'deg) rotateX('+(-y*8)+'deg)';apply();
+      fl.forEach(function(f){var d=+f.getAttribute('data-depth');f.style.translate=(x*d)+'px '+(y*d)+'px';});
+    });
+  }
+})();
+</script>
+
 </main>
-<footer>
-  <p>Contacto: <a href="mailto:contacto@guildapet.com">contacto@guildapet.com</a> · Guilda Pet · KRM+</p>
-</footer>
+<section class="getapp" aria-labelledby="getapp-t"><div class="wrap getapp-in">
+  <div><h2 id="getapp-t">Está na hora de cuidar <span class="serif">de tudo num só lugar.</span></h2>
+  <p>Experimenta a Guilda Pet com 14 dias de Premium em cada nova conta. Sem cartão, sem compromisso e com tempo para descobrires tudo o que podes fazer pelo teu pet.</p>
+  <div class="btn-row"><a class="btn btn-dark" href="testar.html">Pedir para testar</a><a class="btn btn-light" href="prestadores.html">Sou prestador</a></div><span class="soon">Em breve na Google Play, para Android.</span></div>
+  <div class="getapp-right"><div class="getapp-deco" aria-hidden="true"><span class="gbub b0">🏥</span><span class="gbub b1">🛒</span><span class="gbub b2">✂️</span><span class="gbub b3">🏨</span><span class="gbub b4">🐕</span><span class="gbub b5">🎓</span></div></div>
+</div></section>
+<footer><div class="wrap">
+  <div class="foot">
+    <div><a class="logo-img" href="index.html"><img src="logo-guilda.png" alt="Guilda Pet — início" width="136" height="44"></a>
+      <p>A app dos donos de pets e de quem cuida deles. Feita em Portugal. Uma app da KRM+.</p></div>
+    <div><h5>App</h5><a href="donos.html">Para donos</a><a href="prestadores.html">Para prestadores</a><a href="precos.html">Preços</a><a href="artigos.html">Blog · Aprende com a Guilda</a></div>
+    <div><h5>Ajuda</h5><a href="ajuda.html">Centro de ajuda</a><a href="testar.html">Pedir para testar</a><a href="mailto:contacto@guildapet.com">Contacto</a></div>
+    <div><h5>A tua conta</h5><a href="apagar-dados.html">Apagar dados</a><a href="eliminar-conta.html">Eliminar conta</a></div>
+    <div><h5>Legal</h5><a href="termos.html">Termos</a><a href="privacidade.html">Privacidade</a><a href="termos-prestadores.html">Termos dos prestadores</a><a href="privacidade-prestadores.html">Privacidade dos prestadores</a><a href="licencas.html">Licenças</a><a href="referencias.html">Referências</a></div>
+  </div>
+  <div class="foot-bottom"><span>© 2026 KRM+ · Guilda Pet</span><span>Contacto: <a href="mailto:contacto@guildapet.com">contacto@guildapet.com</a></span></div>
+</div></footer>
+<script>
+function gpMenu(open){var s=document.getElementById('menu-movel'),b=document.querySelector('.burger');if(!s)return;s.classList.toggle('open',!!open);if(b)b.setAttribute('aria-expanded',open?'true':'false');document.body.style.overflow=open?'hidden':'';}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')gpMenu(false);});
+(function(){if(!document.body.classList.contains('alive'))return;try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}if(!('IntersectionObserver' in window))return;var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){var t=x.target;t.classList.remove('pre');io.unobserve(t);setTimeout(function(){t.style.transitionDelay='';},1400);}});},{threshold:.12,rootMargin:'0px 0px -12% 0px'});document.querySelectorAll('.alive main .sec-head').forEach(function(el,i){el.classList.add('rv');if(el.getBoundingClientRect().top>innerHeight*.88){el.classList.add('pre');el.style.transitionDelay=(180+(i%3)*90)+'ms';io.observe(el);}});})();
+// Acordeões (regra do Flavio, 22/12/2026): só um aberto de cada vez em toda a página
+document.addEventListener('toggle',function(e){var d=e.target;if(!d||d.tagName!=='DETAILS'||!d.open)return;document.querySelectorAll('details[open]').forEach(function(o){if(o!==d&&!o.contains(d)&&!d.contains(o))o.open=false;});},true);
+</script>
 </body>
 </html>
