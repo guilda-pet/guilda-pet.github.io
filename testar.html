@@ -41,28 +41,118 @@
 <header class="page-head"><div class="wrap">
   <span class="eyebrow"><i></i>Testes fechados</span>
   <h1>Experimenta antes <span class="serif">de todos.</span></h1>
-  <p>A <span class="nm">Guilda Pet</span> está em testes fechados na <span class="nm">Google Play</span>. Se vives em Portugal e tens uma conta Google ligada à <span class="nm">Google Play</span>, pede para entrar na lista de testes.</p>
+  <p>A <span class="nm">Guilda Pet</span> está em testes fechados na <span class="nm">Google Play</span>. Se tens um telemóvel Android, vives em Portugal e usas uma conta Google na <span class="nm">Google Play</span>, pede para entrar na lista de testes.</p>
 </div></header>
 <section style="padding-top:8px">
   <div class="wrap narrow">
     <ol class="steps">
-      <li data-n="1"><h3>Pedes para entrar</h3><p>O botão abaixo abre a tua aplicação de email com a mensagem já preparada. Só tens de indicar o email da tua conta <span class="nm">Google Play</span> e enviar.</p></li>
-      <li data-n="2"><h3>Adicionamos-te à lista</h3><p>Recebes a resposta com a ligação para instalar a app pela <span class="nm">Google Play</span>.</p></li>
+      <li data-n="1"><h3>Pedes para entrar</h3><p>Preenches o formulário abaixo com o email da conta Google que usas na <span class="nm">Google Play</span>. Não precisas de abrir o email.</p></li>
+      <li data-n="2"><h3>Adicionamos-te à lista</h3><p>Recebes um email com a ligação para instalar a app pela <span class="nm">Google Play</span>, normalmente no mesmo dia.</p></li>
       <li data-n="3" class="calm"><h3>Usas e dizes-nos o que encontraste</h3><p>Pedimos que mantenhas a app instalada e a uses durante todo o período de testes, que pode durar mais do que duas semanas. A tua opinião chega directamente a quem faz a app.</p></li>
     </ol>
-    <div class="btn-row one" style="max-width:420px;margin:8px auto 0"><button type="button" class="btn btn-brand" onclick="pedirTeste()">Pedir para testar</button></div>
-    <div class="notice"><span class="ic">ℹ️</span><span>Participar é voluntário e gratuito: não dá direito a pagamento, prémios ou quaisquer outras vantagens, directas ou indirectas, nem cria qualquer vínculo. O teu email serve só para te adicionar à lista de testes e é apagado quando os testes terminarem.</span></div>
+    <div style="margin-top:8px"><!-- Formulário único do site (24/12/2026): pedir para testar a app ou, sendo prestador, pedir para ser avisado
+     quando a área do prestador abrir. O mesmo em todo o site (Testar e Para prestadores); o gerador põe-no com o
+     contexto inicial (dono). Envia para a Edge Function site-request (verificação anti-robôs do Cloudflare). -->
+<div class="card cform rq" id="rq-form" data-kind="dono">
+  <label>Quem és?</label>
+  <div class="seg" id="rq-kind">
+    <button type="button" data-v="dono" onclick="rqKind('dono')">Sou dono</button>
+    <button type="button" data-v="prestador" onclick="rqKind('prestador')">Sou prestador</button>
+  </div>
+  <div id="rq-intent-wrap" hidden>
+    <label>O que queres?</label>
+    <div class="seg" id="rq-intent">
+      <button type="button" data-v="testar" onclick="rqIntent('testar')">Testar já</button>
+      <button type="button" data-v="avisar" onclick="rqIntent('avisar')">Avisem-me quando abrir</button>
+    </div>
+  </div>
+  <div id="rq-reqs" class="rq-reqs">
+    <b>Para testar precisas de:</b>
+    <ul><li>um telemóvel <b>Android</b> (para iPhone, a app chega mais tarde);</li><li>viver em <b>Portugal</b>;</li><li>uma <b>conta Google activa na <span class="nm">Google Play</span></b> desse telemóvel.</li></ul>
+  </div>
+  <label for="rq-email" id="rq-email-lbl">Email da tua conta Google Play</label>
+  <input id="rq-email" type="email" maxlength="254" autocomplete="email" placeholder="o-teu-email@gmail.com">
+  <div id="rq-prov" hidden>
+    <label for="rq-business">Nome do negócio <small>(opcional)</small></label>
+    <input id="rq-business" type="text" maxlength="80" placeholder="ex.: Banhos da Rua Nova">
+    <div class="cf-grid">
+      <div><label for="rq-cat">Tipo de serviço <small>(opcional)</small></label>
+        <select id="rq-cat"><option value="">Escolher…</option><option value="vet">Veterinário</option><option value="cuidados">Cuidados (banho e tosquia)</option><option value="cuidadores">Cuidador (passeios, visitas)</option><option value="hospedagem">Hospedagem</option><option value="adestradores">Adestrador</option><option value="petshop">Pet Shop</option></select></div>
+      <div><label for="rq-concelho">Concelho <small>(opcional)</small></label><input id="rq-concelho" type="text" maxlength="60" placeholder="ex.: Matosinhos"></div>
+    </div>
+  </div>
+  <div id="rq-checks" class="rq-checks">
+    <label class="rq-check"><input type="checkbox" id="rq-android"> Tenho um telemóvel Android</label>
+    <label class="rq-check"><input type="checkbox" id="rq-pt"> Vivo em Portugal</label>
+    <label class="rq-check"><input type="checkbox" id="rq-play"> Este é o email da conta Google que uso na Play Store</label>
+  </div>
+  <div id="rq-captcha" data-key="0x4AAAAAAG9IYeXZXW6NAdsw"></div>
+  <button type="button" class="btn btn-brand cf-send" id="rq-send" onclick="rqSend()">Pedir para testar</button>
+  <p class="cf-err" id="rq-err" hidden></p>
+  <p class="cf-note" id="rq-note">Participar é voluntário e gratuito: não dá direito a pagamento, prémios ou quaisquer outras vantagens, nem cria qualquer vínculo. Usamos o teu email só para te juntar aos testes e enviar a ligação para instalar; é apagado quando os testes terminarem. <a href="privacidade.html">Política de Privacidade</a>.</p>
+</div>
+<div class="card cform" id="rq-done" hidden>
+  <h2 id="rq-done-t">Pedido recebido. Obrigado!</h2>
+  <p id="rq-done-p">Vamos juntar-te à lista de testes e enviar-te um email com a ligação para instalar a app pela <span class="nm">Google Play</span>. Costuma demorar até um dia.</p>
+</div>
+<script>
+(function () {
+  var FN = 'https://hkttsiuyfiseqzfouzbl.supabase.co/functions/v1/site-request';
+  var HDR = { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhrdHRzaXV5ZmlzZXF6Zm91emJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTAxMDgsImV4cCI6MjA5NDE4NjEwOH0.8RSjjvZ3HisrkQVLYutA5p8EexYlCOz6mByb7m7y-MA', Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhrdHRzaXV5ZmlzZXF6Zm91emJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTAxMDgsImV4cCI6MjA5NDE4NjEwOH0.8RSjjvZ3HisrkQVLYutA5p8EexYlCOz6mByb7m7y-MA' };
+  var MSG = { bad_email: 'Confirma o email.', need_confirm: 'Para testar, confirma as três condições.', captcha: 'Falta a verificação anti-robôs (ou expirou). Tenta de novo.', rate: 'Já recebemos vários pedidos deste aparelho hoje. Tenta amanhã.', error: 'Não foi possível enviar agora. Tenta de novo daqui a pouco.' };
+  var S = { kind: document.getElementById('rq-form').getAttribute('data-kind') === 'prestador' ? 'prestador' : 'dono', intent: 'testar' };
+  var $ = function (id) { return document.getElementById(id); };
+  function paint() {
+    var testar = S.intent === 'testar';
+    Array.prototype.forEach.call(document.querySelectorAll('#rq-kind button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === S.kind); });
+    Array.prototype.forEach.call(document.querySelectorAll('#rq-intent button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === S.intent); });
+    $('rq-intent-wrap').hidden = S.kind !== 'prestador';
+    $('rq-prov').hidden = S.kind !== 'prestador';
+    $('rq-reqs').hidden = !testar; $('rq-checks').hidden = !testar;
+    $('rq-email-lbl').textContent = testar ? 'Email da tua conta Google Play' : 'O teu email';
+    $('rq-send').textContent = testar ? 'Pedir para testar' : 'Avisem-me quando abrir';
+    var pl = document.querySelector('#rq-note a'); if (pl) pl.href = S.kind === 'prestador' ? 'privacidade-prestadores.html' : 'privacidade.html';
+    $('rq-note').firstChild.nodeValue = testar
+      ? 'Participar é voluntário e gratuito: não dá direito a pagamento, prémios ou quaisquer outras vantagens, nem cria qualquer vínculo. Usamos o teu email só para te juntar aos testes e enviar a ligação para instalar; é apagado quando os testes terminarem. '
+      : 'Usamos o teu contacto só para te avisar quando a área do prestador abrir; depois é apagado. ';
+  }
+  window.rqKind = function (k) { S.kind = k; if (k === 'dono') S.intent = 'testar'; paint(); };
+  window.rqIntent = function (i) { S.intent = i; paint(); };
+  function err(t) { var e = $('rq-err'); e.textContent = t || ''; e.hidden = !t; }
+  window.rqSend = function () {
+    var email = $('rq-email').value.trim(), btn = $('rq-send'), testar = S.intent === 'testar';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err(MSG.bad_email);
+    if (testar && !($('rq-android').checked && $('rq-pt').checked && $('rq-play').checked)) return err(MSG.need_confirm);
+    var capEl = document.querySelector('#rq-captcha [name="cf-turnstile-response"]'), cap = capEl ? capEl.value : '';
+    err(''); btn.disabled = true; var label = btn.textContent; btn.textContent = 'A enviar…';
+    fetch(FN, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, HDR), body: JSON.stringify({
+      kind: S.kind, intent: S.intent, email: email, business: $('rq-business').value.trim(), category: $('rq-cat').value, concelho: $('rq-concelho').value.trim(),
+      android: $('rq-android').checked, portugal: $('rq-pt').checked, play: $('rq-play').checked, captcha: cap }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        btn.disabled = false; btn.textContent = label;
+        if (!d || d.status !== 'ok') { try { if (window.turnstile) turnstile.reset('#rq-captcha'); } catch (e) {} return err(MSG[d && d.status] || MSG.error); }
+        $('rq-form').hidden = true; $('rq-done').hidden = false;
+        if (!testar) { $('rq-done-t').textContent = 'Combinado. Obrigado!'; $('rq-done-p').textContent = 'Avisamos-te por email quando a área do prestador abrir ao público.'; }
+        else if (S.kind === 'prestador') { $('rq-done-p').textContent = 'Vamos juntar-te à lista de testes e enviar-te um email com a ligação para instalar. Na app, ao criar a conta, escolhe «Sou prestador».'; }
+      })
+      .catch(function () { btn.disabled = false; btn.textContent = label; try { if (window.turnstile) turnstile.reset('#rq-captcha'); } catch (e) {} err(MSG.error); });
+  };
+  // Verificação anti-robôs do Cloudflare (a mesma do Card ID)
+  try {
+    var k = $('rq-captcha').getAttribute('data-key');
+    if (k) {
+      window.rqTurnstile = function () { if (window.turnstile) turnstile.render('#rq-captcha', { sitekey: k, language: 'pt-PT' }); };
+      var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=rqTurnstile&render=explicit'; sc.async = true; document.head.appendChild(sc);
+    }
+  } catch (e) {}
+  paint();
+})();
+</script>
+</div>
   </div>
 </section>
-<script>
-// O endereço só é montado no clique (não aparece na página nem ao passar o rato)
-function pedirTeste() {
-  var d = ['guildapet', 'com'].join('.'), u = 'contacto';
-  var assunto = 'Quero testar a Guilda Pet';
-  var corpo = 'Olá,\n\nQuero entrar na lista de testes da Guilda Pet.\n\nEmail da minha conta Google Play: \n\nVivo em Portugal.';
-  window.location.href = 'mailto:' + u + '@' + d + '?subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
-}
-</script>
+
 
 </main>
 

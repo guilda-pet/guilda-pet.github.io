@@ -112,20 +112,112 @@
     <div class="card" style="text-align:center;padding:36px 28px">
       <span class="eyebrow"><i></i>Quero entrar</span>
       <h2 style="margin-top:16px;font:900 clamp(26px,3.6vw,38px)/1.1 var(--f-ui);letter-spacing:-.02em">A área do prestador <span class="serif" style="color:var(--brand-deep)">abre em breve.</span></h2>
-      <p style="color:var(--ink2);font-weight:600;margin:14px auto 0">Deixa-nos o teu contacto e avisamos-te quando a área do prestador estiver disponível. Quando abrir, poderás criar a tua conta através da app e, mais tarde, também pelo site.</p>
-      <div class="cta-row"><button type="button" class="btn btn-dark" onclick="avisarMe()">Avisem-me quando abrir</button><a class="btn btn-line" href="ajuda.html#prestadores">Perguntas dos prestadores</a></div>
-      <p class="muted small" style="margin-top:14px">Abre a tua aplicação de email com a mensagem preparada. O teu contacto será utilizado apenas para este aviso.</p>
+      <p style="color:var(--ink2);font-weight:600;margin:14px auto 0">Podes testar já a área do prestador (telemóvel Android, em Portugal, com conta <span class="nm">Google Play</span>) ou deixar o teu contacto para te avisarmos quando abrir ao público.</p>
+      <div style="margin-top:18px;text-align:left"><!-- Formulário único do site (24/12/2026): pedir para testar a app ou, sendo prestador, pedir para ser avisado
+     quando a área do prestador abrir. O mesmo em todo o site (Testar e Para prestadores); o gerador põe-no com o
+     contexto inicial (prestador). Envia para a Edge Function site-request (verificação anti-robôs do Cloudflare). -->
+<div class="card cform rq" id="rq-form" data-kind="prestador">
+  <label>Quem és?</label>
+  <div class="seg" id="rq-kind">
+    <button type="button" data-v="dono" onclick="rqKind('dono')">Sou dono</button>
+    <button type="button" data-v="prestador" onclick="rqKind('prestador')">Sou prestador</button>
+  </div>
+  <div id="rq-intent-wrap" hidden>
+    <label>O que queres?</label>
+    <div class="seg" id="rq-intent">
+      <button type="button" data-v="testar" onclick="rqIntent('testar')">Testar já</button>
+      <button type="button" data-v="avisar" onclick="rqIntent('avisar')">Avisem-me quando abrir</button>
+    </div>
+  </div>
+  <div id="rq-reqs" class="rq-reqs">
+    <b>Para testar precisas de:</b>
+    <ul><li>um telemóvel <b>Android</b> (para iPhone, a app chega mais tarde);</li><li>viver em <b>Portugal</b>;</li><li>uma <b>conta Google activa na <span class="nm">Google Play</span></b> desse telemóvel.</li></ul>
+  </div>
+  <label for="rq-email" id="rq-email-lbl">Email da tua conta Google Play</label>
+  <input id="rq-email" type="email" maxlength="254" autocomplete="email" placeholder="o-teu-email@gmail.com">
+  <div id="rq-prov" hidden>
+    <label for="rq-business">Nome do negócio <small>(opcional)</small></label>
+    <input id="rq-business" type="text" maxlength="80" placeholder="ex.: Banhos da Rua Nova">
+    <div class="cf-grid">
+      <div><label for="rq-cat">Tipo de serviço <small>(opcional)</small></label>
+        <select id="rq-cat"><option value="">Escolher…</option><option value="vet">Veterinário</option><option value="cuidados">Cuidados (banho e tosquia)</option><option value="cuidadores">Cuidador (passeios, visitas)</option><option value="hospedagem">Hospedagem</option><option value="adestradores">Adestrador</option><option value="petshop">Pet Shop</option></select></div>
+      <div><label for="rq-concelho">Concelho <small>(opcional)</small></label><input id="rq-concelho" type="text" maxlength="60" placeholder="ex.: Matosinhos"></div>
+    </div>
+  </div>
+  <div id="rq-checks" class="rq-checks">
+    <label class="rq-check"><input type="checkbox" id="rq-android"> Tenho um telemóvel Android</label>
+    <label class="rq-check"><input type="checkbox" id="rq-pt"> Vivo em Portugal</label>
+    <label class="rq-check"><input type="checkbox" id="rq-play"> Este é o email da conta Google que uso na Play Store</label>
+  </div>
+  <div id="rq-captcha" data-key="0x4AAAAAAG9IYeXZXW6NAdsw"></div>
+  <button type="button" class="btn btn-brand cf-send" id="rq-send" onclick="rqSend()">Pedir para testar</button>
+  <p class="cf-err" id="rq-err" hidden></p>
+  <p class="cf-note" id="rq-note">Participar é voluntário e gratuito: não dá direito a pagamento, prémios ou quaisquer outras vantagens, nem cria qualquer vínculo. Usamos o teu email só para te juntar aos testes e enviar a ligação para instalar; é apagado quando os testes terminarem. <a href="privacidade.html">Política de Privacidade</a>.</p>
+</div>
+<div class="card cform" id="rq-done" hidden>
+  <h2 id="rq-done-t">Pedido recebido. Obrigado!</h2>
+  <p id="rq-done-p">Vamos juntar-te à lista de testes e enviar-te um email com a ligação para instalar a app pela <span class="nm">Google Play</span>. Costuma demorar até um dia.</p>
+</div>
+<script>
+(function () {
+  var FN = 'https://hkttsiuyfiseqzfouzbl.supabase.co/functions/v1/site-request';
+  var HDR = { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhrdHRzaXV5ZmlzZXF6Zm91emJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTAxMDgsImV4cCI6MjA5NDE4NjEwOH0.8RSjjvZ3HisrkQVLYutA5p8EexYlCOz6mByb7m7y-MA', Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhrdHRzaXV5ZmlzZXF6Zm91emJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTAxMDgsImV4cCI6MjA5NDE4NjEwOH0.8RSjjvZ3HisrkQVLYutA5p8EexYlCOz6mByb7m7y-MA' };
+  var MSG = { bad_email: 'Confirma o email.', need_confirm: 'Para testar, confirma as três condições.', captcha: 'Falta a verificação anti-robôs (ou expirou). Tenta de novo.', rate: 'Já recebemos vários pedidos deste aparelho hoje. Tenta amanhã.', error: 'Não foi possível enviar agora. Tenta de novo daqui a pouco.' };
+  var S = { kind: document.getElementById('rq-form').getAttribute('data-kind') === 'prestador' ? 'prestador' : 'dono', intent: 'testar' };
+  var $ = function (id) { return document.getElementById(id); };
+  function paint() {
+    var testar = S.intent === 'testar';
+    Array.prototype.forEach.call(document.querySelectorAll('#rq-kind button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === S.kind); });
+    Array.prototype.forEach.call(document.querySelectorAll('#rq-intent button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === S.intent); });
+    $('rq-intent-wrap').hidden = S.kind !== 'prestador';
+    $('rq-prov').hidden = S.kind !== 'prestador';
+    $('rq-reqs').hidden = !testar; $('rq-checks').hidden = !testar;
+    $('rq-email-lbl').textContent = testar ? 'Email da tua conta Google Play' : 'O teu email';
+    $('rq-send').textContent = testar ? 'Pedir para testar' : 'Avisem-me quando abrir';
+    var pl = document.querySelector('#rq-note a'); if (pl) pl.href = S.kind === 'prestador' ? 'privacidade-prestadores.html' : 'privacidade.html';
+    $('rq-note').firstChild.nodeValue = testar
+      ? 'Participar é voluntário e gratuito: não dá direito a pagamento, prémios ou quaisquer outras vantagens, nem cria qualquer vínculo. Usamos o teu email só para te juntar aos testes e enviar a ligação para instalar; é apagado quando os testes terminarem. '
+      : 'Usamos o teu contacto só para te avisar quando a área do prestador abrir; depois é apagado. ';
+  }
+  window.rqKind = function (k) { S.kind = k; if (k === 'dono') S.intent = 'testar'; paint(); };
+  window.rqIntent = function (i) { S.intent = i; paint(); };
+  function err(t) { var e = $('rq-err'); e.textContent = t || ''; e.hidden = !t; }
+  window.rqSend = function () {
+    var email = $('rq-email').value.trim(), btn = $('rq-send'), testar = S.intent === 'testar';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err(MSG.bad_email);
+    if (testar && !($('rq-android').checked && $('rq-pt').checked && $('rq-play').checked)) return err(MSG.need_confirm);
+    var capEl = document.querySelector('#rq-captcha [name="cf-turnstile-response"]'), cap = capEl ? capEl.value : '';
+    err(''); btn.disabled = true; var label = btn.textContent; btn.textContent = 'A enviar…';
+    fetch(FN, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, HDR), body: JSON.stringify({
+      kind: S.kind, intent: S.intent, email: email, business: $('rq-business').value.trim(), category: $('rq-cat').value, concelho: $('rq-concelho').value.trim(),
+      android: $('rq-android').checked, portugal: $('rq-pt').checked, play: $('rq-play').checked, captcha: cap }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        btn.disabled = false; btn.textContent = label;
+        if (!d || d.status !== 'ok') { try { if (window.turnstile) turnstile.reset('#rq-captcha'); } catch (e) {} return err(MSG[d && d.status] || MSG.error); }
+        $('rq-form').hidden = true; $('rq-done').hidden = false;
+        if (!testar) { $('rq-done-t').textContent = 'Combinado. Obrigado!'; $('rq-done-p').textContent = 'Avisamos-te por email quando a área do prestador abrir ao público.'; }
+        else if (S.kind === 'prestador') { $('rq-done-p').textContent = 'Vamos juntar-te à lista de testes e enviar-te um email com a ligação para instalar. Na app, ao criar a conta, escolhe «Sou prestador».'; }
+      })
+      .catch(function () { btn.disabled = false; btn.textContent = label; try { if (window.turnstile) turnstile.reset('#rq-captcha'); } catch (e) {} err(MSG.error); });
+  };
+  // Verificação anti-robôs do Cloudflare (a mesma do Card ID)
+  try {
+    var k = $('rq-captcha').getAttribute('data-key');
+    if (k) {
+      window.rqTurnstile = function () { if (window.turnstile) turnstile.render('#rq-captcha', { sitekey: k, language: 'pt-PT' }); };
+      var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=rqTurnstile&render=explicit'; sc.async = true; document.head.appendChild(sc);
+    }
+  } catch (e) {}
+  paint();
+})();
+</script>
+</div>
+      <div class="btn-row one" style="max-width:360px;margin:14px auto 0"><a class="btn btn-line" href="ajuda.html#prestadores">Perguntas dos prestadores</a></div>
     </div>
   </div>
 </section>
-<script>
-function avisarMe() {
-  var d = ['guildapet', 'com'].join('.'), u = 'contacto';
-  var assunto = 'Avisem-me quando a área do prestador abrir';
-  var corpo = 'Olá,\n\nQuero ser avisado quando a área do prestador da Guilda Pet abrir.\n\nNome do negócio: \nTipo de serviço: \nConcelho: ';
-  window.location.href = 'mailto:' + u + '@' + d + '?subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo);
-}
-</script>
+
 
 </main>
 <section class="getapp" aria-labelledby="getapp-t"><div class="wrap getapp-in">

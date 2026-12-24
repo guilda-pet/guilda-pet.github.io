@@ -457,6 +457,18 @@ footer{padding-block:56px calc(40px + env(safe-area-inset-bottom,0px))}
 .cform textarea,.cform input,.cthread textarea{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 15px/1.45 var(--f-ui);resize:vertical}
 .cform textarea:focus,.cform input:focus,.cthread textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
 .cf-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+/* Formulário único de pedidos (24/12/2026): escolhas a toda a largura, condições e confirmações */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{padding:12px 10px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink2);font:800 14px/1.2 var(--f-ui);cursor:pointer}
+.seg button.on{border-color:var(--brand);background:var(--brand-soft);color:var(--ink)}
+.cform select{display:block;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:600 15px/1.45 var(--f-ui)}
+.rq-reqs{margin-top:16px;padding:12px 14px;border-radius:14px;background:var(--brand-soft);font-weight:600;font-size:14px}
+.rq-reqs ul{margin:6px 0 0;padding-left:18px}
+.rq-checks{display:grid;gap:8px;margin-top:14px}
+.cform .rq-check{display:flex;gap:10px;align-items:flex-start;margin:0;font-weight:700;font-size:14px;cursor:pointer}
+.cform .rq-check input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--brand)}
+#rq-captcha:not(:empty){display:flex;justify-content:center;margin-top:18px}
+@media (max-width:520px){.cf-grid{grid-template-columns:1fr}}
 #cf-captcha:not(:empty){display:flex;justify-content:center;margin-top:18px} /* verificação do Cloudflare ao centro, afastada do campo de cima */
 .cf-send{width:100%;margin-top:16px}
 .cf-send:disabled{opacity:.6}
