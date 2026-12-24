@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="fontes.css">
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="estilo.css?v=7b8cd045">
 <style>.prest-head{margin-top:-84px;padding-top:140px;padding-bottom:120px;background:linear-gradient(180deg,rgba(247,249,252,0) 66%,var(--bg) 100%),radial-gradient(140% 125% at 50% 0%,#0B121B 0%,#16202C 30%,#1E2A38 58%,#5A6B80 76%,#D9E0E8 89%,var(--bg) 100%);position:relative;overflow:hidden}.prest-head::before,.prest-head::after{content:'';position:absolute;border-radius:50%;background:rgba(255,255,255,.13);pointer-events:none}.prest-head::before{width:320px;height:320px;right:-80px;top:40px}.prest-head::after{width:200px;height:200px;left:-60px;top:220px;background:rgba(255,255,255,.09)}.prest-head h1{color:#fff;position:relative}.prest-head h1 .serif{color:#fff}.prest-head p{color:rgba(255,255,255,.95);position:relative}.prest-head .eyebrow{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.42);color:#fff}.prest-head .eyebrow i,.prest-head .eyebrow::after{background:#fff}.prest-head .btn-line{border-color:rgba(255,255,255,.7);color:#fff;background:rgba(255,255,255,.12)}.prest-head .btn-light{background:#fff}.grid3 .ic{transition:transform .3s ease}.grid3>div:hover .ic{transform:scale(1.12) rotate(-6deg)}.grid3>div:nth-child(9n+1) .ic{background:#DCFCE7}.grid3>div:nth-child(9n+2) .ic{background:#E3EEFF}.grid3>div:nth-child(9n+3) .ic{background:#FEE2E2}.grid3>div:nth-child(9n+4) .ic{background:#FFF4D1}.grid3>div:nth-child(9n+5) .ic{background:#EDE9FE}.grid3>div:nth-child(9n+6) .ic{background:#E0F2FE}.grid3>div:nth-child(9n+7) .ic{background:#FFE7D6}.grid3>div:nth-child(9n+8) .ic{background:#FCE7F3}.grid3>div:nth-child(9n+9) .ic{background:#DCFCE7}.grid3>div{position:relative;overflow:hidden}.grid3>div::after{content:'';position:absolute;right:-40px;bottom:-40px;width:110px;height:110px;border-radius:50%;background:var(--prov-soft);opacity:.55;transition:transform .4s ease}.grid3>div:hover::after{transform:scale(1.4)}.grid3>div>*{position:relative;z-index:1}.prest-band{background:linear-gradient(180deg,#EEF1F5,#fff)!important}</style>
 </head>
 <body class="alive ctx-prov">
@@ -116,22 +116,22 @@
       <div style="margin-top:18px;text-align:left"><!-- Formulário único do site (24/12/2026): pedir para testar a app ou, sendo prestador, pedir para ser avisado
      quando a área do prestador abrir. O mesmo em todo o site (Testar e Para prestadores); o gerador põe-no com o
      contexto inicial (prestador). Envia para a Edge Function site-request (verificação anti-robôs do Cloudflare). -->
-<div class="card cform rq" id="rq-form" data-kind="prestador">
+<div class="card cform rq" id="rq-form" data-kind="prestador" data-ctx="prestador">
+  <div class="rq-head">
+    <h2>Junta-te aos testes</h2>
+    <p>É gratuito e leva um minuto. Diz-nos quem és e confirma as condições.</p>
+  </div>
   <label>Quem és?</label>
   <div class="seg" id="rq-kind">
-    <button type="button" data-v="dono" onclick="rqKind('dono')">Sou dono</button>
-    <button type="button" data-v="prestador" onclick="rqKind('prestador')">Sou prestador</button>
+    <button type="button" class="btn btn-line" data-v="dono" onclick="rqKind('dono')">Sou dono</button>
+    <button type="button" class="btn btn-line" data-v="prestador" onclick="rqKind('prestador')">Sou prestador</button>
   </div>
   <div id="rq-intent-wrap" hidden>
     <label>O que queres?</label>
     <div class="seg" id="rq-intent">
-      <button type="button" data-v="testar" onclick="rqIntent('testar')">Testar já</button>
-      <button type="button" data-v="avisar" onclick="rqIntent('avisar')">Avisem-me quando abrir</button>
+      <button type="button" class="btn btn-line" data-v="testar" onclick="rqIntent('testar')">Testar já</button>
+      <button type="button" class="btn btn-line" data-v="avisar" onclick="rqIntent('avisar')">Avisem-me quando abrir</button>
     </div>
-  </div>
-  <div id="rq-reqs" class="rq-reqs">
-    <b>Para testar precisas de:</b>
-    <ul><li>um telemóvel <b>Android</b> (para iPhone, a app chega mais tarde);</li><li>viver em <b>Portugal</b>;</li><li>uma <b>conta Google activa na <span class="nm">Google Play</span></b> desse telemóvel.</li></ul>
   </div>
   <label for="rq-email" id="rq-email-lbl">Email da tua conta Google Play</label>
   <input id="rq-email" type="email" maxlength="254" autocomplete="email" placeholder="o-teu-email@gmail.com">
@@ -145,14 +145,16 @@
     </div>
   </div>
   <div id="rq-checks" class="rq-checks">
-    <label class="rq-check"><input type="checkbox" id="rq-android"> Tenho um telemóvel Android</label>
-    <label class="rq-check"><input type="checkbox" id="rq-pt"> Vivo em Portugal</label>
-    <label class="rq-check"><input type="checkbox" id="rq-play"> Este é o email da conta Google que uso na Play Store</label>
+    <label>Para testar, confirma:</label>
+    <label class="rq-check"><input type="checkbox" id="rq-android" onchange="rqReady()"><span>Tenho um telemóvel <b>Android</b> (para iPhone, a app chega mais tarde).</span></label>
+    <label class="rq-check"><input type="checkbox" id="rq-pt" onchange="rqReady()"><span>Vivo em <b>Portugal</b>.</span></label>
+    <label class="rq-check"><input type="checkbox" id="rq-play" onchange="rqReady()"><span>Este é o email da conta Google que uso na <b>Google Play</b> desse telemóvel.</span></label>
+    <label class="rq-check"><input type="checkbox" id="rq-vol" onchange="rqReady()"><span>Percebo que participar é voluntário e gratuito: não dá direito a pagamento, prémios ou outras vantagens, nem cria qualquer vínculo.</span></label>
   </div>
   <div id="rq-captcha" data-key="0x4AAAAAAG9IYeXZXW6NAdsw"></div>
   <button type="button" class="btn btn-brand cf-send" id="rq-send" onclick="rqSend()">Pedir para testar</button>
   <p class="cf-err" id="rq-err" hidden></p>
-  <p class="cf-note" id="rq-note">Participar é voluntário e gratuito: não dá direito a pagamento, prémios ou quaisquer outras vantagens, nem cria qualquer vínculo. Usamos o teu email só para te juntar aos testes e enviar a ligação para instalar; é apagado quando os testes terminarem. <a href="privacidade.html">Política de Privacidade</a>.</p>
+  <p class="cf-note" id="rq-note">Usamos o teu email só para te juntar aos testes e enviar a ligação para instalar; é apagado quando os testes terminarem. <a href="privacidade.html">Política de Privacidade</a>.</p>
 </div>
 <div class="card cform" id="rq-done" hidden>
   <h2 id="rq-done-t">Pedido recebido. Obrigado!</h2>
@@ -162,7 +164,7 @@
 (function () {
   var FN = 'https://hkttsiuyfiseqzfouzbl.supabase.co/functions/v1/site-request';
   var HDR = { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhrdHRzaXV5ZmlzZXF6Zm91emJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTAxMDgsImV4cCI6MjA5NDE4NjEwOH0.8RSjjvZ3HisrkQVLYutA5p8EexYlCOz6mByb7m7y-MA', Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhrdHRzaXV5ZmlzZXF6Zm91emJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTAxMDgsImV4cCI6MjA5NDE4NjEwOH0.8RSjjvZ3HisrkQVLYutA5p8EexYlCOz6mByb7m7y-MA' };
-  var MSG = { bad_email: 'Confirma o email.', need_confirm: 'Para testar, confirma as três condições.', captcha: 'Falta a verificação anti-robôs (ou expirou). Tenta de novo.', rate: 'Já recebemos vários pedidos deste aparelho hoje. Tenta amanhã.', error: 'Não foi possível enviar agora. Tenta de novo daqui a pouco.' };
+  var MSG = { bad_email: 'Confirma o email.', need_confirm: 'Para testar, confirma as quatro condições.', captcha: 'Falta a verificação anti-robôs (ou expirou). Tenta de novo.', rate: 'Já recebemos vários pedidos deste aparelho hoje. Tenta amanhã.', error: 'Não foi possível enviar agora. Tenta de novo daqui a pouco.' };
   var S = { kind: document.getElementById('rq-form').getAttribute('data-kind') === 'prestador' ? 'prestador' : 'dono', intent: 'testar' };
   var $ = function (id) { return document.getElementById(id); };
   function paint() {
@@ -171,21 +173,25 @@
     Array.prototype.forEach.call(document.querySelectorAll('#rq-intent button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === S.intent); });
     $('rq-intent-wrap').hidden = S.kind !== 'prestador';
     $('rq-prov').hidden = S.kind !== 'prestador';
-    $('rq-reqs').hidden = !testar; $('rq-checks').hidden = !testar;
+    $('rq-checks').hidden = !testar;
     $('rq-email-lbl').textContent = testar ? 'Email da tua conta Google Play' : 'O teu email';
     $('rq-send').textContent = testar ? 'Pedir para testar' : 'Avisem-me quando abrir';
     var pl = document.querySelector('#rq-note a'); if (pl) pl.href = S.kind === 'prestador' ? 'privacidade-prestadores.html' : 'privacidade.html';
     $('rq-note').firstChild.nodeValue = testar
-      ? 'Participar é voluntário e gratuito: não dá direito a pagamento, prémios ou quaisquer outras vantagens, nem cria qualquer vínculo. Usamos o teu email só para te juntar aos testes e enviar a ligação para instalar; é apagado quando os testes terminarem. '
+      ? 'Usamos o teu email só para te juntar aos testes e enviar a ligação para instalar; é apagado quando os testes terminarem. '
       : 'Usamos o teu contacto só para te avisar quando a área do prestador abrir; depois é apagado. ';
+    rqReady();
   }
+  // «Pedir para testar» só fica activo com as quatro condições marcadas
+  function allChecked() { return ['rq-android', 'rq-pt', 'rq-play', 'rq-vol'].every(function (id) { return $(id).checked; }); }
+  window.rqReady = function () { var b = $('rq-send'); if (b) b.disabled = S.intent === 'testar' && !allChecked(); };
   window.rqKind = function (k) { S.kind = k; if (k === 'dono') S.intent = 'testar'; paint(); };
   window.rqIntent = function (i) { S.intent = i; paint(); };
   function err(t) { var e = $('rq-err'); e.textContent = t || ''; e.hidden = !t; }
   window.rqSend = function () {
     var email = $('rq-email').value.trim(), btn = $('rq-send'), testar = S.intent === 'testar';
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return err(MSG.bad_email);
-    if (testar && !($('rq-android').checked && $('rq-pt').checked && $('rq-play').checked)) return err(MSG.need_confirm);
+    if (testar && !allChecked()) return err(MSG.need_confirm);
     var capEl = document.querySelector('#rq-captcha [name="cf-turnstile-response"]'), cap = capEl ? capEl.value : '';
     err(''); btn.disabled = true; var label = btn.textContent; btn.textContent = 'A enviar…';
     fetch(FN, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, HDR), body: JSON.stringify({
@@ -193,13 +199,13 @@
       android: $('rq-android').checked, portugal: $('rq-pt').checked, play: $('rq-play').checked, captcha: cap }) })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        btn.disabled = false; btn.textContent = label;
+        btn.textContent = label; rqReady();
         if (!d || d.status !== 'ok') { try { if (window.turnstile) turnstile.reset('#rq-captcha'); } catch (e) {} return err(MSG[d && d.status] || MSG.error); }
         $('rq-form').hidden = true; $('rq-done').hidden = false;
         if (!testar) { $('rq-done-t').textContent = 'Combinado. Obrigado!'; $('rq-done-p').textContent = 'Avisamos-te por email quando a área do prestador abrir ao público.'; }
         else if (S.kind === 'prestador') { $('rq-done-p').textContent = 'Vamos juntar-te à lista de testes e enviar-te um email com a ligação para instalar. Na app, ao criar a conta, escolhe «Sou prestador».'; }
       })
-      .catch(function () { btn.disabled = false; btn.textContent = label; try { if (window.turnstile) turnstile.reset('#rq-captcha'); } catch (e) {} err(MSG.error); });
+      .catch(function () { btn.textContent = label; rqReady(); try { if (window.turnstile) turnstile.reset('#rq-captcha'); } catch (e) {} err(MSG.error); });
   };
   // Verificação anti-robôs do Cloudflare (a mesma do Card ID)
   try {
