@@ -58,6 +58,8 @@
 (function () {
   'use strict';
   var SC = window.SupabaseClient, $ = function (id) { return document.getElementById(id); };
+  // Ligar ao servidor (o mesmo que o index.html da app faz no arranque)
+  try { if (SC && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) SC.init(window.SUPABASE_URL, window.SUPABASE_ANON_KEY); } catch (eI) { console.error('[painel] init', eI); }
   var api = { request: function (m, p, b) { return SC.authRequest(m, p, b); }, token: function () { return SC.accessToken(); }, save: function (d) { SC.adoptAuthSession(d); } };
   function err(t) { $('err').textContent = t || ''; }
   function busy(on) { $('go').disabled = on; $('go').textContent = on ? 'A verificar…' : 'Entrar'; }
@@ -106,7 +108,7 @@
       if (r.error) { err('Email ou palavra-passe incorrectos.'); return; }
       $('pw').value = '';
       if (await gate()) openPanel();
-    } catch (ex) { err('Sem ligação. Tenta de novo.'); }
+    } catch (ex) { console.error('[painel] entrar', ex); err('Sem ligação. Tenta de novo.'); }
     finally { busy(false); }
   });
 
