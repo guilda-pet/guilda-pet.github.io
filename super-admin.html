@@ -1,0 +1,2785 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Guilda Pet — Super Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- 25/12/2026: a biblioteca de campos e botões (gf-…) vive no design-system; as cores do painel (abaixo) mandam -->
+<link rel="stylesheet" href="design-system.css">
+<style>
+  :root{
+    --bg:#0B1220;
+    --surface:#121A2E;
+    --surface2:#182544;
+    --surface3:#1E2C4F;
+    --border:rgba(255,255,255,0.07);
+    --border-strong:rgba(255,255,255,0.14);
+    --gf-border:var(--border-strong); /* contorno dos campos da biblioteca neste tema */
+    --text:#E7ECF5;
+    --text2:#8C96B3;
+    --text3:#5B6786;
+    --accent:#5B8DEF;
+    --accent2:#7C6BF0;
+    --success:#34D399;
+    --warning:#FBBF24;
+    --danger:#F87171;
+    --font-display:'Space Grotesk',sans-serif;
+    --font-body:'Inter',sans-serif;
+    --font-mono:'JetBrains Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font-body);}
+  ::selection{background:var(--accent);color:#fff;}
+  a{color:inherit;text-decoration:none;}
+
+  /* ── Status strip ── */
+  .status-strip{
+    height:34px;display:flex;align-items:center;gap:18px;padding:0 18px;
+    background:linear-gradient(90deg,#0D1526,#111B32,#0D1526);
+    border-bottom:1px solid var(--border);
+    font-family:var(--font-mono);font-size:11px;color:var(--text2);
+    position:relative;overflow:hidden;flex-shrink:0;
+  }
+
+  .status-strip::after{
+    content:'';position:absolute;top:0;left:-30%;width:30%;height:100%;
+    background:linear-gradient(90deg,transparent,rgba(91,141,239,0.14),transparent);
+    animation:sweep 6s linear infinite;
+  }
+  @keyframes sweep{0%{left:-30%;}100%{left:130%;}}
+  .pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--success);position:relative;flex-shrink:0;}
+  .pulse-dot::after{
+    content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--success);
+    animation:pulse-ring 2s ease-out infinite;
+  }
+  @keyframes pulse-ring{0%{transform:scale(0.6);opacity:0.9;}100%{transform:scale(1.8);opacity:0;}}
+  .status-item{display:flex;align-items:center;gap:7px;white-space:nowrap;}
+  .status-strip .divider{width:1px;height:14px;background:var(--border-strong);}
+
+  /* ── Shell ── */
+  .shell{height:calc(100% - 34px);display:flex;position:relative;}
+
+  /* ── Topbar mobile (hamburger + título) ── */
+  .topbar-mobile{
+    display:flex;align-items:center;gap:12px;padding:12px 16px;
+    background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;
+  }
+  .hamburger-btn{
+    width:34px;height:34px;border-radius:9px;background:var(--surface2);border:1px solid var(--border-strong);
+    display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text);cursor:pointer;flex-shrink:0;
+  }
+  .topbar-mobile .brand{padding:0;font-size:14px;flex:1;}
+  .exit-btn{
+    font-family:var(--font-mono);font-size:12px;color:var(--text2);background:var(--surface2);
+    border:1px solid var(--border-strong);border-radius:9px;cursor:pointer;
+  }
+  .exit-btn:hover{color:var(--danger);border-color:var(--danger);}
+  #exit-btn-mobile{width:34px;height:34px;flex-shrink:0;}
+  .exit-btn-sidebar{margin-top:10px;width:100%;padding:9px 0;text-align:center;}
+
+  .drawer-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;
+  }
+  .drawer-overlay.open{opacity:1;pointer-events:auto;}
+
+  /* ── Sidebar ── */
+  .sidebar{
+    width:230px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);
+    display:flex;flex-direction:column;padding:20px 12px;
+    position:fixed;top:0;left:0;height:100%;z-index:50;
+    transform:translateX(-100%);transition:transform .22s ease;
+    padding-top:46px;
+  }
+  .sidebar.open{transform:translateX(0);}
+  .brand{
+    font-family:var(--font-display);font-weight:700;font-size:16px;letter-spacing:0.2px;
+    padding:0 10px 22px;display:flex;flex-direction:column;gap:2px;
+  }
+  .brand span.sub{font-family:var(--font-mono);font-weight:400;font-size:10px;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;}
+  .nav-group{display:flex;flex-direction:column;gap:2px;margin-bottom:18px;}
+  .nav-label{font-family:var(--font-mono);font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;padding:8px 10px 6px;}
+  .nav-item,.nav-ext{
+    display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;
+    font-size:13px;font-weight:500;color:var(--text2);transition:background .15s,color .15s;
+  }
+  .nav-ext:hover{background:var(--surface2);color:var(--text);}
+  .nav-ext .ic{font-size:15px;width:16px;text-align:center;}
+  .nav-item:hover{background:var(--surface2);color:var(--text);}
+  .nav-item.active{background:var(--surface3);color:var(--text);box-shadow:inset 2px 0 0 var(--accent);}
+  .nav-item .ic{font-size:15px;width:16px;text-align:center;}
+  .nav-badge{margin-left:auto;font-family:var(--font-mono);font-size:9px;background:var(--surface3);color:var(--text2);padding:2px 6px;border-radius:20px;}
+  .sidebar-foot{margin-top:auto;padding:10px;font-size:11px;color:var(--text3);font-family:var(--font-mono);line-height:1.6;}
+
+  /* ── Main ── */
+  .main{flex:1;min-width:0;overflow-y:auto;padding:18px 16px 40px;}
+  .view{display:none;}
+  .view.active{display:block;animation:fadein .25s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  .view-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
+  .view-title{font-family:var(--font-display);font-size:22px;font-weight:700;}
+  .view-sub{font-size:12.5px;color:var(--text2);margin-top:3px;}
+  .refresh-btn{
+    font-family:var(--font-mono);font-size:11px;color:var(--text2);background:var(--surface2);
+    border:1px solid var(--border-strong);padding:7px 12px;border-radius:8px;cursor:pointer;
+  }
+  .refresh-btn:hover{color:var(--text);border-color:var(--accent);}
+
+  /* ── KPI grid ── */
+  .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px;}
+  .kpi-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;
+    display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;
+  }
+  .kpi-label{font-size:11.5px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+  .kpi-value{font-family:var(--font-mono);font-size:28px;font-weight:700;line-height:1;}
+  .kpi-delta{font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:4px;}
+  .kpi-delta.up{color:var(--success);}
+
+  .kpi-delta.flat{color:var(--text3);}
+
+  /* ── Panels / charts ── */
+  .grid-2{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:18px;}
+  .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .panel-title{font-size:13.5px;font-weight:700;}
+  .panel-sub{font-size:11px;color:var(--text3);font-family:var(--font-mono);}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;}
+  .legend-item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--text2);}
+  .legend-dot{width:8px;height:8px;border-radius:2px;}
+
+  /* ── Tables ── */
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .table-scroll::-webkit-scrollbar{display:none;}
+  table{width:100%;min-width:560px;border-collapse:collapse;}
+  thead th{
+    text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:0.6px;color:var(--text3);
+    font-weight:700;padding:9px 12px;border-bottom:1px solid var(--border);
+  }
+  tbody td{padding:11px 12px;font-size:12.5px;border-bottom:1px solid var(--border);color:var(--text);}
+  tbody tr:hover td{background:var(--surface2);}
+  tbody tr:last-child td{border-bottom:none;}
+  /* Uso da app (15/12/2026): barras horizontais, uma série */
+  /* Conversas da equipa (15/12/2026) */
+  .sup-wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:14px;}
+  @media (max-width:760px){.sup-wrap{grid-template-columns:1fr;}}
+  .sup-item{padding:10px 12px;border-bottom:1px solid var(--border);cursor:pointer;}
+  .sup-item:hover,.sup-item.on{background:var(--surface2);}
+  .sup-msgs{height:420px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:10px;background:var(--surface2);border-radius:10px;}
+  .sup-m{max-width:78%;padding:8px 10px;border-radius:12px;font-size:12.5px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;}
+  .sup-m.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px;}
+  .sup-m.them{align-self:flex-start;background:var(--surface);border:1px solid var(--border);color:var(--text);border-bottom-left-radius:4px;}
+  .sup-m.sys{align-self:center;background:transparent;color:var(--text3);font-size:11.5px;text-align:center;}
+  .sup-t{display:block;font-size:10px;opacity:.7;margin-top:2px;}
+  .use-row{display:grid;grid-template-columns:minmax(120px,190px) 1fr 64px 70px;gap:10px;align-items:center;padding:7px 4px;border-radius:8px;}
+  .use-row:hover{background:var(--surface2);}
+  .use-lbl{font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .use-track{height:12px;position:relative;}
+  .use-bar{height:12px;background:var(--accent);border-radius:0 4px 4px 0;min-width:2px;}
+  .use-n{font-family:var(--font-mono);font-size:12px;color:var(--text);text-align:right;font-variant-numeric:tabular-nums;}
+  .use-d{font-family:var(--font-mono);font-size:11px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text2);}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:600;}
+  .pill.free{background:rgba(140,150,179,0.15);color:var(--text2);}
+  .pill.silver{background:rgba(148,163,184,0.18);color:#CBD5E1;}
+  .pill.gold{background:rgba(251,191,36,0.16);color:var(--warning);}
+  .pill.ok{background:rgba(52,211,153,0.15);color:var(--success);}
+  .pill.paused{background:rgba(248,113,113,0.15);color:var(--danger);}
+  .pill.pending{background:rgba(251,191,36,0.16);color:var(--warning);}
+  .mono{font-family:var(--font-mono);color:var(--text2);font-size:11.5px;}
+  .row-actions{display:flex;gap:8px;}
+  .row-actions button{
+    font-family:var(--font-mono);font-size:10.5px;background:var(--surface3);color:var(--text2);
+    border:1px solid var(--border-strong);padding:4px 9px;border-radius:6px;cursor:pointer;
+  }
+  .row-actions button:hover{color:var(--text);border-color:var(--accent);}
+
+  .search-bar{
+    display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border-strong);
+    border-radius:9px;padding:8px 12px;margin-bottom:14px;max-width:320px;
+  }
+  .search-bar input{background:transparent;border:none;outline:none;color:var(--text);font-size:12.5px;width:100%;font-family:var(--font-body);}
+  .search-bar input::placeholder{color:var(--text3);}
+
+  .flag-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+  .flag-row:last-child{border-bottom:none;}
+  .flag-name{font-size:13px;font-weight:600;}
+  .flag-desc{font-size:11.5px;color:var(--text3);margin-top:2px;}
+  .toggle{width:34px;height:19px;border-radius:20px;position:relative;flex-shrink:0;}
+  .toggle.on{background:rgba(52,211,153,0.25);}
+  .toggle.off{background:rgba(140,150,179,0.18);}
+  .toggle::after{content:'';position:absolute;top:2px;width:15px;height:15px;border-radius:50%;transition:left .15s;}
+  .toggle.on::after{left:17px;background:var(--success);}
+  .toggle.off::after{left:2px;background:var(--text3);}
+
+  .empty-note{font-size:11.5px;color:var(--text3);font-style:italic;padding:10px 2px;}
+
+  /* ── Modal de detalhe de utilizador ("Ver" na tabela de Utilizadores) ── */
+  .ud-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:500;
+    display:none;align-items:center;justify-content:center;padding:16px;
+  }
+  .ud-overlay.open{display:flex;}
+  .ud-modal{
+    background:var(--surface);border:1px solid var(--border-strong);border-radius:16px;
+    width:100%;max-width:480px;max-height:calc(100vh - 32px);overflow-y:auto;
+  }
+  .ud-modal-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+    padding:18px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);
+  }
+  .ud-modal-title{font-family:var(--font-display);font-size:16px;font-weight:700;}
+  .ud-modal-sub{font-size:11.5px;color:var(--text3);margin-top:2px;}
+  .ud-close{
+    background:var(--surface3);border:1px solid var(--border-strong);color:var(--text2);
+    width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:13px;flex-shrink:0;
+  }
+  .ud-close:hover{color:var(--text);border-color:var(--accent);}
+  .ud-modal-body{padding:18px 20px;}
+  .ud-section{margin-bottom:18px;}
+  .ud-section:last-child{margin-bottom:0;}
+  .ud-section-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;}
+  .ud-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
+  .ud-row:last-child{border-bottom:none;}
+  .ud-row-label{color:var(--text2);}
+  .ud-row-value{font-family:var(--font-mono);font-weight:600;}
+  .ud-pet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .ud-pet-stat{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;}
+  .ud-pet-stat-num{font-family:var(--font-display);font-size:18px;font-weight:700;}
+  .ud-pet-stat-label{font-size:10px;color:var(--text3);margin-top:2px;}
+  .ud-action-btn{
+    width:100%;padding:10px;border-radius:9px;border:1px solid var(--border-strong);
+    background:var(--surface3);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;margin-top:8px;
+  }
+  .ud-action-btn:hover{border-color:var(--accent);}
+  .ud-action-btn:disabled{opacity:.5;cursor:default;}
+  .ud-action-hint{font-size:10.5px;color:var(--text3);margin-top:6px;line-height:1.4;}
+
+  ::-webkit-scrollbar{width:9px;height:9px;}
+  ::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:20px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  /* ── Desktop (>900px): sidebar fixa visível, sem drawer ── */
+  @media (min-width:900px){
+    .topbar-mobile{display:none;}
+    .drawer-overlay{display:none;}
+    .sidebar{position:static;transform:none;height:auto;padding-top:20px;width:216px;}
+    .main{padding:26px 32px 48px;}
+    .kpi-grid{grid-template-columns:repeat(4,1fr);gap:14px;}
+    .grid-2{grid-template-columns:1.6fr 1fr;gap:14px;}
+    .panel{padding:18px 20px;}
+    table{min-width:0;}
+  }
+</style>
+<script src="guilda-fields.js"></script>
+</head>
+<body>
+
+<div class="status-strip">
+  <div class="status-item"><span class="pulse-dot"></span> SISTEMA OPERACIONAL</div>
+  <div class="divider"></div>
+  <div class="status-item" id="clock">--:--:--</div>
+  <div class="divider"></div>
+  <div class="status-item">⟳ última sincronização: <span id="sync-ago">agora</span></div>
+  <div class="divider"></div>
+  <div class="status-item">DADOS: <span id="data-status-label" style="color:var(--warning)">a verificar…</span></div>
+</div>
+
+<div class="shell">
+  <div class="drawer-overlay" id="drawer-overlay"></div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="brand">GUILDA PET<span class="sub">super admin</span></div>
+
+    <div class="nav-group">
+      <div class="nav-label">Painel</div>
+      <div class="nav-item active" data-view="overview"><span class="ic">◇</span> Visão Geral</div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Entidades</div>
+      <div class="nav-item" data-view="users"><span class="ic">◈</span> Utilizadores <span class="nav-badge" id="nav-badge-users">—</span></div>
+      <div class="nav-item" data-view="alerts"><span class="ic">⚠</span> SOS e Lost <span class="nav-badge" id="nav-badge-alerts">—</span></div>
+      <div class="nav-item" data-view="moderation"><span class="ic">⚑</span> Moderação <span class="nav-badge" id="nav-badge-moderation">—</span></div>
+      <div class="nav-item" data-view="cases"><span class="ic">⚖</span> Casos <span class="nav-badge" id="nav-badge-cases">—</span></div>
+      <div class="nav-item" data-view="pets"><span class="ic">◈</span> Pets <span class="nav-badge" id="nav-badge-pets">—</span></div>
+      <div class="nav-item" data-view="appointments"><span class="ic">◈</span> Agendamentos <span class="nav-badge" id="nav-badge-appointments">—</span></div>
+      <div class="nav-item" data-view="providers"><span class="ic">◈</span> Prestadores <span class="nav-badge" id="nav-badge-providers">—</span></div>
+      <div class="nav-item" data-view="founders"><span class="ic">◈</span> Planos e Fundadores <span class="nav-badge" id="nav-badge-founders">—</span></div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Operações</div>
+      <div class="nav-item" data-view="siterequests"><span class="ic">◆</span> Pedidos do site <span class="nav-badge" id="nav-badge-sr">—</span></div>
+      <div class="nav-item" data-view="support"><span class="ic">◆</span> Conversas <span class="nav-badge" id="nav-badge-sup">—</span></div>
+      <div class="nav-item" data-view="ideas"><span class="ic">◆</span> Sugestões <span class="nav-badge" id="nav-badge-ideas">—</span></div>
+      <div class="nav-item" data-view="provsug"><span class="ic">◆</span> Indicações <span class="nav-badge" id="nav-badge-provsug">—</span></div>
+      <div class="nav-item" data-view="usage"><span class="ic">◆</span> Uso da app</div>
+      <div class="nav-item" data-view="announcements"><span class="ic">◆</span> Avisos <span class="nav-badge" id="nav-badge-ann">—</span></div>
+      <div class="nav-item" data-view="versions"><span class="ic">◆</span> Versões da app <span class="nav-badge" id="nav-badge-versions">—</span></div>
+      <div class="nav-item" data-view="handles"><span class="ic">◆</span> Handles Reservados</div>
+      <div class="nav-item" data-view="system"><span class="ic">◆</span> Sistema &amp; Flags</div>
+    </div>
+
+    <!-- 23/12/2026: atalho para o editor de artigos do site (abre no browser; o editor pede a palavra-passe e o código dos dois passos) -->
+    <div class="nav-group">
+      <div class="nav-label">Site</div>
+      <div class="nav-ext" role="link" tabindex="0" onclick="saOpenEditor()"><span class="ic">↗</span> Editor de artigos</div>
+    </div>
+
+    <div class="sidebar-foot" id="sa-version" style="cursor:default;">acesso restrito</div>
+    <button class="exit-btn exit-btn-sidebar" id="exit-btn-sidebar">← Sair do painel</button>
+  </div>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;">
+    <div class="topbar-mobile">
+      <div class="hamburger-btn" id="hamburger-btn">☰</div>
+      <div class="brand">GUILDA PET<span class="sub">super admin</span></div>
+      <button class="exit-btn" id="exit-btn-mobile" title="Sair do painel">✕</button>
+    </div>
+
+  <div class="main">
+
+    <!-- ══════════════ VISÃO GERAL ══════════════ -->
+    <div class="view active" id="view-overview">
+      <div class="view-head">
+        <div>
+          <div class="view-title">Visão Geral</div>
+          <div class="view-sub">Estado global da plataforma — última hora</div>
+        </div>
+        <button class="refresh-btn">⟳ Actualizar</button>
+      </div>
+      <!-- 06/12/2026: só aparece se alguma tarefa automática falhar (ofertas, moderação, limpezas) -->
+      <div id="health-box" style="display:none;margin-bottom:14px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--danger);background:rgba(220,38,38,.08);"></div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Utilizadores totais</div>
+          <div class="kpi-value" id="kpi-total-users">—</div>
+          <div class="kpi-delta flat" id="kpi-total-users-delta"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pets registados</div>
+          <div class="kpi-value" id="kpi-total-pets">—</div>
+          <div class="kpi-delta flat" id="kpi-total-pets-delta"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Agendamentos (7d)</div>
+          <div class="kpi-value" id="kpi-appts-7d">—</div>
+          <div class="kpi-delta flat">criados nos últimos 7 dias</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Completude média fichas</div>
+          <div class="kpi-value" id="kpi-avg-completeness">—</div>
+          <div class="kpi-delta flat">13 campos práticos · guilda-pet-completeness.js</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Crescimento de utilizadores — 30 dias</div>
+            <div class="panel-sub">novos registos / dia</div>
+          </div>
+          <svg id="growth-chart-svg" viewBox="0 0 640 200" style="width:100%;height:200px;overflow:visible;">
+            <defs>
+              <linearGradient id="gradLine" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#5B8DEF" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#5B8DEF" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
+              <line x1="0" y1="10" x2="640" y2="10"/>
+              <line x1="0" y1="60" x2="640" y2="60"/>
+              <line x1="0" y1="110" x2="640" y2="110"/>
+              <line x1="0" y1="160" x2="640" y2="160"/>
+            </g>
+            <g id="growth-chart-paths"></g>
+          </svg>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Distribuição de planos</div>
+            <div class="panel-sub" id="plan-donut-total">total —</div>
+          </div>
+          <svg id="plan-donut-svg" viewBox="0 0 200 200" style="width:100%;max-width:190px;height:190px;display:block;margin:0 auto;">
+            <circle cx="100" cy="100" r="70" fill="none" stroke="#182544" stroke-width="26"/>
+            <g id="plan-donut-arcs"></g>
+            <text id="plan-donut-pct" x="100" y="96" text-anchor="middle" font-family="JetBrains Mono" font-size="24" font-weight="700" fill="#E7ECF5">—</text>
+            <text id="plan-donut-label" x="100" y="114" text-anchor="middle" font-family="Inter" font-size="10.5" fill="#8C96B3">—</text>
+          </svg>
+          <div class="legend" id="plan-legend"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Actividade recente</div>
+          <div class="panel-sub" id="activity-view-sub">a carregar…</div>
+        </div>
+        <div class="table-scroll">
+        <table>
+          <thead><tr><th>Hora</th><th>Evento</th><th>Utilizador</th><th>Detalhe</th></tr></thead>
+          <tbody id="activity-tbody">
+            <tr><td colspan="4" style="text-align:center;color:var(--text3);">a carregar…</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <div class="empty-note">Mostra registos, pets e agendamentos criados (dado real). "Upgrade de plano" e "Perfil publicado" ainda não aparecem aqui — ver nota do Flavio na conversa sobre o que falta para isso.</div>
+      </div>
+    </div>
+
+    <!-- ══════════════ UTILIZADORES ══════════════ -->
+    <div class="view" id="view-users">
+      <div class="view-head">
+        <div><div class="view-title">Utilizadores</div><div class="view-sub" id="users-view-sub">a carregar…</div></div>
+        <button class="refresh-btn" onclick="loadUsers()">⟳ Actualizar</button>
+      </div>
+      <div class="search-bar">🔍 <input id="users-search-input" placeholder="Procurar por nome ou email…"></div>
+      <div class="panel" style="padding:0;">
+        <div class="table-scroll">
+        <table>
+          <thead><tr><th>Nome</th><th>Email</th><th>Plano</th><th>Pets</th><th>Registo</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="users-tbody">
+            <tr><td colspan="7" style="text-align:center;color:var(--text3);">a carregar…</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="empty-note">Mostra até 50 contas mais recentes. Paginação (25/50/100), ordenação por coluna e exportação CSV ainda por definir.</div>
+    </div>
+
+    <!-- ══════════════ PETS ══════════════ -->
+    <!-- Moderação (01/12/2026): denúncias de conteúdo público. Decisão com motivo
+         (o autor vê-o) e registo em moderation_actions. -->
+    <div class="view" id="view-moderation">
+      <div class="view-head">
+        <div><div class="view-title">Moderação</div><div class="view-sub" id="mod-view-sub">a carregar…</div></div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select class="gf-select gf-sm" id="mod-status" onchange="loadModeration()" >
+            <option value="open">Denúncias por decidir</option>
+            <option value="ai">IA: retidos e removidos</option>
+            <option value="appeals">Contestações por decidir</option>
+            <option value="actioned">Denúncias: removidos</option>
+            <option value="dismissed">Denúncias: mantidos</option>
+            <option value="appeals_done">Contestações decididas</option>
+          </select>
+          <button class="refresh-btn" onclick="loadModeration()">⟳ Actualizar</button>
+        </div>
+      </div>
+      <div id="mod-list"><div class="empty-note">a carregar…</div></div>
+      <div class="empty-note">Motivos graves (sexual, violência, ódio, incentivo a maus-tratos) escondem o conteúdo logo à primeira denúncia; os outros à 3.ª. <b>Manter</b> repõe o conteúdo e arquiva as denúncias. <b>Remover</b> exige um motivo, que o autor vê na app. Cada decisão fica registada.<br><b>IA</b> (Claude Haiku 5.5): "em revisão" = dúvida, à espera de ti; "removido" = violação clara (podes repor). <b>Contestações</b>: o autor tem 6 meses para contestar; decide sempre uma pessoa — "Dar razão" repõe o conteúdo, "Manter decisão" exige um motivo.</div>
+    </div>
+
+    <div class="view" id="view-pets">
+      <div class="view-head">
+        <div><div class="view-title">Pets</div><div class="view-sub" id="pets-view-sub">a carregar…</div></div>
+        <button class="refresh-btn" onclick="loadPets()">⟳ Actualizar</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Fichas 100% completas</div><div class="kpi-value" id="kpi-complete-100">—</div><div class="kpi-delta flat" id="kpi-complete-100-pct"></div></div>
+        <div class="kpi-card"><div class="kpi-label">Espécie mais comum</div><div class="kpi-value" id="kpi-top-species" style="font-size:20px;">—</div><div class="kpi-delta flat" id="kpi-top-species-pct">—</div></div>
+        <div class="kpi-card"><div class="kpi-label">DOB desconhecida</div><div class="kpi-value" id="kpi-dob-unknown">—</div><div class="kpi-delta flat" id="kpi-dob-unknown-pct"></div></div>
+        <div class="kpi-card"><div class="kpi-label">Perfis públicos activos</div><div class="kpi-value" id="kpi-public-profiles">—</div><div class="kpi-delta flat">bio, interesses ou "não gosta" publicados</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Distribuição por espécie</div></div>
+        <svg id="species-chart-svg" viewBox="0 0 640 140" style="width:100%;height:140px;">
+          <g id="species-chart-rows" font-family="Inter" font-size="11" fill="#8C96B3"></g>
+        </svg>
+        <div class="empty-note" id="species-chart-empty" style="display:none;">Ainda sem pets suficientes para desenhar a distribuição.</div>
+      </div>
+    </div>
+
+    <!-- ══════════════ AGENDAMENTOS ══════════════ -->
+    <div class="view" id="view-appointments">
+      <div class="view-head">
+        <div><div class="view-title">Agendamentos</div><div class="view-sub" id="appointments-view-sub">a carregar…</div></div>
+        <button class="refresh-btn" onclick="loadAppointments()">⟳ Actualizar</button>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title">Volume por dia da semana</div><div class="panel-sub">últimos 28 dias</div></div>
+        <svg id="appt-chart-svg" viewBox="0 0 640 180" style="width:100%;height:180px;">
+          <g id="appt-chart-bars" font-family="JetBrains Mono" font-size="10.5" fill="#8C96B3"></g>
+        </svg>
+        <div class="empty-note" id="appt-chart-empty" style="display:none;">Ainda sem agendamentos suficientes nos últimos 28 dias.</div>
+      </div>
+      <div class="empty-note">Módulo de agenda por prestador (bidireccional) fora de âmbito nesta fase — dados reflectem apenas o organizador pessoal do Owner.</div>
+    </div>
+
+    <!-- ══════════════ PRESTADORES ══════════════ -->
+    <div class="view" id="view-providers">
+      <div class="view-head">
+        <div><div class="view-title">Prestadores</div><div class="view-sub">locais e serviços indicados pelos donos nas marcações</div></div>
+        <button class="refresh-btn" onclick="loadProviders(); loadVerifications();">⟳ Actualizar</button>
+      </div>
+      <div class="panel" style="padding:0;">
+        <div class="table-scroll">
+        <table>
+          <thead><tr><th>Nome</th><th>Marcações</th></tr></thead>
+          <tbody id="providers-tbody">
+            <tr><td colspan="2" style="text-align:center;color:var(--text3);">a carregar…</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="empty-note">Ainda não há prestadores registados na plataforma: esta lista mostra os nomes usados pelos donos nas marcações.</div>
+
+      <div class="view-head" style="margin-top:22px;">
+        <div><div class="view-title">Pedidos de verificação</div><div class="view-sub" id="pv-sub">selo «✓ Verificado» — critérios em prestador/docs/verificacao-e-termos.md</div></div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select class="gf-select gf-sm" id="pv-status" onchange="loadVerifications()" >
+            <option value="pending">Por decidir</option>
+            <option value="approved">Aprovados</option>
+            <option value="rejected">Recusados</option>
+            <option value="revoked">Selo retirado</option>
+            <option value="withdrawn">Retirados pelo prestador</option>
+          </select>
+          <button class="refresh-btn" onclick="loadVerifications()">⟳ Actualizar</button>
+        </div>
+      </div>
+      <div id="pv-list"><div class="empty-note">a carregar…</div></div>
+      <div class="empty-note">Confirma cada ponto numa fonte oficial antes de aprovar (DSA art. 30.º, n.º 2): documento de identificação igual ao nome legal; registo comercial na certidão permanente; <b>veterinário</b> na pesquisa de membros da OMV (Estatuto, art. 59.º); <b>alojamento</b> na lista de alojamentos autorizados da DGAV (DL 276/2001, art. 3.º). O documento de identificação é apagado logo após a decisão. <b>Recusar</b> e <b>Retirar selo</b> exigem um motivo, que o prestador vê na app; envia-o também por email ao prestador (suporte duradouro, P2B art. 4.º), como dizem os Termos dos prestadores.</div>
+    </div>
+
+    <!-- ══════════════ CONVERSAS DA EQUIPA (15/12/2026) ══════════════ -->
+    <div class="view" id="view-support">
+      <div class="view-head">
+        <div><div class="view-title">Conversas</div><div class="view-sub">conversas da equipa com utilizadores — o utilizador vê «Equipa Guilda Pet»</div></div>
+        <button class="refresh-btn" onclick="loadSupport()">⟳ Actualizar</button>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input class="gf-input gf-sm" id="sup-email" type="email" placeholder="email da conta" style="flex:1;min-width:200px">
+          <button class="refresh-btn" onclick="startSupport()">Iniciar conversa</button>
+        </div>
+        <div id="sup-msg" style="font:600 12px/1.4 'Nunito',sans-serif;margin-top:8px;"></div>
+      </div>
+      <div class="sup-wrap">
+        <div class="panel" style="padding:0;max-height:560px;overflow:auto;" id="sup-list"><div class="empty-note" style="padding:12px;">a carregar…</div></div>
+        <div class="panel" id="sup-conv"><div class="empty-note">Escolhe uma conversa à esquerda ou inicia uma nova.</div></div>
+      </div>
+      <div class="empty-note">Usa estas conversas para suporte e contactos importantes — nunca para publicidade. O utilizador pode responder e silenciar os avisos, mas não bloquear a equipa. «Encerrar» deixa a conversa só para leitura durante 30 dias; depois é apagada.</div>
+    </div>
+
+    <!-- ══════════════ SUGESTÕES (15/12/2026) ══════════════ -->
+    <div class="view" id="view-ideas">
+      <div class="view-head">
+        <div><div class="view-title">Sugestões</div><div class="view-sub">marca como feita e o autor recebe um aviso só para ele</div></div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select class="gf-select gf-sm" id="ideas-kind" onchange="loadIdeas()" style="width:auto"><option value="idea">Sugestões</option><option value="bug">Problemas</option><option value="support">Suporte</option><option value="rate">Avaliações</option></select>
+          <button class="refresh-btn" onclick="loadIdeas()">⟳ Actualizar</button>
+        </div>
+      </div>
+      <!-- 15/12/2026: ideias em votação (curadoria da equipa) -->
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head"><div><div class="panel-title" id="idea-form-title">Nova ideia para votação</div><div class="panel-sub">texto curto e claro, escrito pela equipa · junta sugestões repetidas</div></div></div>
+        <label class="mono">Título (máx. 80)<input class="gf-input gf-sm" id="idea-title" maxlength="80" style="width:100%"></label>
+        <label class="mono" style="display:block;margin-top:8px;">Descrição (opcional, máx. 400)<textarea class="gf-textarea gf-sm" id="idea-desc" maxlength="400" rows="2" style="width:100%"></textarea></label>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px;">
+          <label class="mono">Categoria<select class="gf-select gf-sm" id="idea-cat" style="width:100%"><option value="seguranca">Segurança</option><option value="privacidade">Privacidade</option><option value="saude">Saúde do pet</option><option value="agenda">Agenda e lembretes</option><option value="lost_sos">Lost e SOS</option><option value="comunidade">Comunidade</option><option value="prestadores">Prestadores</option><option value="facilidade">Facilidade de uso</option><option value="outros">Outros</option></select></label>
+          <label class="mono">Para<select class="gf-select gf-sm" id="idea-sp" style="width:100%"><option value="all">Todos os animais</option><option value="dog">Cães</option><option value="cat">Gatos</option></select></label>
+          <label class="mono">Para quem<select class="gf-select gf-sm" id="idea-aud" style="width:100%"><option value="owners">Donos</option><option value="providers">Prestadores</option><option value="all">Donos e prestadores</option></select></label>
+          <label class="mono">Zona<select class="gf-select gf-sm" id="idea-reg" style="width:100%"><option value="">Todo o país</option><option value="norte">Norte</option><option value="centro">Centro</option><option value="lisboa">Lisboa</option><option value="alentejo">Alentejo</option><option value="algarve">Algarve</option><option value="acores">Açores</option><option value="madeira">Madeira</option></select></label>
+          <label class="mono">Estado<select class="gf-select gf-sm" id="idea-st" onchange="ideaStChange()" style="width:100%"><option value="voting">Em votação</option><option value="chosen">Escolhida</option><option value="done">Feita</option><option value="declined">Não avançou</option></select></label>
+        </div>
+        <label class="mono" id="idea-v-wrap" style="display:none;margin-top:8px;">Versão em que saiu<input class="gf-input gf-sm" id="idea-ver" placeholder="1.2.19" maxlength="20" style="width:100%"></label>
+        <label class="mono" id="idea-r-wrap" style="display:none;margin-top:8px;">Motivo (aparece aos utilizadores)<input class="gf-input gf-sm" id="idea-why" maxlength="300" style="width:100%"></label>
+        <div class="mono" style="margin-top:8px;">Sugestões ligadas: <span id="idea-links">nenhuma — usa «Juntar» na tabela abaixo</span></div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button class="refresh-btn" onclick="saveIdea()">Guardar ideia</button>
+          <button onclick="ideaReset()" style="padding:9px 16px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text2);font:700 12px/1 'Nunito',sans-serif;cursor:pointer;">Limpar</button>
+        </div>
+        <div id="idea-msg" style="font:600 12px/1.4 'Nunito',sans-serif;margin-top:8px;"></div>
+        <div class="empty-note">Ao publicar em votação, os autores ligados que pediram aviso recebem «A tua sugestão está em votação». Ao passar a <b>Feita</b> (com a versão), as sugestões ligadas são marcadas como feitas e os autores recebem a mensagem da equipa. <b>Não avançou</b> exige motivo. No fim de cada mês, passa a «Escolhida» as 3–5 mais votadas.</div>
+        <div class="table-scroll" style="margin-top:10px;"><table>
+          <thead><tr><th>Ideia</th><th>Estado</th><th>Votos</th><th>Sugestões</th><th></th></tr></thead>
+          <tbody id="ideas-topics"><tr><td colspan="5" style="text-align:center;color:var(--text3);">a carregar…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="panel" style="padding:0;">
+        <div class="table-scroll"><table>
+          <thead><tr><th>Quando</th><th>De</th><th>Texto</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="ideas-body"><tr><td colspan="5" style="text-align:center;color:var(--text3);">a carregar…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div id="ideas-msg" style="font:600 12px/1.4 'Nunito',sans-serif;margin-top:8px;"></div>
+      <div class="empty-note">«Marcar feita» pede a versão (ex.: 1.2.17). Se o autor pediu para ser avisado, recebe «💡 A tua sugestão chegou!» no telemóvel e uma folha no Início. «Crédito» = o autor autorizou que se diga que a ideia foi dele (@); sem isso, nunca o mostres em público.</div>
+    </div>
+
+    <!-- ══════════════ SOS E LOST — OCORRÊNCIAS ABERTAS (20/12/2026) ══════════════ -->
+    <div class="view" id="view-alerts">
+      <div class="view-head">
+        <div><div class="view-title">SOS e Lost</div><div class="view-sub" id="alerts-sub">ocorrências abertas neste momento</div></div>
+        <button class="refresh-btn" onclick="loadAlerts()">⟳ Actualizar</button>
+      </div>
+      <div class="panel"><div id="alerts-sum" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;"></div></div>
+      <div class="panel" style="padding:0;">
+        <div class="table-scroll"><table>
+          <thead><tr><th>Desde</th><th>Tipo</th><th>Pet / nome</th><th>Zona</th><th>Publicado por</th><th>Expira</th><th>Moderação</th><th>Apoio</th></tr></thead>
+          <tbody id="alerts-body"><tr><td colspan="8" style="text-align:center;color:var(--text3);">a carregar…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="empty-note">Só leitura. Os alertas do SOS (origem «protocolo») aparecem primeiro. A zona mostra o local indicado e as coordenadas aproximadas (~100 m); toca nelas para abrir o mapa.</div>
+    </div>
+
+    <!-- ══════════════ INDICAÇÕES DE PRESTADORES (15/12/2026) ══════════════ -->
+    <div class="view" id="view-provsug">
+      <div class="view-head">
+        <div><div class="view-title">Indicações</div><div class="view-sub">prestadores indicados pelos donos (e interesse em anunciar)</div></div>
+        <button class="refresh-btn" onclick="loadProvSug()">⟳ Actualizar</button>
+      </div>
+      <div class="panel" style="padding:0;">
+        <div class="table-scroll"><table>
+          <thead><tr><th>Quando</th><th>Prestador</th><th>Onde</th><th>Serviço</th><th>Contacto</th><th>Indicado por</th><th>Estado</th></tr></thead>
+          <tbody id="provsug-body"><tr><td colspan="7" style="text-align:center;color:var(--text3);">a carregar…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="empty-note">Os dados foram indicados por um dono e podem estar incompletos ou desactualizados. Usa-os só para contactar o negócio sobre a Guilda Pet. São apagados ao fim de 12 meses.</div>
+    </div>
+
+    <!-- ══════════════ USO DA APP (15/12/2026) ══════════════ -->
+    <div class="view" id="view-usage">
+      <div class="view-head">
+        <div><div class="view-title">Uso da app</div><div class="view-sub" id="use-sub">ecrãs abertos e acções, só de quem aceitou as estatísticas</div></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <select class="gf-select gf-sm" id="use-days" onchange="loadUsage()" ><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="365">12 meses</option></select>
+          <select class="gf-select gf-sm" id="use-ver" onchange="loadUsage()" ><option value="">Todas as versões</option></select>
+          <button class="refresh-btn" onclick="loadUsage()">⟳ Actualizar</button>
+        </div>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head"><div><div class="panel-title">Ecrãs mais abertos</div><div class="panel-sub" id="use-period">—</div></div></div>
+        <div id="use-screens"><div class="empty-note">a carregar…</div></div>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head"><div><div class="panel-title">Acções</div><div class="panel-sub">vezes que cada acção foi feita</div></div></div>
+        <div id="use-actions"><div class="empty-note">a carregar…</div></div>
+      </div>
+      <div class="empty-note">Só conta quem ligou «Estatísticas de utilização» (Definições › Consentimentos; desligado por defeito). A app envia apenas totais, sem a conta: não se sabe quem fez o quê. A coluna da direita compara com o período anterior da mesma duração. Os totais guardam-se 13 meses.</div>
+    </div>
+
+    <!-- ══════════════ AVISOS DIRECCIONADOS (15/12/2026) ══════════════ -->
+    <div class="view" id="view-announcements">
+      <div class="view-head">
+        <div><div class="view-title">Avisos</div><div class="view-sub" id="ann-sub">avisos na app do Dono para Todos, Free, Premium ou contas de teste</div></div>
+        <button class="refresh-btn" onclick="loadAnnouncements()">⟳ Actualizar</button>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head"><div class="panel-title" id="ann-form-title">Novo aviso</div></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+          <label class="mono">Para quem<select class="gf-select gf-sm" id="ann-audience" onchange="annPreview()" style="width:100%"><option value="test">Contas de teste</option><option value="all">Todos</option><option value="free">Free</option><option value="premium">Premium</option></select></label>
+          <label class="mono">Tipo<select class="gf-select gf-sm" id="ann-kind" onchange="annPreview()" style="width:100%"><option value="maintenance">🛠️ Manutenção</option><option value="info">ℹ️ Informação</option><option value="news">✨ Novidade</option><option value="offer">🎁 Oferta</option></select></label>
+          <label class="mono">Início<input class="gf-input gf-sm" id="ann-start" type="datetime-local" style="width:100%"></label>
+          <label class="mono">Fim<input class="gf-input gf-sm" id="ann-end" type="datetime-local" style="width:100%"></label>
+        </div>
+        <label class="mono" style="display:block;margin-top:10px;">Título (máx. 80)<input class="gf-input gf-sm" id="ann-title" maxlength="80" oninput="annPreview()" placeholder="Manutenção dos servidores" style="width:100%"></label>
+        <label class="mono" style="display:block;margin-top:10px;">Texto (máx. 600, texto simples)<textarea class="gf-textarea gf-sm" id="ann-body" maxlength="600" rows="4" oninput="annPreview()" placeholder="No dia 20 de dezembro, entre as 02:00 e as 04:00, a app pode ficar instável…" style="width:100%"></textarea></label>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px;">
+          <label class="mono">Botão leva a (opcional)<select class="gf-select gf-sm" id="ann-cta" onchange="annPreview()" style="width:100%"><option value="">Sem botão</option><option value="plans">Planos (Premium)</option><option value="guia">Guia da app</option><option value="agenda">Agenda</option><option value="search">Pesquisa</option><option value="pet-friendly">Pet Friendly</option><option value="lost">Lost</option><option value="messages">Mensagens</option><option value="notifications">Definições</option></select></label>
+          <label class="mono">Texto do botão (máx. 30)<input class="gf-input gf-sm" id="ann-cta-label" maxlength="30" oninput="annPreview()" placeholder="Ver planos" style="width:100%"></label>
+          <label class="mono" style="display:flex;align-items:center;gap:8px;margin-top:18px;"><input id="ann-push" type="checkbox"> Também como aviso no telemóvel</label>
+        </div>
+        <div id="ann-reach" class="empty-note" style="margin-top:10px;"></div>
+        <div id="ann-preview" style="margin-top:10px;max-width:420px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px;"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+          <button class="refresh-btn" onclick="saveAnnouncement()">Guardar aviso</button>
+          <button id="ann-cancel" onclick="annReset()" style="display:none;padding:9px 16px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text2);font:700 12px/1 'Nunito',sans-serif;cursor:pointer;">Cancelar edição</button>
+        </div>
+        <div id="ann-msg" style="font:600 12px/1.4 'Nunito',sans-serif;margin-top:8px;"></div>
+        <div class="empty-note"><b>Manutenção</b> e <b>Informação</b> chegam a todas as contas escolhidas. <b>Novidade</b> e <b>Oferta</b> só a quem aceitou «Novidades da Guilda» (Definições › Consentimentos; desligado por defeito — Lei 41/2004, art. 13.º-A); o próprio aviso tem «Não quero receber novidades». Na app, cada aviso aparece uma vez por pessoa no Início (manutenção: uma vez por dia durante o período). O aviso no telemóvel envia-se uma vez, com o botão «Enviar ao telemóvel», enquanto o aviso estiver activo. Experimenta primeiro com <b>Contas de teste</b>.</div>
+      </div>
+      <div class="panel" style="padding:0;">
+        <div class="table-scroll"><table>
+          <thead><tr><th>Aviso</th><th>Para</th><th>Período</th><th>Alcance</th><th>Telemóvel</th><th></th></tr></thead>
+          <tbody id="ann-body-list"><tr><td colspan="6" style="text-align:center;color:var(--text3);">a carregar…</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ══════════════ VERSÕES DA APP ══════════════ -->
+    <!-- 24/12/2026: pedidos feitos no site (formulário único: testar / avisar quando a área do prestador abrir) -->
+    <div class="view" id="view-siterequests">
+      <div class="view-head">
+        <div><div class="view-title">Pedidos do site</div><div class="view-sub" id="sr-sub">Testar a app e avisos da área do prestador</div></div>
+        <button class="refresh-btn" onclick="loadSiteRequests()">⟳ Actualizar</button>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head"><div><div class="panel-title">Por tratar</div><div class="panel-sub">1) copia o email e junta-o à lista de testers na Play Console; 2) carrega em «Adicionado à Play» — o email com a ligação para instalar segue sozinho</div></div></div>
+        <div id="sr-list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><div class="panel-title">Fim dos testes</div><div class="panel-sub">Quando os testes fechados terminarem, apaga os pedidos já adicionados (é o que a página promete)</div></div></div>
+        <button class="refresh-btn" onclick="srPurge()">Apagar os pedidos adicionados</button> <span id="sr-msg" style="font:600 12px/1.4 'Nunito',sans-serif;"></span>
+      </div>
+    </div>
+
+    <!-- 23/12/2026: Regras da comunidade — contestações e casos (guilda-regras.html; migração 20261223220000) -->
+    <div class="view" id="view-cases">
+      <div class="view-head">
+        <div><div class="view-title">Casos</div><div class="view-sub" id="rc-sub">Regras da comunidade: o automático lembra, avisa e restringe de leve; suspender é sempre decisão tua</div></div>
+        <button class="refresh-btn" onclick="loadCases()">⟳ Actualizar</button>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head"><div><div class="panel-title">Contestações</div><div class="panel-sub">«Manter» conta a ocorrência; «Anular» tira-a da contagem (e levanta a restrição, se for o caso). A pessoa recebe a tua nota.</div></div></div>
+        <div id="rc-contested"></div>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head"><div><div class="panel-title">Casos para decidir</div><div class="panel-sub">Suspensão com motivo (máx. 90 dias) ou arquivar. Prestadores: o fim da conta pede 30 dias de aviso (Termos 8).</div></div></div>
+        <div id="rc-cases"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><div class="panel-title">Registar uma ocorrência</div><div class="panel-sub">Denúncia claramente sem fundamento (DSA art. 23.º) ou violação de conduta. O id da conta está em Utilizadores.</div></div></div>
+        <div style="display:grid;grid-template-columns:1fr;gap:8px;max-width:560px;">
+          <input class="gf-input gf-sm" id="rc-user" placeholder="Id da conta (uuid)" >
+          <select class="gf-select gf-sm" id="rc-kind" ><option value="false_report">Denúncia claramente sem fundamento</option><option value="conduct">Violação das Regras da comunidade (abre caso)</option></select>
+          <textarea class="gf-textarea gf-sm" id="rc-note" rows="2" maxlength="600" placeholder="O que aconteceu (a pessoa vê o motivo)" ></textarea>
+          <button class="refresh-btn" onclick="rcAddEvent()">Registar</button>
+          <div id="rc-msg" style="font:600 12px/1.4 'Nunito',sans-serif;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 23/12/2026: Planos e Fundadores (Termos dos prestadores 16; prestador/docs/planos-e-fundadores.md) -->
+    <div class="view" id="view-founders">
+      <div class="view-head">
+        <div><div class="view-title">Planos e Fundadores</div><div class="view-sub" id="fd-sub">a carregar…</div></div>
+        <button class="refresh-btn" onclick="loadFounders()">⟳ Actualizar</button>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head"><div><div class="panel-title">Alertas por resolver</div><div class="panel-sub">os 🔴/🟠 também te chegam por push e email</div></div></div>
+        <div class="table-scroll"><table>
+          <thead><tr><th>Gravidade</th><th>Tipo</th><th>Detalhe</th><th>Quando</th><th></th></tr></thead>
+          <tbody id="fd-alerts"><tr><td colspan="5" style="text-align:center;color:var(--text3);">a carregar…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head"><div><div class="panel-title">Abertura ao público</div><div class="panel-sub">janela de Fundador = 6 meses a partir daqui; anunciar com pelo menos 15 dias</div></div></div>
+        <div style="display:grid;grid-template-columns:1fr;gap:10px;max-width:420px;">
+          <div id="fd-open-now" style="font:700 13px/1.4 'Nunito',sans-serif;color:var(--text);"></div>
+          <input class="gf-input gf-sm" type="date" id="fd-open-date" >
+          <button class="refresh-btn" onclick="fdOpenAsk()">Definir a data</button>
+          <div id="fd-open-confirm" style="display:none;gap:8px;grid-template-columns:1fr;">
+            <span id="fd-open-q" style="font:700 12.5px/1.4 'Nunito',sans-serif;color:var(--text);"></span>
+            <button class="refresh-btn" onclick="fdOpenSave()">Confirmar</button>
+            <button onclick="document.getElementById('fd-open-confirm').style.display='none'" style="padding:9px 16px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text2);font:700 12px/1 'Nunito',sans-serif;cursor:pointer;">Cancelar</button>
+          </div>
+          <div id="fd-open-msg" style="font:600 12px/1.4 'Nunito',sans-serif;"></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head"><div><div class="panel-title">Tarefas automáticas</div><div class="panel-sub">a tarefa-sentinela avisa-te se alguma ficar mais de 26 horas sem correr</div></div></div>
+        <div class="table-scroll"><table>
+          <thead><tr><th>Tarefa</th><th>Última vez</th><th>Estado</th><th>Resultado</th></tr></thead>
+          <tbody id="fd-jobs"></tbody>
+        </table></div>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head"><div><div class="panel-title">Fundadores</div><div class="panel-sub" id="fd-subs-line"></div></div></div>
+        <div class="table-scroll"><table>
+          <thead><tr><th>Negócio</th><th>Concelho</th><th>Estado</th><th>Início</th><th>Donos agora</th><th>150 a</th><th>Sem custos até</th><th>Aviso</th><th>Desconto até</th></tr></thead>
+          <tbody id="fd-founders"></tbody>
+        </table></div>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head"><div><div class="panel-title">Aviso de alterações dos Termos</div><div class="panel-sub">P2B art. 3.º: pelo menos 15 dias antes (30 se mexer em preços); email e push a todos os prestadores e faixa no Início</div></div></div>
+        <div style="display:grid;grid-template-columns:1fr;gap:8px;max-width:560px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select class="gf-select gf-sm" id="tn-doc" ><option value="provider_terms">Termos dos prestadores</option><option value="provider_privacy">Privacidade dos prestadores</option></select>
+            <input class="gf-input gf-sm" id="tn-ver" placeholder="Versão (ex.: 1.8)" >
+          </div>
+          <textarea class="gf-textarea gf-sm" id="tn-sum" rows="3" maxlength="700" placeholder="O que muda, em poucas linhas" ></textarea>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;">
+            <input class="gf-input gf-sm" type="date" id="tn-date" >
+            <label style="font:700 12px/1.3 'Nunito',sans-serif;color:var(--text2);display:flex;gap:8px;align-items:center;"><input class="gf-input gf-sm" type="checkbox" id="tn-price"> Mexe em preços (16.2 e)</label>
+          </div>
+          <button class="refresh-btn" onclick="tnPublish()">Publicar o aviso</button>
+          <div id="tn-msg" style="font:600 12px/1.4 'Nunito',sans-serif;"></div>
+        </div>
+        <div class="table-scroll" style="margin-top:12px;"><table>
+          <thead><tr><th>Documento</th><th>Versão</th><th>Entra em vigor</th><th>Viram</th><th>Resumo</th></tr></thead>
+          <tbody id="tn-list"></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><div class="panel-title">Donos activos por concelho</div><div class="panel-sub">só totais (Termos 16.7); os 40 maiores na última contagem</div></div></div>
+        <div class="table-scroll"><table>
+          <thead><tr><th>Concelho</th><th>Região</th><th>Donos activos</th><th>Até aos 150</th></tr></thead>
+          <tbody id="fd-concelhos"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="view" id="view-versions">
+      <div class="view-head">
+        <div><div class="view-title">Versões da app</div><div class="view-sub" id="ver-sub">a carregar…</div></div>
+        <button class="refresh-btn" onclick="loadVersions();loadReleases()">⟳ Actualizar</button>
+      </div>
+      <!-- 15/12/2026: assinatura de cada versão (app_releases) — dia 0 e prazo da actualização -->
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="panel-head"><div><div class="panel-title">Assinaturas das versões</div><div class="panel-sub">dia 0 + prazo = a partir de quando a actualização passa a ser necessária</div></div></div>
+        <div class="table-scroll"><table>
+          <thead><tr><th>Build</th><th>Versão</th><th>Disponível desde</th><th>Prazo (dias)</th><th>Crítica</th><th>Necessária a partir de</th><th></th></tr></thead>
+          <tbody id="rel-body"><tr><td colspan="7" style="text-align:center;color:var(--text3);">a carregar…</td></tr></tbody>
+        </table></div>
+        <div id="rel-msg" style="font:600 12px/1.4 'Nunito',sans-serif;margin-top:8px;"></div>
+        <div class="empty-note">Cria a assinatura no dia em que a versão fica disponível na Google Play (nos ritos de cada versão). Se a aprovação da Google atrasar, ajusta «Disponível desde» para o dia da aprovação. <b>Crítica</b> = necessária logo que a Google Play a disponibilize. Versão sem assinatura: a app avisa, mas nunca obriga. Durante uma emergência activa (SOS) nunca é exigida.</div>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <div class="panel-title" id="ver-sel-count" style="flex:1;min-width:180px;">Nenhuma conta seleccionada</div>
+          <button id="ver-clear" onclick="verFilter(null)" style="display:none;padding:9px 16px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text2);font:700 12px/1 'Nunito',sans-serif;cursor:pointer;">Mostrar todas</button>
+          <button class="refresh-btn" id="ver-push-btn" onclick="askPushSelected()" disabled>Enviar aviso</button>
+        </div>
+        <div id="ver-push-preview" class="empty-note" style="margin-top:10px;"></div>
+        <div id="ver-push-confirm" style="display:none;margin-top:10px;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span id="ver-push-q" style="font:700 12.5px/1.4 'Nunito',sans-serif;color:var(--text);"></span>
+          <button class="refresh-btn" onclick="sendPushSelected()">Confirmar envio</button>
+          <button onclick="document.getElementById('ver-push-confirm').style.display='none'" style="padding:9px 16px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text2);font:700 12px/1 'Nunito',sans-serif;cursor:pointer;">Cancelar</button>
+        </div>
+        <div id="ver-push-msg" style="font:600 12px/1.4 'Nunito',sans-serif;margin-top:8px;"></div>
+      </div>
+      <div class="panel" style="padding:0;">
+        <div class="table-scroll"><table id="ver-table">
+          <thead id="ver-head"></thead>
+          <tbody id="ver-body"><tr><td style="text-align:center;color:var(--text3);">a carregar…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="empty-note">Toca no cabeçalho de uma versão para ver e seleccionar só essas contas. A versão é enviada pela app ao abrir o Início (a partir da 1.2.5); "Sem registo" = contas que ainda não abriram uma versão que a envie. Quem já está na última versão nunca recebe o aviso.</div>
+    </div>
+
+    <!-- ══════════════ HANDLES RESERVADOS ══════════════ -->
+    <div class="view" id="view-handles">
+      <div class="view-head">
+        <div><div class="view-title">Handles Reservados</div><div class="view-sub" id="handles-view-sub">a carregar…</div></div>
+        <button class="refresh-btn" onclick="toggleAddHandleForm()">+ Reservar novo handle</button>
+      </div>
+      <div class="empty-note" style="margin-bottom:14px;">Atribuir também define o @handle real da conta (fecha o anterior no histórico); Desatribuir só liberta a reserva; Remover tira o handle da lista de protegidos (não mexe em quem já o estiver a usar).</div>
+      <div id="add-handle-form" class="panel" style="display:none;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
+          <div style="flex:1;min-width:160px;">
+            <label style="display:block;font:600 11px/1 'Nunito',sans-serif;color:var(--text3);margin-bottom:6px;">Novo handle a reservar</label>
+            <input class="gf-input gf-sm" id="add-handle-input" placeholder="ex: novahandle" maxlength="20"
+              oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'');"
+              style="width:100%">
+          </div>
+          <button onclick="submitAddHandle()" class="refresh-btn" style="white-space:nowrap;">Reservar</button>
+          <button onclick="toggleAddHandleForm()" style="padding:9px 16px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text2);font:700 12px/1 'Nunito',sans-serif;cursor:pointer;">Cancelar</button>
+        </div>
+        <div id="add-handle-msg" style="font:500 11px/1.4 'Nunito',sans-serif;margin-top:8px;"></div>
+      </div>
+      <div class="panel" style="padding:0;">
+        <div class="table-scroll">
+        <table>
+          <thead><tr><th>Handle</th><th>Email associado</th><th>Estado</th><th style="min-width:220px;"></th></tr></thead>
+          <tbody id="handles-tbody">
+            <tr><td colspan="4" style="text-align:center;color:var(--text3);">a carregar…</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════ SISTEMA ══════════════ -->
+    <div class="view" id="view-system">
+      <div class="view-head">
+        <div><div class="view-title">Sistema &amp; Feature Flags</div><div class="view-sub">ligação ao servidor e configuração em uso</div></div>
+        <button class="refresh-btn" onclick="checkInfraHealth()">⟳ Actualizar</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Integrações</div><div class="panel-sub" id="infra-check-sub">a verificar…</div></div>
+          <div class="table-scroll">
+          <table>
+            <thead><tr><th>Serviço</th><th>Estado</th><th>Nota</th></tr></thead>
+            <tbody>
+              <tr><td>Supabase (Auth + DB)</td><td id="infra-supabase-pill"><span class="pill pending">A verificar…</span></td><td class="mono" id="infra-supabase-note">—</td></tr>
+              <tr><td>Versão da app</td><td id="infra-app-pill"><span class="pill pending">—</span></td><td class="mono" id="infra-app-note">—</td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Feature Flags</div><div class="panel-sub">PLATFORM_CONFIG.js</div></div>
+          <div class="flag-name" style="margin:4px 0 6px;">Interruptores no servidor</div>
+          <div id="srvflags-box"><div class="empty-note">a carregar…</div></div>
+          <div class="flag-name" style="margin:14px 0 6px;">Configuração da app</div>
+          <div id="flags-box"><div class="empty-note">a carregar…</div></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+  </div>
+</div>
+
+<!-- ══════════════ MODAL: DETALHE DE UTILIZADOR ("Ver" na tabela) ══════════════ -->
+<div id="ud-overlay" class="ud-overlay" onclick="if(event.target===this) closeUserDetail()">
+  <div class="ud-modal">
+    <div class="ud-modal-head">
+      <div>
+        <div class="ud-modal-title" id="ud-name">—</div>
+        <div class="ud-modal-sub mono" id="ud-email">—</div>
+      </div>
+      <button class="ud-close" onclick="closeUserDetail()">✕</button>
+    </div>
+    <div class="ud-modal-body" id="ud-body">
+      <div style="text-align:center;color:var(--text3);padding:24px 0;">a carregar…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Drawer mobile (sidebar off-canvas) ──
+  var sidebar = document.getElementById('sidebar');
+  var overlay = document.getElementById('drawer-overlay');
+  var hamburger = document.getElementById('hamburger-btn');
+
+  function openDrawer(){ sidebar.classList.add('open'); overlay.classList.add('open'); }
+  function closeDrawer(){ sidebar.classList.remove('open'); overlay.classList.remove('open'); }
+
+  hamburger.addEventListener('click', openDrawer);
+  overlay.addEventListener('click', closeDrawer);
+
+  // ── Sair do painel — funciona dentro do shell (iframe) e também quando o ficheiro é aberto sozinho ──
+  function exitSuperAdmin() {
+    var insideIframe = window.parent && window.parent !== window;
+    if (insideIframe) {
+      window.parent.postMessage({ type: 'NAVIGATE', payload: { route: 'home-owner' } }, '*');
+      return;
+    }
+    // Modo standalone (ficheiro aberto directamente no browser, fora do shell) —
+    // sem histórico próprio para onde voltar, por isso avisamos em vez de fechar algo que não controlamos.
+    if (window.history.length > 1) {
+      window.history.back();
+    } else {
+      alert('Painel aberto fora da app — fecha esta aba/ficheiro para sair.');
+    }
+  }
+  document.getElementById('exit-btn-mobile').addEventListener('click', exitSuperAdmin);
+  document.getElementById('exit-btn-sidebar').addEventListener('click', exitSuperAdmin);
+
+  // ── Navegação entre vistas ──
+  document.querySelectorAll('.nav-item').forEach(function(item){
+    item.addEventListener('click', function(){
+      document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+      document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
+      item.classList.add('active');
+      var target = document.getElementById('view-' + item.dataset.view);
+      if (target) target.classList.add('active');
+      closeDrawer(); // em mobile, seleccionar item fecha o drawer automaticamente
+    });
+  });
+
+  // ── Relógio ao vivo ──
+  function tick(){
+    var now = new Date();
+    var hh = String(now.getHours()).padStart(2,'0');
+    var mm = String(now.getMinutes()).padStart(2,'0');
+    var ss = String(now.getSeconds()).padStart(2,'0');
+    document.getElementById('clock').textContent = hh + ':' + mm + ':' + ss;
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  // ── Tempo desde o último carregamento dos dados ──
+  var syncSeconds = 0;
+  setInterval(function(){
+    syncSeconds++;
+    var el = document.getElementById('sync-ago');
+    el.textContent = syncSeconds < 60 ? (syncSeconds + 's atrás') : (Math.floor(syncSeconds/60) + 'min atrás');
+  }, 1000);
+
+  // ── Gesto secreto reutilizável — N toques num ponto específico, dentro de uma janela de tempo ──
+  // Em produção, isto vive dentro de home-owner.html (ou onde for definido o ponto),
+  // e o onUnlock() dispara a chamada de verificação de sessão/admin no Supabase antes
+  // de sequer pedir o módulo ao servidor. Aqui é só demonstração do mecanismo.
+  function attachSecretGesture(el, opts){
+    var required = (opts && opts.taps) || 10;
+    var windowMs = (opts && opts.windowMs) || 3000;
+    var count = 0, timer = null;
+    el.addEventListener('click', function(){
+      count++;
+      clearTimeout(timer);
+      timer = setTimeout(function(){ count = 0; }, windowMs);
+      if (count >= required){
+        count = 0;
+        clearTimeout(timer);
+        opts.onUnlock && opts.onUnlock();
+      }
+    });
+  }
+
+  try {
+    var _v = parent.GuildaVersion && parent.GuildaVersion.installed();
+    var _sv = document.getElementById('sa-version');
+    if (_sv && _v && _v.native) _sv.innerHTML = 'versão ' + _v.name + ' (' + _v.code + ')<br>acesso restrito';
+  } catch (eV) {}
+
+  // ══════════════════════════════════════════════════════════════════════
+  // DADOS REAIS (Jul/2026) — Visão Geral, Utilizadores, Pets, Agendamentos.
+  // ══════════════════════════════════════════════════════════════════════
+
+  var PLAN_COLORS = { free: '#5B8DEF', silver: '#94A3B8', gold: '#FBBF24' };
+  var SPECIES_COLORS = ['#5B8DEF', '#7C6BF0', '#34D399', '#FBBF24', '#F87171'];
+  var SPECIES_LABELS = { dog:'Cão', cat:'Gato', ave:'Ave', roedor:'Roedor', reptil:'Réptil', aquatico:'Aquático', outro:'Outro' };
+  var WEEKDAY_LABELS = { 1:'Seg', 2:'Ter', 3:'Qua', 4:'Qui', 5:'Sex', 6:'Sáb', 7:'Dom' };
+
+  // Mesmo padrão de acesso ao SupabaseClient do parent usado em pet-detail.html,
+  // public-profile.html, etc. — este ficheiro não importa supabase-client.js
+  // directamente, só existe dentro do shell (iframe).
+  function _sb() {
+    try {
+      return (parent && parent.SupabaseClient) ? parent.SupabaseClient : null;
+    } catch (e) { return null; }
+  }
+
+  function _errMsg(err) {
+    if (!err) return 'erro desconhecido';
+    if (typeof err === 'string') return err;
+    if (err.message) return err.message + (err.status ? ' (HTTP ' + err.status + ')' : '');
+    try { return JSON.stringify(err); } catch (e) { return 'erro desconhecido'; }
+  }
+
+  function _fmtNum(n) {
+    if (n === null || n === undefined) return '—';
+    return Number(n).toLocaleString('pt-PT');
+  }
+  function _fmtDate(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
+  }
+
+  var _dataStatusParts = { real: 0, mock: 0 };
+  function _markDataLoaded(isReal) {
+    if (isReal) _dataStatusParts.real++; else _dataStatusParts.mock++;
+    var el = document.getElementById('data-status-label');
+    if (!el) return;
+    el.textContent = 'dados reais';
+    el.style.color = 'var(--success)';
+  }
+
+  // ── Visão Geral ──────────────────────────────────────────────────────
+  async function loadOverview() {
+    var sb = _sb();
+    if (!sb) return;
+    // 06/12/2026: desvios das tarefas automáticas — só aparece se houver
+    if (sb.adminHealth) sb.adminHealth().then(function(h) {
+      var d = h && h.data, box = document.getElementById('health-box');
+      if (!box || !d) return;
+      var items = [];
+      (d.cron_falhas || []).forEach(function(f) { items.push('Tarefa <b>' + _escA(f.tarefa) + '</b> falhou a ' + _fmtDate(f.quando) + (f.erro ? ' — ' + _escA(f.erro) : '')); });
+      if (d.moderacao_falhas) items.push(d.moderacao_falhas + ' conteúdo(s) sem análise automática (5 tentativas) — ver Moderação › IA');
+      if (d.moderacao_atrasada) items.push(d.moderacao_atrasada + ' conteúdo(s) à espera de análise há mais de 15 min — a tarefa guilda_moderation_run está a correr?');
+      if (d.ofertas_sem_aviso) items.push(d.ofertas_sem_aviso + ' Premium oferecido(s) terminado(s) sem aviso — a tarefa guilda_welcome_trial está a correr?');
+      box.style.display = items.length ? '' : 'none';
+      box.innerHTML = '<div style="font-weight:800;margin-bottom:6px;">⚠️ Algo precisa da tua atenção</div>' + items.map(function(t) { return '<div style="margin:3px 0;font-size:13px;">• ' + t + '</div>'; }).join('');
+    });
+
+    sb.adminOverviewStats().then(function(r) {
+      var row = r.data;
+      document.getElementById('kpi-total-users').textContent = row ? _fmtNum(row.total_users) : '—';
+      document.getElementById('kpi-total-pets').textContent  = row ? _fmtNum(row.total_pets)  : '—';
+      document.getElementById('kpi-appts-7d').textContent    = row ? _fmtNum(row.appointments_7d) : '—';
+      document.getElementById('kpi-avg-completeness').textContent = (row && row.avg_completeness !== null && row.avg_completeness !== undefined) ? row.avg_completeness + '%' : '—';
+      // badges do menu lateral — mesmos números, sem pedir 2x à RPC
+      if (row) {
+        var bU = document.getElementById('nav-badge-users');       if (bU) bU.textContent = _fmtNum(row.total_users);
+        var bP = document.getElementById('nav-badge-pets');        if (bP) bP.textContent = _fmtNum(row.total_pets);
+      }
+    });
+
+    sb.adminUserGrowth(30).then(function(r) {
+      var rows = r.data || [];
+      var g = document.getElementById('growth-chart-paths');
+      if (!g) return;
+      if (!rows.length) { g.innerHTML = ''; return; }
+      var max = Math.max.apply(null, rows.map(function(x){ return Number(x.signups) || 0; }));
+      max = max || 1; // evita divisão por 0 quando tudo está a 0
+      var w = 640, h = 200, topPad = 10, botPad = 20;
+      var stepX = rows.length > 1 ? w / (rows.length - 1) : 0;
+      var pts = rows.map(function(row, i) {
+        var v = Number(row.signups) || 0;
+        var x = i * stepX;
+        var y = topPad + (1 - v / max) * (h - topPad - botPad);
+        return [x, y];
+      });
+      var lineD = pts.map(function(p, i){ return (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+      var areaD = lineD + ' L' + w + ',' + h + ' L0,' + h + ' Z';
+      g.innerHTML =
+        '<path d="' + areaD + '" fill="url(#gradLine)"/>' +
+        '<path d="' + lineD + '" fill="none" stroke="#5B8DEF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    });
+
+    sb.adminPlanDistribution().then(function(r) {
+      var rows = r.data || [];
+      var total = rows.reduce(function(s, x){ return s + Number(x.total || 0); }, 0);
+      document.getElementById('plan-donut-total').textContent = 'total ' + _fmtNum(total);
+      var arcsG = document.getElementById('plan-donut-arcs');
+      var legendEl = document.getElementById('plan-legend');
+      if (!total) {
+        if (arcsG) arcsG.innerHTML = '';
+        if (legendEl) legendEl.innerHTML = '<div class="legend-item" style="color:var(--text3);">sem dados ainda</div>';
+        document.getElementById('plan-donut-pct').textContent = '—';
+        document.getElementById('plan-donut-label').textContent = '—';
+        return;
+      }
+      var circumference = 2 * Math.PI * 70; // r=70
+      var offset = 0;
+      var arcsHtml = '';
+      var legendHtml = '';
+      rows.forEach(function(row) {
+        var pct = Number(row.total) / total;
+        var color = PLAN_COLORS[row.plan] || '#8C96B3';
+        var dash = pct * circumference;
+        arcsHtml += '<circle cx="100" cy="100" r="70" fill="none" stroke="' + color + '" stroke-width="26" ' +
+          'stroke-dasharray="' + dash.toFixed(1) + ' ' + circumference.toFixed(1) + '" ' +
+          'stroke-dashoffset="' + (-offset).toFixed(1) + '" transform="rotate(-90 100 100)" stroke-linecap="round"/>';
+        offset += dash;
+        var label = row.plan ? (row.plan.charAt(0).toUpperCase() + row.plan.slice(1)) : 'Free';
+        legendHtml += '<div class="legend-item"><span class="legend-dot" style="background:' + color + '"></span> ' + label + ' — ' + _fmtNum(row.total) + '</div>';
+      });
+      if (arcsG) arcsG.innerHTML = arcsHtml;
+      if (legendEl) legendEl.innerHTML = legendHtml;
+      // destaque central: o plano com mais utilizadores
+      var top = rows[0];
+      document.getElementById('plan-donut-pct').textContent = Math.round(100 * Number(top.total) / total) + '%';
+      document.getElementById('plan-donut-label').textContent = 'plano ' + (top.plan || 'free');
+    });
+
+    _markDataLoaded(true);
+  }
+
+  // ── Utilizadores ─────────────────────────────────────────────────────
+  // ── Moderação ───────────────────────────────────────────────────────
+  var _MOD_REASON = { sexual: 'Sexual/nudez', violencia: 'Violência', odio: 'Ódio/assédio', perigo: 'Incentiva maus-tratos', falso: 'Falso/burla', abusivo: 'Abusivo', spam: 'Spam', outro: 'Outro', dados: 'Dados pessoais' };
+  function _escA(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  // ── Moderação fase 2 (04/12/2026): fila da IA e contestações ─────────
+  var _MOD_TYPE = { lost_alert: 'Alerta Lost', profile: 'Perfil público (texto)', avatar: 'Foto de perfil', pet: 'Pet no perfil público', provider: 'Perfil de prestador', review: 'Avaliação de prestador', review_reply: 'Resposta de prestador a avaliação' };
+  var _MOD_CAT = { ok: 'sem problema', sexual: 'Sexual/nudez', violencia: 'Violência', odio: 'Ódio', assedio: 'Assédio', maus_tratos: 'Maus-tratos', burla: 'Burla', spam: 'Spam', dados_pessoais: 'Dados de terceiros', manipulacao: 'Tentativa de manipular a IA', outro: 'Outro' };
+  function _modPreviewHtml(type, p) {
+    p = p || {};
+    var photo = (type === 'lost_alert' || type === 'provider') ? p.photo_url : type === 'avatar' ? p.avatar_url : '';
+    if (type === 'pet' && Array.isArray(p.photos)) {
+      var f = p.photos.filter(function(x) { return x && /^https:\/\//.test(x.url || ''); })[0];
+      if (f) photo = f.url;
+    }
+    var bits = [];
+    if (type === 'lost_alert') bits = [p.description, p.location];
+    else if (type === 'profile') bits = [p.bio, typeof p.cta === 'string' ? p.cta : (p.cta ? JSON.stringify(p.cta) : ''), Array.isArray(p.interests) ? p.interests.join(', ') : ''];
+    else if (type === 'pet') bits = [p.tagline, p.bio, p.fun_fact];
+    else if (type === 'provider') bits = [p.category, p.location, p.bio];
+    var text = bits.filter(Boolean).join('\n');
+    return { photo: photo && /^https:\/\//.test(photo) ? photo : '', text: text, name: p.name || '—' };
+  }
+  async function _loadAiQueue(sb, box) {
+    var r = await sb.adminAiQueue();
+    if (r.error) { box.innerHTML = '<div class="empty-note" style="color:var(--danger);">Erro: ' + _escA(_errMsg(r.error)) + ' — correste a migração 20261204120000?</div>'; return; }
+    var rows = r.data || [];
+    document.getElementById('mod-view-sub').textContent = rows.length + ' da IA';
+    if (!rows.length) { box.innerHTML = '<div class="empty-note">A IA não reteve nem removeu nada por rever. 👍</div>'; return; }
+    box.innerHTML = rows.map(function(x) {
+      var v = _modPreviewHtml(x.target_type, x.preview);
+      var label = x.action === 'ai_hold' ? '<span class="pill paused">em revisão</span>' : x.action === 'ai_remove' ? '<span class="pill" style="background:rgba(220,38,38,.15);color:var(--danger);">removido</span>' : '<span class="pill paused">IA indisponível</span>';
+      return '<div class="panel" style="margin-bottom:10px;"><div style="display:flex;gap:12px;">'
+        + (v.photo ? '<img src="' + _escA(v.photo) + '" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex-shrink:0;">' : '')
+        + '<div style="flex:1;min-width:0;">'
+        + '<div style="font-weight:700;">' + _escA(_MOD_TYPE[x.target_type] || x.target_type) + ' — ' + _escA(v.name) + ' ' + label + '</div>'
+        + '<div class="mono" style="font-size:11px;color:var(--text3);margin-top:2px;">' + _escA(x.owner_email || x.owner_id || '') + ' · ' + _fmtDate(x.created_at) + ' · estado actual: ' + _escA(x.current_status || '—') + '</div>'
+        + (v.text ? '<div style="margin-top:6px;white-space:pre-wrap;">' + _escA(v.text).slice(0, 600) + '</div>' : '')
+        + '<div style="margin-top:6px;"><b>IA:</b> ' + _escA(_MOD_CAT[x.category] || x.category || '—') + ' — ' + _escA(x.reason || '') + '</div>'
+        + '<div style="display:flex;gap:8px;margin-top:10px;">'
+        + '<button class="refresh-btn" onclick="modDecideAny(\'' + x.target_type + '\',\'' + x.target_id + '\',\'keep\')">✓ Publicar</button>'
+        + '<button class="refresh-btn" style="border-color:var(--danger);color:var(--danger);" onclick="modDecideAny(\'' + x.target_type + '\',\'' + x.target_id + '\',\'remove\',' + _escA(JSON.stringify(x.reason || '')) + ')">✕ Remover</button></div>'
+        + '</div></div></div>';
+    }).join('');
+  }
+  async function _loadAppeals(sb, box, done) {
+    var r = await sb.adminAppealsList(done ? 'upheld' : 'open');
+    var r2 = done ? await sb.adminAppealsList('overturned') : { data: [] };
+    if (r.error) { box.innerHTML = '<div class="empty-note" style="color:var(--danger);">Erro: ' + _escA(_errMsg(r.error)) + ' — correste a migração 20261204120000?</div>'; return; }
+    var rows = (r.data || []).concat((r2 && r2.data) || []);
+    document.getElementById('mod-view-sub').textContent = rows.length + (done ? ' contestações decididas' : ' contestações por decidir');
+    if (!done) { var nb = document.getElementById('nav-badge-moderation'); if (nb && rows.length) nb.textContent = rows.length; }
+    if (!rows.length) { box.innerHTML = '<div class="empty-note">Nada aqui. 👍</div>'; return; }
+    box.innerHTML = rows.map(function(x) {
+      var v = _modPreviewHtml(x.target_type, x.preview);
+      var result = x.status === 'overturned' ? '<span class="pill ok">deu-se razão</span>' : x.status === 'upheld' ? '<span class="pill paused">decisão mantida</span>' : '<span class="pill paused">por decidir</span>';
+      return '<div class="panel" style="margin-bottom:10px;"><div style="display:flex;gap:12px;">'
+        + (v.photo ? '<img src="' + _escA(v.photo) + '" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex-shrink:0;">' : '')
+        + '<div style="flex:1;min-width:0;">'
+        + '<div style="font-weight:700;">' + _escA(_MOD_TYPE[x.target_type] || x.target_type) + ' — ' + _escA(v.name) + ' ' + result + '</div>'
+        + '<div class="mono" style="font-size:11px;color:var(--text3);margin-top:2px;">' + _escA(x.owner_email || '') + ' · contestada a ' + _fmtDate(x.created_at) + ' · decisão de ' + _fmtDate(x.decided_at) + ' (' + (x.decision_source === 'ai' ? 'IA' : 'pessoa') + ')</div>'
+        + (v.text ? '<div style="margin-top:6px;white-space:pre-wrap;">' + _escA(v.text).slice(0, 600) + '</div>' : '')
+        + '<div style="margin-top:6px;"><b>Decisão:</b> ' + _escA(x.decision_reason || '—') + (x.decision_category ? ' (' + _escA(_MOD_CAT[x.decision_category] || x.decision_category) + ')' : '') + '</div>'
+        + '<div style="margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--surface2);"><b>O autor diz:</b> ' + _escA(x.appeal_text || '') + '</div>'
+        + (x.admin_reason ? '<div style="margin-top:6px;"><b>Resposta:</b> ' + _escA(x.admin_reason) + '</div>' : '')
+        + (done ? '' : '<div style="display:flex;gap:8px;margin-top:10px;">'
+          + '<button class="refresh-btn" onclick="appealDecide(\'' + x.appeal_id + '\',\'overturned\')">✓ Dar razão (repor)</button>'
+          + '<button class="refresh-btn" style="border-color:var(--danger);color:var(--danger);" onclick="appealDecide(\'' + x.appeal_id + '\',\'upheld\')">✕ Manter decisão</button></div>')
+        + '</div></div></div>';
+    }).join('');
+  }
+  async function modDecideAny(type, id, action, suggested) {
+    var sb = _sb();
+    if (!sb) return;
+    var reason = null;
+    if (action === 'remove') {
+      reason = prompt('Motivo da remoção (o autor vai ver este texto):', suggested || 'Conteúdo contrário às regras da Guilda Pet');
+      if (reason === null) return;
+      reason = reason.trim();
+      if (!reason) { alert('O motivo é obrigatório para remover.'); return; }
+    } else if (!confirm('Publicar este conteúdo?')) {
+      return;
+    }
+    var r = await sb.adminModerationDecide(type, id, action, reason);
+    if (r.error) { alert('Erro: ' + _errMsg(r.error)); return; }
+    loadModeration();
+  }
+  async function appealDecide(id, result) {
+    var sb = _sb();
+    if (!sb) return;
+    var reason = prompt(result === 'overturned'
+      ? 'Porque dás razão ao autor? (fica registado; o autor vê esta resposta)'
+      : 'Porque manténs a decisão? (o autor vê esta resposta)', '');
+    if (reason === null) return;
+    reason = reason.trim();
+    if (!reason) { alert('A resposta é obrigatória.'); return; }
+    var r = await sb.adminAppealDecide(id, result, reason);
+    if (r.error) { alert('Erro: ' + _errMsg(r.error)); return; }
+    loadModeration();
+  }
+  window.modDecideAny = modDecideAny;
+  window.appealDecide = appealDecide;
+
+  async function loadModeration() {
+    var sb = _sb();
+    var box = document.getElementById('mod-list');
+    if (!sb || !box) return;
+    var st = (document.getElementById('mod-status') || {}).value || 'open';
+    if (st === 'ai') { box.innerHTML = '<div class="empty-note">a carregar…</div>'; return _loadAiQueue(sb, box); }
+    if (st === 'appeals' || st === 'appeals_done') { box.innerHTML = '<div class="empty-note">a carregar…</div>'; return _loadAppeals(sb, box, st === 'appeals_done'); }
+    box.innerHTML = '<div class="empty-note">a carregar…</div>';
+    var r = await sb.adminReportsList(st);
+    if (r.error) { box.innerHTML = '<div class="empty-note" style="color:var(--danger);">Erro: ' + _escA(_errMsg(r.error)) + ' — correste a migração 20261201120000?</div>'; return; }
+    var rows = r.data || [];
+    document.getElementById('mod-view-sub').textContent = rows.length + (st === 'open' ? ' por decidir' : ' casos');
+    if (st === 'open') { var nb = document.getElementById('nav-badge-moderation'); if (nb) nb.textContent = rows.length; }
+    if (!rows.length) { box.innerHTML = '<div class="empty-note">Nada aqui. 👍</div>'; return; }
+    box.innerHTML = rows.map(function(x) {
+      var p = x.preview || {};
+      var isAlert = x.target_type === 'lost_alert';
+      var photo = isAlert ? p.photo_url : p.avatar_url;
+      var isConv = x.target_type === 'conversation';
+      var title = isAlert ? ('Alerta Lost · ' + (p.type || '')) : isConv ? 'Conversa (chat 1:1)' : (_MOD_TYPE[x.target_type] || 'Perfil público');
+      var text = isAlert ? (p.description || '') : (p.bio || '');
+      var reasons = (x.reasons || []).map(function(k) { return _MOD_REASON[k] || k; }).join(', ');
+      var det = (x.details || []).slice(0, 5).map(function(d) { return '<div style="margin-top:4px;color:var(--text2);">“' + _escA(d) + '”</div>'; }).join('');
+      var acts = (st === 'open' && isConv)
+        ? '<div id="conv-' + x.target_id + '" style="margin-top:8px;"></div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">'
+          + '<button class="refresh-btn" onclick="convShow(\'' + x.target_id + '\')">👁 Ver últimas mensagens</button>'
+          + '<button class="refresh-btn" onclick="convDecide(\'' + x.target_id + '\',\'keep\')">✓ Manter</button>'
+          + '<button class="refresh-btn" style="border-color:var(--danger);color:var(--danger);" onclick="convDecide(\'' + x.target_id + '\',\'remove\')">✕ Encerrar conversa</button></div>'
+        : st === 'open'
+        ? '<div style="display:flex;gap:8px;margin-top:10px;">'
+          + '<button class="refresh-btn" onclick="modDecide(\'' + x.target_type + '\',\'' + x.target_id + '\',\'keep\')">✓ Manter</button>'
+          + '<button class="refresh-btn" style="border-color:var(--danger);color:var(--danger);" onclick="modDecide(\'' + x.target_type + '\',\'' + x.target_id + '\',\'remove\')">✕ Remover</button></div>'
+        : '';
+      return '<div class="panel" style="margin-bottom:10px;">'
+        + '<div style="display:flex;gap:12px;">'
+        + (photo && /^https:\/\//.test(photo) ? '<img src="' + _escA(photo) + '" style="width:64px;height:64px;object-fit:cover;border-radius:8px;flex-shrink:0;">' : '')
+        + '<div style="flex:1;min-width:0;">'
+        + '<div style="font-weight:700;">' + _escA(title) + ' — ' + _escA(p.name || '—') + (x.currently_hidden ? ' <span class="pill paused">escondido</span>' : ' <span class="pill ok">visível</span>') + '</div>'
+        + '<div class="mono" style="font-size:11px;color:var(--text3);margin-top:2px;">' + _escA(x.owner_email || x.owner_id) + ' · ' + x.n_reports + ' denúncia(s) · ' + _fmtDate(x.last_at) + '</div>'
+        + (text ? '<div style="margin-top:6px;white-space:pre-wrap;">' + _escA(text).slice(0, 600) + '</div>' : '')
+        + '<div style="margin-top:6px;"><b>Motivos:</b> ' + _escA(reasons) + '</div>' + det
+        + acts + '</div></div></div>';
+    }).join('');
+  }
+  async function modDecide(type, id, action) {
+    var sb = _sb();
+    if (!sb) return;
+    var reason = null;
+    if (action === 'remove') {
+      reason = prompt('Motivo da remoção (o autor vai ver este texto):', 'Conteúdo contrário às regras da Guilda Pet');
+      if (reason === null) return;
+      reason = reason.trim();
+      if (!reason) { alert('O motivo é obrigatório para remover.'); return; }
+    } else if (!confirm('Manter o conteúdo visível e arquivar as denúncias?')) {
+      return;
+    }
+    var r = await sb.adminReportDecide(type, id, action, reason);
+    if (r.error) { alert('Erro: ' + _errMsg(r.error)); return; }
+    loadModeration();
+  }
+  // 05/12/2026: conversas denunciadas — só as últimas 30 mensagens, só com denúncia
+  async function convShow(id) {
+    var sb = _sb(); var box = document.getElementById('conv-' + id);
+    if (!sb || !box) return;
+    box.innerHTML = '<div class="empty-note">a carregar…</div>';
+    var r = await sb.adminConversationMessages(id);
+    if (r.error) { box.innerHTML = '<div class="empty-note" style="color:var(--danger);">Erro: ' + _escA(_errMsg(r.error)) + '</div>'; return; }
+    var rows = (r.data || []).slice().reverse();
+    box.innerHTML = rows.length ? rows.map(function(m) {
+      return '<div style="margin:4px 0;padding:6px 8px;border-radius:8px;background:var(--surface2);font-size:12.5px;"><b>' + _escA(m.sender) + '</b> · ' + _fmtDate(m.created_at) + '<br>'
+        + (m.kind === 'photo' ? '📷 foto' : m.kind === 'phone' ? '📞 partilhou o telefone' : _escA(m.body)) + '</div>';
+    }).join('') : '<div class="empty-note">Sem mensagens.</div>';
+  }
+  async function convDecide(id, action) {
+    var sb = _sb(); if (!sb) return;
+    var reason = null;
+    if (action === 'remove') {
+      reason = prompt('Motivo (as duas pessoas vêem esta frase na conversa):', 'Conteúdo contrário às regras da Guilda Pet');
+      if (reason === null) return;
+    } else if (!confirm('Manter a conversa aberta e arquivar a denúncia?')) return;
+    var r = await sb.adminConversationDecide(id, action, reason);
+    if (r.error) { alert('Erro: ' + _errMsg(r.error)); return; }
+    loadModeration();
+  }
+  window.convShow = convShow; window.convDecide = convDecide;
+  window.loadModeration = loadModeration;
+  window.modDecide = modDecide;
+
+  async function loadUsers() {
+    var sb = _sb();
+    var tbody = document.getElementById('users-tbody');
+    if (!sb) return;
+    if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text3);">a carregar…</td></tr>';
+
+    var search = (document.getElementById('users-search-input') || {}).value || null;
+    var r = await sb.adminUsersList(50, 0, search);
+    var rows = r.data || [];
+
+    if (r.error) {
+      document.getElementById('users-view-sub').textContent = 'erro ao carregar';
+      if (tbody) tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--danger);">Erro: ' + _errMsg(r.error) + '</td></tr>';
+      return;
+    }
+
+    document.getElementById('users-view-sub').textContent = _fmtNum(rows.length) + (rows.length === 50 ? '+ ' : ' ') + 'contas mostradas';
+
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text3);">Sem contas encontradas.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(function(u) {
+      var planClass = u.plan === 'gold' ? 'gold' : (u.plan === 'silver' ? 'silver' : 'free');
+      var planLabel = u.plan ? (u.plan.charAt(0).toUpperCase() + u.plan.slice(1)) : 'Free';
+      var stateClass = u.onboarding_completed ? 'ok' : 'pending';
+      var stateLabel = u.onboarding_completed ? 'Onboarding completo' : 'Onboarding incompleto';
+      // 30/11/2026: conta em eliminação (suspensa) — mostra até quando
+      if (u.deletion_status === 'pending') {
+        stateClass = 'paused';
+        stateLabel = 'Em eliminação' + (u.purge_after ? ' · apaga a ' + _fmtDate(u.purge_after) : '');
+      }
+      return '<tr>'
+        + '<td>' + (u.name || '—') + '</td>'
+        + '<td class="mono">' + (u.email || '—') + '</td>'
+        + '<td><span class="pill ' + planClass + '">' + planLabel + '</span></td>'
+        + '<td>' + _fmtNum(u.pet_count) + '</td>'
+        + '<td class="mono">' + _fmtDate(u.created_at) + '</td>'
+        + '<td><span class="pill ' + stateClass + '">' + stateLabel + '</span></td>'
+        + '<td class="row-actions"><button onclick="openUserDetail(\'' + (u.id || '') + '\')"' + (u.id ? '' : ' disabled title="id em falta na resposta do servidor"') + '>Ver</button></td>'
+        + '</tr>';
+    }).join('');
+  }
+  var _usersSearchTimer = null;
+  document.getElementById('users-search-input') && document.getElementById('users-search-input').addEventListener('input', function() {
+    clearTimeout(_usersSearchTimer);
+    _usersSearchTimer = setTimeout(loadUsers, 350);
+  });
+
+  // ── Detalhe de utilizador (modal "Ver") ────────────────────────────────
+  // Depende de duas RPCs novas na Supabase (ver nota enviada ao Flavio —
+  // não estão nestes ficheiros, têm de ser criadas na base de dados):
+  //   admin_get_user_detail(p_user_id)        — leitura
+  //   admin_set_onboarding_completed(p_user_id, p_completed) — acção manual
+  var _udCurrentUserId = null;
+
+  async function openUserDetail(userId) {
+    if (!userId) return;
+    _udCurrentUserId = userId;
+    document.getElementById('ud-overlay').classList.add('open');
+    document.getElementById('ud-name').textContent = '—';
+    document.getElementById('ud-email').textContent = '—';
+    document.getElementById('ud-body').innerHTML = '<div style="text-align:center;color:var(--text3);padding:24px 0;">a carregar…</div>';
+
+    var sb = _sb();
+    if (!sb || !sb.adminGetUserDetail) {
+      document.getElementById('ud-body').innerHTML = '<div style="text-align:center;color:var(--danger);padding:24px 0;">Função adminGetUserDetail ainda não disponível no cliente.</div>';
+      return;
+    }
+    var r = await sb.adminGetUserDetail(userId);
+    if (r.error || !r.data) {
+      document.getElementById('ud-body').innerHTML = '<div style="text-align:center;color:var(--danger);padding:24px 0;">Erro: ' + _errMsg(r.error || { message: 'sem dados' }) + '</div>';
+      return;
+    }
+    _renderUserDetail(r.data);
+  }
+
+  function closeUserDetail() {
+    document.getElementById('ud-overlay').classList.remove('open');
+    _udCurrentUserId = null;
+  }
+
+  function _renderUserDetail(u) {
+    document.getElementById('ud-name').textContent = u.name || '—';
+    document.getElementById('ud-email').textContent = u.email || '—';
+
+    var onboardingOk = !!u.onboarding_completed;
+    var activePets = Number(u.active_pets || 0);
+    var stuck = !onboardingOk || activePets === 0;
+
+    var html = '';
+    html += '<div class="ud-section">';
+    html += '  <div class="ud-section-title">Conta</div>';
+    html += '  <div class="ud-row"><span class="ud-row-label">@handle</span><span class="ud-row-value">' + (u.username ? '@' + u.username : '— (não atribuído)') + '</span></div>';
+    html += '  <div class="ud-row"><span class="ud-row-label">Plano</span><span class="ud-row-value">' + (u.plan || 'free') + '</span></div>';
+    html += '  <div class="ud-row"><span class="ud-row-label">Onboarding</span><span class="ud-row-value" style="color:' + (onboardingOk ? 'var(--success)' : 'var(--danger)') + '">' + (onboardingOk ? 'completo' : 'incompleto') + '</span></div>';
+    html += '  <div class="ud-row"><span class="ud-row-label">Registo</span><span class="ud-row-value">' + _fmtDate(u.created_at) + '</span></div>';
+    html += '  <div class="ud-row"><span class="ud-row-label">Última actualização do perfil</span><span class="ud-row-value">' + _fmtDate(u.updated_at) + '</span></div>';
+    html += '</div>';
+
+    html += '<div class="ud-section">';
+    html += '  <div class="ud-section-title">Pets por estado</div>';
+    html += '  <div class="ud-pet-grid">';
+    html += '    <div class="ud-pet-stat"><div class="ud-pet-stat-num">' + Number(u.active_pets || 0) + '</div><div class="ud-pet-stat-label">Activos</div></div>';
+    html += '    <div class="ud-pet-stat"><div class="ud-pet-stat-num">' + Number(u.archived_pets || 0) + '</div><div class="ud-pet-stat-label">Suspensos</div></div>';
+    html += '    <div class="ud-pet-stat"><div class="ud-pet-stat-num">' + Number(u.deceased_pets || 0) + '</div><div class="ud-pet-stat-label">Encerrados</div></div>';
+    html += '  </div>';
+    html += '</div>';
+
+    if (stuck) {
+      html += '<div class="ud-section">';
+      html += '  <div class="ud-section-title">Desbloquear conta</div>';
+      html += '  <button class="ud-action-btn" onclick="_udForceOnboarding(\'' + u.id + '\')">Marcar onboarding como concluído</button>';
+      html += '  <div class="ud-action-hint">Usa isto só para desencravar uma conta presa por falha de sincronização (ex: o pedido que marca o onboarding como concluído falhou silenciosamente). Não cria pets nem preenche dados em falta — só desbloqueia a navegação.</div>';
+      html += '</div>';
+    }
+
+    document.getElementById('ud-body').innerHTML = html;
+  }
+
+  async function _udForceOnboarding(userId) {
+    var sb = _sb();
+    if (!sb || !sb.adminSetOnboardingCompleted) {
+      alert('Função adminSetOnboardingCompleted ainda não disponível no cliente.');
+      return;
+    }
+    var btn = event && event.target;
+    if (btn) { btn.disabled = true; btn.textContent = 'A aplicar…'; }
+    var r = await sb.adminSetOnboardingCompleted(userId, true);
+    if (r.error) {
+      if (btn) { btn.disabled = false; btn.textContent = 'Marcar onboarding como concluído'; }
+      alert('Erro ao desbloquear: ' + _errMsg(r.error));
+      return;
+    }
+    await openUserDetail(userId); // recarrega o detalhe já actualizado
+    loadUsers(); // reflectir também na tabela por trás
+  }
+
+  // ── Pets ─────────────────────────────────────────────────────────────
+  async function loadPets() {
+    var sb = _sb();
+    if (!sb) return;
+
+    sb.adminPetsStats().then(function(r) {
+      if (r.error) {
+        document.getElementById('pets-view-sub').textContent = 'erro: ' + _errMsg(r.error);
+        return;
+      }
+      var row = r.data;
+      document.getElementById('pets-view-sub').textContent = row ? (_fmtNum(row.total) + ' fichas registadas (activas)') : '—';
+      document.getElementById('kpi-top-species').textContent = row && row.top_species ? (SPECIES_LABELS[row.top_species] || row.top_species) : '—';
+      document.getElementById('kpi-top-species-pct').textContent = row && row.top_species_pct !== null ? row.top_species_pct + '% dos registos' : '—';
+      var dobUnknown = row ? Number(row.dob_unknown) : 0;
+      document.getElementById('kpi-dob-unknown').textContent = row ? _fmtNum(dobUnknown) : '—';
+      document.getElementById('kpi-dob-unknown-pct').textContent = (row && row.total) ? Math.round(100 * dobUnknown / row.total) + '% dos registos' : '';
+      document.getElementById('kpi-public-profiles').textContent = row ? _fmtNum(row.public_profiles) : '—';
+      document.getElementById('kpi-complete-100').textContent = row ? _fmtNum(row.complete_100_pct) : '—';
+      document.getElementById('kpi-complete-100-pct').textContent = (row && row.total) ? Math.round(100 * Number(row.complete_100_pct) / row.total) + '% do total' : '';
+    });
+
+    sb.adminPetsSpeciesDistribution().then(function(r) {
+      var rows = r.data || [];
+      var emptyEl = document.getElementById('species-chart-empty');
+      if (r.error) {
+        var rowsG0 = document.getElementById('species-chart-rows');
+        if (rowsG0) rowsG0.innerHTML = '';
+        if (emptyEl) { emptyEl.textContent = 'Erro: ' + _errMsg(r.error); emptyEl.style.display = ''; }
+        return;
+      }
+      var total = rows.reduce(function(s, x){ return s + Number(x.total || 0); }, 0);
+      var rowsG = document.getElementById('species-chart-rows');
+      if (!total) {
+        if (rowsG) rowsG.innerHTML = '';
+        if (emptyEl) emptyEl.style.display = '';
+        return;
+      }
+      if (emptyEl) emptyEl.style.display = 'none';
+      var maxW = 384, rowH = 36, barH = 22;
+      var html = '';
+      rows.forEach(function(row, i) {
+        var pct = Number(row.total) / total;
+        var w = Math.max(4, Math.round(pct * maxW));
+        var y = 10 + i * rowH;
+        var color = SPECIES_COLORS[i % SPECIES_COLORS.length];
+        var label = SPECIES_LABELS[row.species] || row.species || 'Outro';
+        html += '<rect x="0" y="' + y + '" width="' + w + '" height="' + barH + '" rx="5" fill="' + color + '"/>'
+          + '<text x="392" y="' + (y + 16) + '">' + label + ' — ' + Math.round(pct * 100) + '% (' + _fmtNum(row.total) + ')</text>';
+      });
+      if (rowsG) rowsG.innerHTML = html;
+      // ajustar altura do viewBox ao nº de espécies (mín. 140, como o original)
+      var svgEl = document.getElementById('species-chart-svg');
+      if (svgEl) {
+        var neededH = Math.max(140, 20 + rows.length * rowH);
+        svgEl.setAttribute('viewBox', '0 0 640 ' + neededH);
+        svgEl.style.height = neededH + 'px';
+      }
+    });
+  }
+
+  // ── Agendamentos ─────────────────────────────────────────────────────
+  async function loadAppointments() {
+    var sb = _sb();
+    if (!sb) return;
+    var r = await sb.adminAppointmentsWeekdayVolume();
+    var rows = r.data || [];
+    var byDay = {};
+    rows.forEach(function(row) { byDay[row.weekday] = Number(row.total) || 0; });
+    var totalAppts = rows.reduce(function(s, x){ return s + Number(x.total || 0); }, 0);
+    document.getElementById('appointments-view-sub').textContent = _fmtNum(totalAppts) + ' agendamentos · últimos 28 dias';
+    var bA = document.getElementById('nav-badge-appointments');
+    if (bA) bA.textContent = _fmtNum(totalAppts);
+
+    var barsG = document.getElementById('appt-chart-bars');
+    var emptyEl = document.getElementById('appt-chart-empty');
+    if (!totalAppts) {
+      if (barsG) barsG.innerHTML = '';
+      if (emptyEl) emptyEl.style.display = '';
+      return;
+    }
+    if (emptyEl) emptyEl.style.display = 'none';
+    var max = Math.max.apply(null, [1].concat(Object.keys(byDay).map(function(k){ return byDay[k]; })));
+    var chartH = 160, baseY = 160, barW = 60, gap = 90;
+    var html = '';
+    for (var wd = 1; wd <= 7; wd++) {
+      var v = byDay[wd] || 0;
+      var h = Math.max(4, Math.round((v / max) * (chartH - 20)));
+      var x = 20 + (wd - 1) * gap;
+      var y = baseY - h;
+      var color = (wd === 6 || wd === 5) ? '#7C6BF0' : '#5B8DEF';
+      html += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + h + '" rx="6" fill="' + color + '"/>'
+        + '<text x="' + (x + barW/2) + '" y="175" text-anchor="middle">' + WEEKDAY_LABELS[wd] + '</text>'
+        + '<text x="' + (x + barW/2) + '" y="' + (y - 6) + '" text-anchor="middle" fill="#E7ECF5">' + v + '</text>';
+    }
+    if (barsG) barsG.innerHTML = html;
+  }
+
+  // ── Actividade recente ───────────────────────────────────────────────
+  function _fmtTime(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ':' + String(d.getSeconds()).padStart(2,'0');
+  }
+  async function loadActivity() {
+    var sb = _sb();
+    var tbody = document.getElementById('activity-tbody');
+    if (!sb) return;
+    var r = await sb.adminRecentActivity(20);
+    var rows = r.data || [];
+    document.getElementById('activity-view-sub').textContent = rows.length ? 'últimos ' + rows.length + ' eventos reais' : 'sem eventos ainda';
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text3);">Sem actividade registada ainda.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(function(ev) {
+      return '<tr>'
+        + '<td class="mono">' + _fmtTime(ev.occurred_at) + '</td>'
+        + '<td>' + (ev.event_type || '—') + '</td>'
+        + '<td class="mono">' + (ev.actor_email || '—') + '</td>'
+        + '<td>' + (ev.detail || '—') + '</td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  // ── Prestadores ──────────────────────────────────────────────────────
+  // Nomes usados nas marcações dos donos (contagem real).
+  async function loadProviders() {
+    var sb = _sb();
+    var tbody = document.getElementById('providers-tbody');
+    var bBadge = document.getElementById('nav-badge-providers');
+    if (!sb || !tbody) return;
+    var r = await sb.adminProviderAppointmentCounts();
+    if (r.error) { tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;color:var(--text3);">erro: ' + _escA(_errMsg(r.error)) + '</td></tr>'; return; }
+    var rows = (r.data || []).filter(function(x) { return x && x.provider_name; })
+      .sort(function(x, y) { return (Number(y.total) || 0) - (Number(x.total) || 0); });
+    if (bBadge) bBadge.textContent = rows.length;
+    if (!rows.length) { tbody.innerHTML = '<tr><td colspan="2" style="text-align:center;color:var(--text3);">Ainda não há marcações com local indicado.</td></tr>'; return; }
+    tbody.innerHTML = rows.map(function(x) {
+      return '<tr><td>' + _escA(x.provider_name) + '</td><td>' + _fmtNum(x.total) + '</td></tr>';
+    }).join('');
+  }
+
+  // ── Pedidos de verificação de prestadores ───────────────────────────
+  var _PV_CAT = { vet: 'Veterinário', cuidados: 'Banho e tosquia', cuidadores: 'Cuidadores', hospedagem: 'Hotel e hospedagem', adestradores: 'Treino', petshop: 'Loja' };
+  var _PV_ROWS = {};
+  async function loadVerifications() {
+    var sb = _sb();
+    var box = document.getElementById('pv-list');
+    if (!sb || !box) return;
+    var st = (document.getElementById('pv-status') || {}).value || 'pending';
+    box.innerHTML = '<div class="empty-note">a carregar…</div>';
+    var r = await sb.adminProviderVerifications(st);
+    if (r.error) { box.innerHTML = '<div class="empty-note" style="color:var(--danger);">Erro: ' + _escA(_errMsg(r.error)) + ' — correste a migração 20261214190000?</div>'; return; }
+    var rows = r.data || [];
+    _PV_ROWS = {};
+    var sub = document.getElementById('pv-sub');
+    if (sub) sub.textContent = rows.length + (st === 'pending' ? ' por decidir' : ' pedidos');
+    if (!rows.length) { box.innerHTML = '<div class="empty-note">Nada aqui. 👍</div>'; return; }
+    var line = function (k, v) { return v ? '<div><span style="color:var(--text3);">' + k + ':</span> ' + _escA(v) + '</div>' : ''; };
+    // 21/12/2026: estado do responsável do estabelecimento (o selo espera pela confirmação de outra pessoa indicada)
+    setTimeout(function () {
+      rows.forEach(function (x) {
+        if (!sb.adminProviderResponsible || !x.provider_id) return;
+        sb.adminProviderResponsible(x.provider_id).then(function (rr) {
+          var el = document.getElementById('pv-resp-' + x.id); if (!el) return;
+          var d = (rr && rr.data) || {};
+          if (rr && rr.error) { el.textContent = '— (correste a migração 20261221140000?)'; return; }
+          var L = { self: 'o próprio', pending: '⏳ à espera de confirmação', confirmed: '✓ confirmado', declined: 'recusou (voltou a ser o próprio)', expired: 'expirou (voltou a ser o próprio)' };
+          el.textContent = d.is_self === false ? (d.name || '') + ' · ' + (d.email || '') + ' · ' + (L[d.status] || d.status) : 'o próprio';
+          if (d.is_self === false && d.status === 'pending') el.style.color = 'var(--danger)';
+        });
+      });
+    }, 0);
+    box.innerHTML = rows.map(function (x) {
+      _PV_ROWS[x.id] = x;
+      var btns = '';
+      if (x.status === 'pending') {
+        btns = (x.id_doc_path ? '<button class="refresh-btn" onclick="pvOpenDoc(\'' + x.id + '\')">🪪 Ver documento</button>' : '')
+          + '<button class="refresh-btn" onclick="pvDecide(\'' + x.id + '\',\'approve\')">✓ Aprovar</button>'
+          + '<button class="refresh-btn" style="border-color:var(--danger);color:var(--danger);" onclick="pvDecide(\'' + x.id + '\',\'reject\')">✕ Recusar</button>';
+      } else if (x.status === 'approved') {
+        btns = '<button class="refresh-btn" style="border-color:var(--danger);color:var(--danger);" onclick="pvDecide(\'' + x.id + '\',\'revoke\')">Retirar selo</button>';
+      }
+      return '<div class="panel" style="margin-bottom:10px;">'
+        + '<div style="font-weight:700;">' + _escA(x.business_name || '—') + ' · ' + _escA(_PV_CAT[x.category] || x.category || '') + (x.is_test ? ' <span class="pill paused">teste</span>' : '') + '</div>'
+        + '<div class="mono" style="font-size:11px;color:var(--text3);margin-top:2px;">' + _escA(x.account_email || '') + ' · pedido a ' + _fmtDate(x.submitted_at) + (x.decided_at ? ' · decidido a ' + _fmtDate(x.decided_at) : '') + '</div>'
+        + '<div style="margin-top:8px;display:grid;gap:3px;">'
+        + line('Nome legal', x.legal_name) + line('Morada', x.postal_address) + line('Telefone', x.phone) + line('Email', x.email)
+        + line('Registo comercial', x.registry_number || 'não indicado') + line('N.º OMV', x.omv_number) + line('N.º DGAV', x.dgav_number)
+        + '<div><span style="color:var(--text3);">Autocertificação:</span> ' + (x.self_cert ? 'sim' : 'não') + '</div>'
+        + '<div><span style="color:var(--text3);">Responsável:</span> <span id="pv-resp-' + _escA(x.id) + '">a ver…</span></div>'
+        + '<div><span style="color:var(--text3);">Documento:</span> ' + (x.id_doc_path ? 'por ver' : (x.id_doc_seen ? 'visto e apagado' : '—')) + '</div>'
+        + (x.decision_reason ? line('Motivo', x.decision_reason) : '')
+        + '</div>'
+        + (btns ? '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">' + btns + '</div>' : '')
+        + '</div>';
+    }).join('');
+  }
+  async function pvOpenDoc(id) {
+    var x = _PV_ROWS[id], sb = _sb();
+    if (!x || !x.id_doc_path || !sb) return;
+    var r = await sb.getSignedPhotoUrl('provider-verification', x.id_doc_path, 120);
+    if (r.error || !r.data) { alert('Não foi possível abrir o documento: ' + _errMsg(r.error)); return; }
+    window.open(r.data.signedUrl, '_blank', 'noopener');
+  }
+  async function pvDecide(id, action) {
+    var sb = _sb(), x = _PV_ROWS[id];
+    if (!sb || !x) return;
+    var reason = null;
+    if (action === 'approve') {
+      if (!confirm('Aprovar «' + (x.legal_name || '') + '»?\n\nConfirmaste o documento' + (x.omv_number ? ', a inscrição na OMV' : '') + (x.dgav_number ? ', o registo na DGAV' : '') + (x.registry_number ? ' e o registo comercial' : '') + ' numa fonte oficial?\n\nO nome legal e o registo comercial passam a aparecer aos donos.')) return;
+    } else {
+      reason = prompt(action === 'revoke' ? 'Porque retiras o selo? (o prestador vê este texto)' : 'Porque recusas? Diz o que falta ou não bateu certo (o prestador vê este texto):', '');
+      if (reason === null) return;
+      reason = reason.trim();
+      if (!reason) { alert('O motivo é obrigatório.'); return; }
+    }
+    var r = await sb.adminProviderVerify(id, action, reason);
+    if (r.error) { alert('Erro: ' + _errMsg(r.error)); return; }
+    var out = r.data || {};
+    if (!out.ok) { alert('Não foi possível: ' + (out.error || 'erro')); loadVerifications(); return; }
+    // Minimização: o documento de identificação sai do armazenamento logo após a decisão
+    if (out.doc) {
+      var d = await sb.deletePhoto('provider-verification', out.doc);
+      if (d.error) alert('Decisão gravada, mas o documento não foi apagado: ' + _errMsg(d.error) + '\nApaga-o à mão no Storage (provider-verification/' + out.doc + ').');
+    }
+    // Motivo também por email (suporte duradouro, P2B art. 4.º)
+    if (reason && x.email && confirm('Abrir o email para enviar o motivo ao prestador?')) {
+      var subj = action === 'revoke' ? 'Guilda Pet — selo de verificação retirado' : 'Guilda Pet — pedido de verificação';
+      var body = 'Olá,\n\n' + (action === 'revoke' ? 'Retirámos o selo «✓ Verificado» do teu perfil.' : 'Não foi possível aprovar o teu pedido de verificação.')
+        + '\n\nMotivo: ' + reason + '\n\nPodes esclarecer os factos respondendo a este email' + (action === 'revoke' ? '.' : ' ou pedir de novo na app (Configurações › Verificação).') + '\n\nGuilda Pet';
+      window.open('mailto:' + String(x.email).replace(/[^\w.@+-]/g, '') + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body), '_blank');
+    }
+    loadVerifications();
+  }
+  window.loadVerifications = loadVerifications;
+  window.pvOpenDoc = pvOpenDoc;
+  window.pvDecide = pvDecide;
+
+  // Interruptores no servidor (app_flags, 21/12/2026): mudam na hora, sem nova versão da app
+  async function loadServerFlags() {
+    var sb = _sb(), box = document.getElementById('srvflags-box'); if (!sb || !sb.appFlags || !box) return;
+    var r = await sb.appFlags();
+    if (r.error) { box.innerHTML = '<div class="empty-note">indisponível (correste a migração 20261221190000?)</div>'; return; }
+    box.innerHTML = (r.data || []).map(function (f) {
+      return '<div class="flag-row"><div><div class="flag-name">' + _escA(f.note || f.key) + '</div><div class="flag-desc">' + _escA(f.key) + ' · ' + (f.enabled ? 'ligado' : 'desligado') + '</div></div>'
+        + '<button class="refresh-btn" onclick="toggleServerFlag(\'' + _escA(f.key) + '\',' + (!f.enabled) + ')">' + (f.enabled ? 'Desligar' : 'Ligar') + '</button></div>';
+    }).join('') || '<div class="empty-note">sem interruptores</div>';
+  }
+  async function toggleServerFlag(key, on) {
+    var sb = _sb(); if (!sb) return;
+    if (!confirm((on ? 'Ligar' : 'Desligar') + ' «' + key + '» para todos os utilizadores agora?')) return;
+    var r = await sb.adminSetFlag(key, on);
+    if (r.error) { alert('Erro: ' + _errMsg(r.error)); return; }
+    loadServerFlags();
+  }
+  window.toggleServerFlag = toggleServerFlag;
+
+  // Configuração em uso (PLATFORM_CONFIG do shell) e versão instalada
+  function renderSystemInfo() {
+    try { loadServerFlags(); } catch (eSf) { console.error('[super-admin] interruptores:', eSf); }
+    var box = document.getElementById('flags-box');
+    try {
+      var C = parent.PLATFORM_CONFIG;
+      if (box && C) {
+        var row = function(name, desc, on) { return '<div class="flag-row"><div><div class="flag-name">' + _escA(name) + '</div><div class="flag-desc">' + _escA(desc) + '</div></div><div class="toggle ' + (on ? 'on' : 'off') + '"></div></div>'; };
+        var h = '';
+        Object.keys(C.modules || {}).forEach(function(k) { var m = C.modules[k]; h += row(m.label || k, 'módulo', !!m.active); });
+        Object.keys(C.features || {}).forEach(function(k) { if (typeof C.features[k] === 'boolean') h += row(k, 'funcionalidade', C.features[k]); });
+        box.innerHTML = h || '<div class="empty-note">sem dados</div>';
+      } else if (box) box.innerHTML = '<div class="empty-note">configuração indisponível</div>';
+    } catch (e) { if (box) box.innerHTML = '<div class="empty-note">configuração indisponível</div>'; }
+    try {
+      var v = parent.GuildaVersion && parent.GuildaVersion.installed();
+      var pill = document.getElementById('infra-app-pill'), note = document.getElementById('infra-app-note');
+      if (pill && note) {
+        if (v && v.native) { pill.innerHTML = '<span class="pill ok">' + _escA(v.name) + '</span>'; note.textContent = 'build ' + v.code; }
+        else { pill.innerHTML = '<span class="pill pending">browser</span>'; note.textContent = 'fora da app Android'; }
+      }
+    } catch (e2) {}
+  }
+
+  // ── Planos e Fundadores (23/12/2026) ─────────────────────────────────
+  var _FD = null;
+  var FD_SEV = { critico: ['paused', '🔴 crítico'], imediata: ['paused', '🟠 imediata'], recomendada: ['pending', '🟡 recomendada'], atencao: ['free', '🔵 atenção'], aviso: ['free', '⚪ aviso'] };
+  var FD_KIND = { concelho_salto: 'Salto anormal na contagem de um concelho', tarefa_parada: 'Tarefa diária parada', aviso_fundador_atrasado: 'Aviso de Fundador por enviar', plano_incoerente: 'Plano incoerente', fundador_repetido: 'Segundo benefício para o mesmo estabelecimento', fundador_mesma_morada: 'Fundador na mesma morada com outro NIF', oferta_fundador_indevida: 'Desconto de Fundador sem direito', play_sem_prestador: 'Compra da Play sem prestador' };
+  var FD_ST = { free: ['ok', 'sem custos'], window: ['pending', 'janela do desconto'], discount: ['ok', 'com desconto'], ended: ['free', 'terminado'], lost: ['paused', 'retirado'] };
+  var FD_REG = { norte: 'Norte', centro: 'Centro', lisboa: 'Lisboa', alentejo: 'Alentejo', algarve: 'Algarve', acores: 'Açores', madeira: 'Madeira' };
+  function _fdDay(iso) { if (!iso) return '—'; try { return new Date(iso).toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit', year: 'numeric' }); } catch (e) { return '—'; } }
+  async function loadFounders() {
+    var sb = _sb(); if (!sb || !sb.adminFoundersOverview) return;
+    var r = await sb.adminFoundersOverview();
+    var d = r && r.data, sub = document.getElementById('fd-sub');
+    if (r.error || !d) { if (sub) sub.textContent = 'erro: ' + _errMsg(r && r.error); return; }
+    _FD = d;
+    try { renderFounders(); } catch (e) { console.error('[super-admin] fundadores:', e); }
+  }
+  function renderFounders() {
+    var d = _FD; if (!d) return;
+    var sub = document.getElementById('fd-sub');
+    sub.innerHTML = 'abertura: <b>' + (d.opening ? _fdDay(d.opening) : 'por definir') + '</b> · última contagem: ' + (d.last_day ? _fdDay(d.last_day) : '—') + ' · <b>' + (d.owners_total || 0) + '</b> donos activos';
+    var badge = document.getElementById('nav-badge-founders'); if (badge) badge.textContent = (d.alerts || []).length;
+    document.getElementById('fd-alerts').innerHTML = (d.alerts || []).map(function (a) {
+      var sv = FD_SEV[a.severity] || ['free', a.severity], det = Object.assign({}, a.detail || {}); delete det.key;
+      return '<tr><td><span class="pill ' + sv[0] + '">' + sv[1] + '</span></td><td>' + _escA(FD_KIND[a.kind] || a.kind) + '</td>'
+        + '<td class="mono" style="font-size:11px;max-width:320px;white-space:normal;">' + _escA(JSON.stringify(det)) + '</td><td class="mono">' + _fmtDate(a.created_at) + '</td>'
+        + '<td><button class="refresh-btn" onclick="fdResolve(' + Number(a.id) + ')">Resolvido</button></td></tr>';
+    }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text3);">sem alertas por resolver</td></tr>';
+    document.getElementById('fd-open-now').textContent = d.opening ? ('Abertura marcada: ' + _fdDay(d.opening) + ' · janela de Fundador até ' + _fdDay(new Date(new Date(d.opening).getTime() + 182.5 * 864e5).toISOString())) : 'Abertura ainda por definir: ninguém consegue activar o benefício.';
+    var jobsKnown = ['concelho_count_daily', 'founders_daily', 'rules_daily', 'trial_daily'], jobs = {}; (d.jobs || []).forEach(function (j) { jobs[j.job] = j; });
+    document.getElementById('fd-jobs').innerHTML = jobsKnown.map(function (k) {
+      var j = jobs[k], late = !j || (Date.now() - new Date(j.last_ok).getTime()) > 26 * 3600e3;
+      return '<tr><td class="mono">' + k + '</td><td class="mono">' + (j ? _fmtDate(j.last_ok) : '—') + '</td><td><span class="pill ' + (late ? 'paused' : 'ok') + '">' + (late ? 'parada' : 'em dia') + '</span></td>'
+        + '<td class="mono" style="font-size:11px;">' + (j ? _escA(JSON.stringify(j.detail || {})) : '—') + '</td></tr>';
+    }).join('');
+    var sc = d.subscriptions || {};
+    document.getElementById('fd-subs-line').textContent = 'subscrições vivas — Equipa: ' + (sc.equipa || 0) + ' (Fundador ' + (sc.founder || 0) + ', Google Play ' + (sc.play || 0) + ', experiência ' + (sc.trial || 0) + ') · Destaque: ' + (sc.destaque || 0);
+    document.getElementById('fd-founders').innerHTML = (d.founders || []).map(function (x) {
+      var st = FD_ST[x.status] || ['free', x.status];
+      var aviso = x.notice_sent_at ? 'enviado ' + _fdDay(x.notice_sent_at) : 'a ' + _fdDay(x.notice_due_at);
+      return '<tr><td>' + _escA(x.business_name) + (x.is_test ? ' <span class="pill free">teste</span>' : '') + '</td><td>' + _escA(x.concelho) + '</td>'
+        + '<td><span class="pill ' + st[0] + '" title="' + _escA(x.lost_reason || '') + '">' + st[1] + '</span></td><td class="mono">' + _fdDay(x.started_at) + '</td>'
+        + '<td class="mono">' + (x.owners_now == null ? '0' : x.owners_now) + '</td><td class="mono">' + _fdDay(x.threshold_reached_at) + '</td>'
+        + '<td class="mono">' + _fdDay(x.free_until) + '</td><td class="mono">' + aviso + '</td><td class="mono">' + _fdDay(x.discount_window_until) + '</td></tr>';
+    }).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--text3);">ainda sem Fundadores</td></tr>';
+    document.getElementById('fd-concelhos').innerHTML = (d.concelhos || []).map(function (c) {
+      var pct = Math.min(100, Math.round((c.count / 150) * 100));
+      return '<tr><td>' + _escA(c.concelho) + '</td><td>' + _escA(FD_REG[c.region] || c.region) + '</td><td class="mono">' + c.count + '</td>'
+        + '<td><div style="height:8px;border-radius:4px;background:var(--surface2);overflow:hidden;min-width:120px;"><div style="height:100%;width:' + pct + '%;background:' + (c.count >= 150 ? 'var(--success)' : 'var(--warning)') + ';"></div></div></td></tr>';
+    }).join('') || '<tr><td colspan="4" style="text-align:center;color:var(--text3);">ainda sem contagens (começam com a versão da app que envia o concelho)</td></tr>';
+  }
+  async function loadTermsNotices() {
+    var sb = _sb(), body = document.getElementById('tn-list'); if (!sb || !sb.adminTermsNotices || !body) return;
+    var r = await sb.adminTermsNotices();
+    if (r.error) { body.innerHTML = '<tr><td colspan="5" style="color:var(--danger);">erro: ' + _escA(_errMsg(r.error)) + '</td></tr>'; return; }
+    body.innerHTML = (r.data || []).map(function (n) {
+      return '<tr><td>' + (n.doc === 'provider_privacy' ? 'Privacidade' : 'Termos') + '</td><td class="mono">' + _escA(n.version) + (n.price_change ? ' <span class="pill pending">preços</span>' : '') + '</td>'
+        + '<td class="mono">' + _fdDay(n.effective_at) + '</td><td class="mono">' + n.seen + ' / ' + n.providers + '</td><td style="white-space:normal;max-width:360px;">' + _escA(n.summary) + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text3);">ainda sem avisos publicados</td></tr>';
+  }
+  async function tnPublish() {
+    var sb = _sb(), msg = document.getElementById('tn-msg'); if (!sb || !sb.adminTermsPublish) return;
+    var doc = document.getElementById('tn-doc').value, ver = document.getElementById('tn-ver').value.trim(), sum = document.getElementById('tn-sum').value.trim();
+    var d = document.getElementById('tn-date').value, price = document.getElementById('tn-price').checked;
+    msg.style.color = 'var(--danger)';
+    if (!/^[0-9]+(\.[0-9]+){1,2}$/.test(ver)) { msg.textContent = 'Versão no formato 1.8 ou 1.8.1.'; return; }
+    if (sum.length < 20) { msg.textContent = 'Escreve o que muda (pelo menos 20 caracteres).'; return; }
+    if (!d) { msg.textContent = 'Escolhe a data em que entra em vigor.'; return; }
+    var at = new Date(d + 'T00:00:00'), min = new Date(); min.setHours(0, 0, 0, 0); min.setDate(min.getDate() + (price ? 30 : 15) + 1);
+    if (at < min) { msg.textContent = 'A data tem de ficar pelo menos ' + (price ? 30 : 15) + ' dias à frente.'; return; }
+    if (msg.dataset.confirm !== d + ver) { msg.dataset.confirm = d + ver; msg.style.color = 'var(--warning)'; msg.textContent = 'Vai para todos os prestadores (email e push) e não se apaga. Carrega outra vez para confirmar.'; return; }
+    msg.dataset.confirm = '';
+    var r = await sb.adminTermsPublish(doc, ver, sum, at.toISOString(), price);
+    if (r.error) { msg.textContent = /prazo_curto/.test(_errMsg(r.error)) ? 'Prazo curto: o servidor exige ' + (price ? 30 : 15) + ' dias.' : 'Não foi possível: ' + _errMsg(r.error); return; }
+    msg.style.color = 'var(--success)'; msg.textContent = 'Publicado: ' + (r.data.push || 0) + ' avisos no telemóvel e ' + (r.data.email || 0) + ' emails.';
+    loadTermsNotices();
+  }
+  // ── Pedidos do site (24/12/2026) ──
+  var SR_CAT = { vet: 'Veterinário', cuidados: 'Cuidados', cuidadores: 'Cuidador', hospedagem: 'Hospedagem', adestradores: 'Adestrador', petshop: 'Pet Shop' };
+  async function loadSiteRequests() {
+    var sb = _sb(); if (!sb || !sb.adminSiteRequests) return;
+    var r = await sb.adminSiteRequests('novo'), box = document.getElementById('sr-list');
+    if (r.error || !Array.isArray(r.data)) { box.innerHTML = '<div class="empty-note">erro: ' + _escA(_errMsg(r.error)) + '</div>'; return; }
+    var badge = document.getElementById('nav-badge-sr'); if (badge) badge.textContent = r.data.length;
+    box.innerHTML = r.data.map(function (x) {
+      var who = x.kind === 'prestador' ? (x.intent === 'avisar' ? 'Prestador · avisar quando abrir' : 'Prestador · testar') : 'Dono · testar';
+      var conds = x.intent === 'testar' ? ' · Android ' + (x.android ? '✓' : '✗') + ' · Portugal ' + (x.portugal ? '✓' : '✗') + ' · conta Play ' + (x.play_account ? '✓' : '✗') : '';
+      var biz = x.kind === 'prestador' ? [x.business_name, SR_CAT[x.category], x.concelho].filter(Boolean).map(_escA).join(' · ') : '';
+      var acts = x.intent === 'testar'
+        ? '<button class="refresh-btn" onclick="srDecide(' + Number(x.id) + ',\'adicionado\')">Adicionado à Play</button><button class="refresh-btn" onclick="srDecide(' + Number(x.id) + ',\'recusado\')">Recusar</button>'
+        : '<button class="refresh-btn" onclick="srDecide(' + Number(x.id) + ',\'arquivado\')">Avisado / arquivar</button>';
+      return '<div style="border-top:1px solid var(--border);padding:12px 0;display:grid;grid-template-columns:1fr;gap:6px;">'
+        + '<div><b>' + who + '</b> · <span class="mono">' + _fdDay(x.created_at) + '</span>' + conds + '</div>'
+        + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span class="mono" style="font-size:13px;">' + _escA(x.email) + '</span><button class="refresh-btn" onclick="srCopy(this,\'' + _escA(x.email).replace(/'/g, '') + '\')">Copiar</button></div>'
+        + (biz ? '<div>' + biz + '</div>' : '')
+        + '<div style="display:grid;grid-template-columns:repeat(' + (x.intent === 'testar' ? 2 : 1) + ',1fr);gap:8px;">' + acts + '</div></div>';
+    }).join('') || '<div class="empty-note">Sem pedidos por tratar.</div>';
+  }
+  function srCopy(btn, email) { try { navigator.clipboard.writeText(email).then(function () { btn.textContent = 'Copiado'; }); } catch (e) { prompt('Copia:', email); } }
+  async function srDecide(id, status) {
+    if (status === 'adicionado' && !confirm('Já juntaste este email à lista de testers na Play Console? Vai seguir o email com a ligação para instalar.')) return;
+    var r = await _sb().adminSiteRequestDecide(id, status, null);
+    if (r && r.error) { alert('Não foi possível: ' + _errMsg(r.error)); return; }
+    loadSiteRequests();
+  }
+  async function srPurge() {
+    if (!confirm('Apagar todos os pedidos já adicionados aos testes? Faz isto só quando os testes fechados terminarem.')) return;
+    var r = await _sb().adminSiteRequestsPurgeAdded(), m = document.getElementById('sr-msg');
+    m.textContent = r && r.error ? 'Não foi possível: ' + _errMsg(r.error) : 'Apagados: ' + (r.data || 0) + '.';
+  }
+  // ── Casos (Regras da comunidade, 23/12/2026) ──
+  var RC_KIND = { owner_late_cancel: 'Dono: cancelou a menos de 2 h', owner_no_show: 'Dono: faltou (registado pelo prestador)', provider_cancel: 'Prestador: cancelou marcação aceite',
+    provider_expired: 'Prestador: pedido sem resposta', provider_no_show: 'Prestador: não atendeu (registado pelo dono)', false_report: 'Denúncia sem fundamento', conduct: 'Conduta' };
+  var RC_TRACK = { reliability: 'Compromissos', reports: 'Denúncias', conduct: 'Conduta' };
+  var RC_ST = { counted: 'conta', justified: 'justificada', contested: 'contestada', voided: 'anulada', upheld: 'mantida' };
+  function _rcWho(x) { return '<b>' + _escA(x.name || '—') + '</b> · ' + (x.role === 'provider' ? 'prestador' : 'dono') + (x.email ? '<br><span class="mono" style="font-size:11px;color:var(--text3);">' + _escA(x.email) + '</span>' : ''); }
+  async function loadCases() {
+    var sb = _sb(); if (!sb || !sb.adminRulesCases) return;
+    var r = await sb.adminRulesCases();
+    if (r.error || !r.data) { document.getElementById('rc-sub').textContent = 'erro: ' + _errMsg(r.error); return; }
+    var d = r.data, IN = ""; // aspecto: biblioteca de campos (gf-…)
+    var badge = document.getElementById('nav-badge-cases'); if (badge) badge.textContent = (d.cases || []).length + (d.contested || []).length;
+    document.getElementById('rc-contested').innerHTML = (d.contested || []).map(function (e) {
+      return '<div style="border-top:1px solid var(--border);padding:12px 0;display:grid;grid-template-columns:1fr;gap:6px;">'
+        + '<div>' + _rcWho(e) + '</div><div>' + _escA(RC_KIND[e.kind] || e.kind) + ' · <span class="mono">' + _fdDay(e.occurred_at) + '</span></div>'
+        + '<div style="white-space:normal;"><b>Contestação:</b> ' + _escA(e.contest_text || '') + (e.justification ? '<br><b>Justificação anterior:</b> ' + _escA(e.justification) : '') + '</div>'
+        + '<input class="gf-input gf-sm" id="rc-n-' + e.id + '" placeholder="Nota para a pessoa (obrigatória)" style="' + IN + '">'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="refresh-btn" onclick="rcResolve(' + Number(e.id) + ',true)">Manter</button><button class="refresh-btn" onclick="rcResolve(' + Number(e.id) + ',false)">Anular</button></div></div>';
+    }).join('') || '<div class="empty-note">Sem contestações por decidir.</div>';
+    document.getElementById('rc-cases').innerHTML = (d.cases || []).map(function (c) {
+      var evs = (c.events || []).map(function (e) { return '<li>' + _escA(RC_KIND[e.kind] || e.kind) + ' · <span class="mono">' + _fdDay(e.occurred_at) + '</span> · ' + _escA(RC_ST[e.status] || e.status) + (e.contest_text ? ' — «' + _escA(e.contest_text) + '»' : '') + (e.justification ? ' — justificação: «' + _escA(e.justification) + '»' : '') + '</li>'; }).join('');
+      return '<div style="border-top:1px solid var(--border);padding:12px 0;display:grid;grid-template-columns:1fr;gap:6px;">'
+        + '<div>' + _rcWho(c) + '</div><div>' + _escA(RC_TRACK[c.track] || c.track) + ' · ' + c.step + ' ocorrências em 90 dias · aberto a <span class="mono">' + _fdDay(c.created_at) + '</span></div>'
+        + '<ul style="margin:0;padding-left:18px;white-space:normal;">' + evs + '</ul>'
+        + '<textarea class="gf-textarea gf-sm" id="rc-c-' + c.id + '" rows="2" maxlength="600" placeholder="Motivo da decisão (a pessoa vê-o)" style="' + IN + 'resize:vertical"></textarea>'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;"><select class="gf-select gf-sm" id="rc-d-' + c.id + '" style="' + IN + '"><option value="3">3 dias</option><option value="7" selected>7 dias</option><option value="14">14 dias</option><option value="30">30 dias</option></select>'
+        + '<button class="refresh-btn" onclick="rcDecide(' + Number(c.id) + ',true)">Suspender</button><button class="refresh-btn" onclick="rcDecide(' + Number(c.id) + ',false)">Arquivar</button></div></div>';
+    }).join('') || '<div class="empty-note">Sem casos por decidir.</div>';
+  }
+  async function rcResolve(id, uphold) {
+    var sb = _sb(), n = (document.getElementById('rc-n-' + id) || {}).value || '';
+    if (n.trim().length < 5) { alert('Escreve uma nota para a pessoa (pelo menos 5 caracteres).'); return; }
+    var r = await sb.adminRulesResolve(id, uphold, n.trim());
+    if (r && r.error) { alert('Não foi possível: ' + _errMsg(r.error)); return; }
+    loadCases();
+  }
+  async function rcDecide(id, suspend) {
+    var sb = _sb(), n = (document.getElementById('rc-c-' + id) || {}).value || '', days = suspend ? Number((document.getElementById('rc-d-' + id) || {}).value || 7) : 0;
+    if (n.trim().length < 10) { alert('Escreve o motivo da decisão (pelo menos 10 caracteres).'); return; }
+    var r = await sb.adminRulesCaseDecide(id, days, n.trim());
+    if (r && r.error) { alert('Não foi possível: ' + _errMsg(r.error)); return; }
+    loadCases();
+  }
+  async function rcAddEvent() {
+    var sb = _sb(), msg = document.getElementById('rc-msg'), u = document.getElementById('rc-user').value.trim(), k = document.getElementById('rc-kind').value, n = document.getElementById('rc-note').value.trim();
+    msg.style.color = 'var(--danger)';
+    if (!/^[0-9a-f-]{36}$/i.test(u)) { msg.textContent = 'Id da conta inválido.'; return; }
+    if (n.length < 10) { msg.textContent = 'Descreve o que aconteceu (pelo menos 10 caracteres).'; return; }
+    var r = await sb.adminRulesEvent(u, k, n);
+    if (r && r.error) { msg.textContent = 'Não foi possível: ' + _errMsg(r.error); return; }
+    msg.style.color = 'var(--success)'; msg.textContent = 'Registado. A escada aplica-se sozinha.'; document.getElementById('rc-note').value = ''; loadCases();
+  }
+  async function fdResolve(id) {
+    var sb = _sb(); if (!sb || !sb.adminOpsAlertResolve) return;
+    var r = await sb.adminOpsAlertResolve(id);
+    if (r && r.error) { alert('Não foi possível: ' + _errMsg(r.error)); return; }
+    loadFounders();
+  }
+  var _fdOpenPending = null;
+  function fdOpenAsk() {
+    var v = (document.getElementById('fd-open-date') || {}).value, msg = document.getElementById('fd-open-msg');
+    msg.textContent = ''; msg.style.color = '';
+    if (!v) { msg.textContent = 'Escolhe a data.'; return; }
+    var at = new Date(v + 'T00:00:00'), min = new Date(); min.setHours(0, 0, 0, 0); min.setDate(min.getDate() + 15);
+    if (at < min) { msg.style.color = 'var(--danger)'; msg.textContent = 'A data tem de ficar pelo menos 15 dias à frente (aviso aos prestadores, P2B e Termos).'; return; }
+    _fdOpenPending = at.toISOString();
+    document.getElementById('fd-open-q').textContent = 'Abrir ao público a ' + _fdDay(_fdOpenPending) + '? A janela de Fundador fica aberta 6 meses a partir desse dia. Anuncia a data na app e no site.';
+    document.getElementById('fd-open-confirm').style.display = 'grid';
+  }
+  async function fdOpenSave() {
+    var sb = _sb(), msg = document.getElementById('fd-open-msg'); if (!sb || !sb.adminSetDate || !_fdOpenPending) return;
+    var r = await sb.adminSetDate('provider_public_opening', _fdOpenPending);
+    document.getElementById('fd-open-confirm').style.display = 'none';
+    if (r && r.error) { msg.style.color = 'var(--danger)'; msg.textContent = 'Não foi possível: ' + _errMsg(r.error); return; }
+    msg.style.color = 'var(--success)'; msg.textContent = 'Data guardada.'; _fdOpenPending = null; loadFounders();
+  }
+
+  // ── Versões da app ───────────────────────────────────────────────────
+  var _VER = null, _VER_FILTER = null, _VER_SEL = {};
+  function _verKey(u) { return u.code == null ? 'none' : String(u.code); }
+  function _verLabel(L) { return L ? (_escA(L.name || '?') + ' · build ' + L.code) : ''; }
+  async function loadVersions() {
+    var sb = _sb();
+    if (!sb || !sb.adminAppVersions) return;
+    var r = await sb.adminAppVersions();
+    var d = r && r.data, sub = document.getElementById('ver-sub');
+    if (r.error || !d) { if (sub) sub.textContent = 'erro: ' + _errMsg(r && r.error); return; }
+    _VER = d; _VER_SEL = {};
+    var L = d.latest;
+    if (sub) sub.innerHTML = L ? ('última versão: <b>' + _verLabel(L) + '</b> · em uso desde ' + _fmtDate(L.since)) : 'ainda sem versões registadas';
+    var badge = document.getElementById('nav-badge-versions');
+    if (badge) badge.textContent = (d.users || []).filter(function(u) { return u.behind_days != null; }).length;
+    renderVersions();
+  }
+  function _verCols() {
+    var cols = (_VER.versions || []).map(function(v) { return { key: String(v.code), title: (v.name || '?') + '<br><span class="mono">build ' + v.code + '</span>', count: v.users, latest: _VER.latest && v.code === _VER.latest.code }; });
+    var none = (_VER.users || []).filter(function(u) { return u.code == null; }).length;
+    if (none) cols.push({ key: 'none', title: 'Sem<br>registo', count: none });
+    return cols;
+  }
+  function renderVersions() {
+    if (!_VER) return;
+    var cols = _verCols();
+    var th = 'padding:10px 8px;text-align:center;cursor:pointer;white-space:nowrap;';
+    document.getElementById('ver-head').innerHTML = '<tr><th style="width:34px;"><input class="gf-input gf-sm" type="checkbox" id="ver-all" onclick="verSelectAll(this.checked)"></th><th>Conta</th>'
+      + cols.map(function(c) {
+          var on = _VER_FILTER === c.key;
+          return '<th style="' + th + (on ? 'background:rgba(91,141,239,.18);color:var(--text);' : '') + '" onclick="verFilter(\'' + c.key + '\')" title="Mostrar e seleccionar estas contas">'
+            + c.title + '<br><span class="pill ' + (c.latest ? 'ok' : 'pending') + '" style="margin-top:4px;display:inline-block;">' + c.count + '</span></th>';
+        }).join('')
+      + '<th>Atraso</th><th>Visto</th><th>Avisado</th></tr>';
+    var rows = (_VER.users || []).filter(function(u) { return !_VER_FILTER || _verKey(u) === _VER_FILTER; });
+    document.getElementById('ver-body').innerHTML = rows.map(function(u) {
+      var k = _verKey(u), id = _escA(u.user_id);
+      var behind = u.code == null ? '<span class="mono">—</span>'
+        : u.behind_days == null ? '<span class="pill ok">em dia</span>'
+        : '<span class="pill ' + (u.behind_days >= 7 ? 'paused' : 'pending') + '">' + u.behind_days + ' dias</span>';
+      return '<tr><td><input class="gf-input gf-sm" type="checkbox" ' + (_VER_SEL[u.user_id] ? 'checked ' : '') + 'onclick="verToggle(\'' + id + '\', this.checked)"></td>'
+        + '<td>' + _escA(u.email || '—') + (u.name ? '<br><span class="mono" style="font-size:11px;color:var(--text3);">' + _escA(u.name) + '</span>' : '') + '</td>'
+        + cols.map(function(c) { return '<td style="text-align:center;">' + (c.key === k ? '<span style="color:' + (c.latest ? 'var(--success)' : 'var(--warning)') + ';font-size:15px;">●</span>' : '') + '</td>'; }).join('')
+        + '<td>' + behind + '</td><td class="mono">' + (u.last_seen ? _fmtDate(u.last_seen) : '—') + '</td>'
+        + '<td class="mono">' + (u.notified_code ? ('build ' + u.notified_code + '<br>' + _fmtDate(u.notified_at)) : '—') + '</td></tr>';
+    }).join('') || '<tr><td colspan="' + (cols.length + 5) + '" style="text-align:center;color:var(--text3);">sem contas</td></tr>';
+    var all = document.getElementById('ver-all');
+    if (all) all.checked = rows.length > 0 && rows.every(function(u) { return _VER_SEL[u.user_id]; });
+    document.getElementById('ver-clear').style.display = _VER_FILTER ? '' : 'none';
+    _verRenderAction();
+  }
+  function verFilter(key) {
+    if (!_VER) return;
+    _VER_FILTER = (key && _VER_FILTER !== key) ? key : null;
+    _VER_SEL = {};
+    if (_VER_FILTER) (_VER.users || []).forEach(function(u) { if (_verKey(u) === _VER_FILTER) _VER_SEL[u.user_id] = true; });
+    renderVersions();
+  }
+  function verSelectAll(on) {
+    if (!_VER) return;
+    (_VER.users || []).forEach(function(u) { if (!_VER_FILTER || _verKey(u) === _VER_FILTER) { if (on) _VER_SEL[u.user_id] = true; else delete _VER_SEL[u.user_id]; } });
+    renderVersions();
+  }
+  function verToggle(id, on) { if (on) _VER_SEL[id] = true; else delete _VER_SEL[id]; _verRenderAction(); }
+  function _verTargets() {
+    var L = _VER && _VER.latest;
+    return (_VER.users || []).filter(function(u) { return _VER_SEL[u.user_id] && !(L && u.code != null && u.code >= L.code); });
+  }
+  function _verRenderAction() {
+    var sel = Object.keys(_VER_SEL).length, t = _verTargets(), L = _VER && _VER.latest;
+    document.getElementById('ver-push-confirm').style.display = 'none';
+    document.getElementById('ver-sel-count').textContent = sel
+      ? (sel + (sel === 1 ? ' conta seleccionada' : ' contas seleccionadas') + (sel > t.length ? ' · ' + (sel - t.length) + ' já na última versão (não recebem)' : ''))
+      : 'Nenhuma conta seleccionada';
+    document.getElementById('ver-push-btn').disabled = !t.length || !L;
+    document.getElementById('ver-push-preview').innerHTML = L
+      ? ('Aviso: <b>Nova versão da Guilda Pet</b> — «A versão ' + _escA(L.name || '?') + ' (build ' + L.code + ') já está disponível. Toca para actualizar.»')
+      : 'Ainda não há versão registada para anunciar.';
+  }
+  function askPushSelected() {
+    var t = _verTargets(); if (!t.length) return;
+    var again = t.filter(function(u) { return _VER.latest && u.notified_code === _VER.latest.code; }).length;
+    document.getElementById('ver-push-q').textContent = 'Enviar a ' + t.length + (t.length === 1 ? ' conta' : ' contas') + (again ? ' (' + again + ' já avisada' + (again === 1 ? '' : 's') + ' desta versão)' : '') + '?';
+    document.getElementById('ver-push-confirm').style.display = 'flex';
+  }
+  async function sendPushSelected() {
+    var sb = _sb(); if (!sb) return;
+    var ids = _verTargets().map(function(u) { return u.user_id; });
+    document.getElementById('ver-push-confirm').style.display = 'none';
+    var msg = document.getElementById('ver-push-msg');
+    var r = await sb.adminPushUpdate(ids);
+    if (r.error) { msg.style.color = 'var(--danger)'; msg.textContent = 'Erro: ' + _errMsg(r.error); return; }
+    msg.style.color = 'var(--success)';
+    msg.textContent = 'Aviso enviado a ' + (Number(r.data) || 0) + ' conta(s). Quem não tem os avisos ligados no telemóvel não o recebe.';
+    var keep = _VER_FILTER; await loadVersions(); if (keep) { _VER_FILTER = null; verFilter(keep); _VER_SEL = {}; renderVersions(); }
+  }
+
+  // ── Conversas da equipa ──────────────────────────────────────────────
+  var _SUP = [], _SUP_CONV = null, _SUP_LAST = 0, _SUP_SEEN = {}, _SUP_T = null;
+  function _supWho(c) { return c.username ? '@' + c.username : (c.name || c.email || 'utilizador'); }
+  async function loadSupport() {
+    var sb = _sb(), box = document.getElementById('sup-list'); if (!sb || !sb.adminSupportList || !box) return;
+    var r = await sb.adminSupportList();
+    if (r.error) { box.innerHTML = '<div class="empty-note" style="padding:12px;color:var(--danger);">erro: ' + _escA(_errMsg(r.error)) + ' (correu a migração 20261215160000?)</div>'; return; }
+    _SUP = r.data || [];
+    var badge = document.getElementById('nav-badge-sup'); if (badge) badge.textContent = _SUP.filter(function(c) { return c.unread > 0; }).length;
+    box.innerHTML = _SUP.map(function(c) {
+      return '<div class="sup-item' + (_SUP_CONV && _SUP_CONV.id === c.id ? ' on' : '') + '" onclick="openSupport(\'' + _escA(c.id) + '\')">'
+        + '<div style="display:flex;justify-content:space-between;gap:8px;"><b style="font-size:13px;">' + _escA(_supWho(c)) + '</b>'
+        + (c.unread ? '<span class="pill pending">' + c.unread + '</span>' : (c.status === 'closed' ? '<span class="pill free">fechada</span>' : '')) + '</div>'
+        + '<div class="mono" style="font-size:11px;">' + _escA(c.email || '') + (c.role === 'provider' ? ' · prestador' : '') + (c.plan === 'premium' ? ' · Premium' : '') + '</div>'
+        + '<div style="font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (c.last_mine ? 'Tu: ' : '') + _escA(c.last_body || 'sem mensagens') + '</div></div>';
+    }).join('') || '<div class="empty-note" style="padding:12px;">Ainda sem conversas.</div>';
+  }
+  async function startSupport() {
+    var sb = _sb(), msg = document.getElementById('sup-msg'), email = document.getElementById('sup-email').value.trim();
+    if (!email) { msg.style.color = 'var(--danger)'; msg.textContent = 'Escreve o email da conta.'; return; }
+    var r = await sb.adminSupportStart(email), d = r && r.data;
+    if (r.error || !d || !d.ok) { msg.style.color = 'var(--danger)'; msg.textContent = (d && d.reason) || ('Erro: ' + _errMsg(r && r.error)); return; }
+    msg.style.color = 'var(--success)'; msg.textContent = 'Conversa pronta. O utilizador só recebe aviso quando enviares a primeira mensagem.';
+    document.getElementById('sup-email').value = '';
+    await loadSupport(); openSupport(d.conv);
+  }
+  function openSupport(id) {
+    var c = _SUP.find(function(x) { return x.id === id; }) || { id: id, status: 'open' };
+    _SUP_CONV = c; _SUP_LAST = 0; _SUP_SEEN = {};
+    var closed = c.status === 'closed';
+    document.getElementById('sup-conv').innerHTML = '<div class="panel-head"><div><div class="panel-title">' + _escA(_supWho(c)) + '</div><div class="panel-sub">' + _escA(c.email || '') + '</div></div>'
+      + (closed ? '<span class="pill free">fechada</span>' : '<div class="row-actions"><button onclick="closeSupport()">Encerrar</button></div>') + '</div>'
+      + '<div class="sup-msgs" id="sup-msgs"></div>'
+      + (closed ? '' : '<div style="display:flex;gap:8px;margin-top:10px;"><textarea class="gf-textarea gf-sm" id="sup-text" rows="2" maxlength="1000" placeholder="Escreve como Equipa Guilda Pet…" style="flex:1"></textarea><button class="refresh-btn" onclick="sendSupport()">Enviar</button></div>');
+    document.querySelectorAll('.sup-item').forEach(function(el) { el.classList.remove('on'); });
+    _supLoadMsgs();
+    clearInterval(_SUP_T); _SUP_T = setInterval(function() {
+      var v = document.getElementById('view-support'); if (v && v.classList.contains('active') && _SUP_CONV) _supLoadMsgs();
+    }, 5000);
+  }
+  async function _supLoadMsgs() {
+    var sb = _sb(), c = _SUP_CONV, box = document.getElementById('sup-msgs'); if (!sb || !c || !box) return;
+    var r = await sb.chatMessages(c.id, _SUP_LAST); if (r.error || !_SUP_CONV || _SUP_CONV.id !== c.id) return;
+    var me = (sb.getUser && sb.getUser() || {}).id, rows = r.data || [], add = '';
+    rows.forEach(function(m) {
+      if (_SUP_SEEN[m.id]) return; _SUP_SEEN[m.id] = true; _SUP_LAST = Math.max(_SUP_LAST, m.id);
+      var cls = m.sender_id == null ? 'sys' : (m.sender_id === me ? 'me' : 'them');
+      var txt = m.kind === 'photo' ? '📷 Foto' : m.kind === 'phone' ? '📞 Telefone partilhado' : (m.body || '');
+      add += '<div class="sup-m ' + cls + '">' + _escA(txt) + '<span class="sup-t">' + new Date(m.created_at).toLocaleString('pt-PT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</span></div>';
+    });
+    if (add) { box.insertAdjacentHTML('beforeend', add); box.scrollTop = box.scrollHeight; }
+    if (rows.length && sb.chatMarkRead) { sb.chatMarkRead(c.id); if (c.unread) { c.unread = 0; loadSupport(); } }
+    if (!box.children.length) box.innerHTML = '<div class="sup-m sys">Ainda sem mensagens. O utilizador só é avisado quando enviares a primeira.</div>';
+  }
+  async function sendSupport() {
+    var sb = _sb(), t = document.getElementById('sup-text'), c = _SUP_CONV; if (!sb || !t || !c) return;
+    var txt = t.value.trim(); if (!txt) return;
+    var r = await sb.chatSend(c.id, txt);
+    if (r.error) { var m = document.getElementById('sup-msg'); m.style.color = 'var(--danger)'; m.textContent = 'Erro: ' + _errMsg(r.error); return; }
+    t.value = '';
+    var box = document.getElementById('sup-msgs'); if (box && box.children.length === 1 && box.firstChild.classList.contains('sys') && !_SUP_LAST) box.innerHTML = '';
+    _supLoadMsgs(); loadSupport();
+  }
+  var _supClosePending = false;
+  async function closeSupport() {
+    var sb = _sb(), c = _SUP_CONV, m = document.getElementById('sup-msg'); if (!sb || !c) return;
+    if (!_supClosePending) { _supClosePending = true; m.style.color = 'var(--warning)'; m.textContent = 'Toca outra vez em «Encerrar» para fechar esta conversa (fica só leitura 30 dias).'; return; }
+    _supClosePending = false;
+    var r = await sb.adminSupportClose(c.id);
+    if (r.error) { m.style.color = 'var(--danger)'; m.textContent = 'Erro: ' + _errMsg(r.error); return; }
+    m.style.color = 'var(--success)'; m.textContent = 'Conversa encerrada.';
+    await loadSupport(); openSupport(c.id);
+  }
+
+  // ── Ideias em votação ────────────────────────────────────────────────
+  var _TOPICS = [], _IDEA_EDIT = null, _IDEA_LINKS = [];
+  var _ST_LBL = { voting: 'em votação', chosen: 'escolhida', done: 'feita', declined: 'não avançou' };
+  function ideaStChange() {
+    var st = document.getElementById('idea-st').value;
+    document.getElementById('idea-v-wrap').style.display = st === 'done' ? 'block' : 'none';
+    document.getElementById('idea-r-wrap').style.display = st === 'declined' ? 'block' : 'none';
+  }
+  function _ideaLinksPaint() {
+    var el = document.getElementById('idea-links');
+    el.textContent = _IDEA_LINKS.length ? (_IDEA_LINKS.length + (_IDEA_LINKS.length === 1 ? ' sugestão' : ' sugestões')) : 'nenhuma — usa «Juntar» na tabela abaixo';
+  }
+  function ideaReset() {
+    _IDEA_EDIT = null; _IDEA_LINKS = [];
+    ['idea-title', 'idea-desc', 'idea-ver', 'idea-why'].forEach(function(i) { document.getElementById(i).value = ''; });
+    document.getElementById('idea-cat').value = 'outros'; document.getElementById('idea-sp').value = 'all'; document.getElementById('idea-aud').value = 'owners';
+    document.getElementById('idea-reg').value = ''; document.getElementById('idea-st').value = 'voting';
+    document.getElementById('idea-form-title').textContent = 'Nova ideia para votação';
+    ideaStChange(); _ideaLinksPaint();
+  }
+  function ideaJoin(fid, body) {
+    if (_IDEA_LINKS.indexOf(fid) < 0) _IDEA_LINKS.push(fid);
+    if (!document.getElementById('idea-title').value) document.getElementById('idea-title').value = String(body || '').split('\n')[0].slice(0, 80);
+    _ideaLinksPaint();
+    document.getElementById('idea-form-title').scrollIntoView({ behavior: 'smooth' });
+  }
+  async function loadTopics() {
+    var sb = _sb(), body = document.getElementById('ideas-topics'); if (!sb || !sb.adminIdeas || !body) return;
+    var r = await sb.adminIdeas();
+    if (r.error) { body.innerHTML = '<tr><td colspan="5" style="color:var(--danger);">erro: ' + _escA(_errMsg(r.error)) + ' (correu a migração 20261215190000?)</td></tr>'; return; }
+    _TOPICS = r.data || [];
+    body.innerHTML = _TOPICS.map(function(t) {
+      return '<tr><td><b>' + _escA(t.title) + '</b>' + (t.description ? '<br><span class="mono" style="font-size:11px;">' + _escA(t.description) + '</span>' : '') + '</td>'
+        + '<td><span class="pill ' + (t.status === 'voting' ? 'pending' : t.status === 'done' ? 'ok' : t.status === 'chosen' ? 'gold' : 'free') + '">' + _ST_LBL[t.status] + (t.done_version ? ' · ' + _escA(t.done_version) : '') + '</span></td>'
+        + '<td class="mono">' + (t.votes || 0) + '</td><td class="mono">' + ((t.links || []).length) + '</td>'
+        + '<td><div class="row-actions"><button onclick="editIdea(' + Number(t.id) + ')">Editar</button></div></td></tr>';
+    }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text3);">ainda sem ideias</td></tr>';
+  }
+  function editIdea(id) {
+    var t = _TOPICS.find(function(x) { return Number(x.id) === id; }); if (!t) return;
+    _IDEA_EDIT = id; _IDEA_LINKS = (t.links || []).map(function(l) { return l.id; });
+    document.getElementById('idea-title').value = t.title || ''; document.getElementById('idea-desc').value = t.description || '';
+    document.getElementById('idea-cat').value = t.category; document.getElementById('idea-sp').value = t.species; document.getElementById('idea-aud').value = t.audience || 'owners';
+    document.getElementById('idea-reg').value = t.region || ''; document.getElementById('idea-st').value = t.status;
+    document.getElementById('idea-ver').value = t.done_version || ''; document.getElementById('idea-why').value = t.decline_reason || '';
+    document.getElementById('idea-form-title').textContent = 'Editar ideia';
+    ideaStChange(); _ideaLinksPaint();
+    document.getElementById('idea-form-title').scrollIntoView({ behavior: 'smooth' });
+  }
+  async function saveIdea() {
+    var sb = _sb(), m = document.getElementById('idea-msg'); if (!sb) return;
+    var o = { id: _IDEA_EDIT, title: document.getElementById('idea-title').value.trim(), description: document.getElementById('idea-desc').value.trim(),
+      category: document.getElementById('idea-cat').value, species: document.getElementById('idea-sp').value, audience: document.getElementById('idea-aud').value, region: document.getElementById('idea-reg').value,
+      status: document.getElementById('idea-st').value, doneVersion: document.getElementById('idea-ver').value.trim(), declineReason: document.getElementById('idea-why').value.trim(),
+      feedback: _IDEA_LINKS };
+    var bad = o.title.length < 3 ? 'Escreve um título (3 a 80 caracteres).' : (o.status === 'done' && !o.doneVersion) ? 'Indica a versão em que saiu.' : (o.status === 'declined' && !o.declineReason) ? 'Explica porque não avançou.' : '';
+    if (bad) { m.style.color = 'var(--danger)'; m.textContent = bad; return; }
+    var r = await sb.adminIdeaSave(o);
+    if (r.error) { m.style.color = 'var(--danger)'; m.textContent = 'Erro: ' + _errMsg(r.error); return; }
+    m.style.color = 'var(--success)'; m.textContent = 'Ideia guardada.';
+    ideaReset(); loadTopics(); loadIdeas();
+  }
+
+  // ── Sugestões ────────────────────────────────────────────────────────
+  var _IDEAS = [], _ideaPending = null;
+  async function loadIdeas() {
+    var sb = _sb(), body = document.getElementById('ideas-body'); if (!sb || !sb.adminFeedbackList || !body) return;
+    var kind = document.getElementById('ideas-kind').value;
+    var r = await sb.adminFeedbackList(kind);
+    if (r.error) { body.innerHTML = '<tr><td colspan="5" style="color:var(--danger);">erro: ' + _escA(_errMsg(r.error)) + ' (correu a migração 20261215160000?)</td></tr>'; return; }
+    _IDEAS = r.data || [];
+    if (kind === 'idea') _saNewBadge('ideas', _IDEAS);
+    body.innerHTML = _IDEAS.map(function(x) {
+      var who = (x.username ? '@' + _escA(x.username) : '') + '<br><span class="mono" style="font-size:11px;">' + _escA(x.email || '') + '</span>';
+      var st = x.done_at ? '<span class="pill ok">feita · ' + _escA(x.done_version || '') + '</span>' + (x.done_seen_at ? '<br><span class="mono" style="font-size:11px;">o autor já viu</span>' : '') : '<span class="pill pending">por fazer</span>';
+      if (kind === 'idea') st += '<br><span class="mono" style="font-size:11px;">' + (x.notify_done ? 'quer aviso' : 'sem aviso') + ' · ' + (x.credit_ok ? 'crédito ✓' : 'sem crédito') + '</span>';
+      var joinBtn = kind === 'idea' ? '<button onclick="ideaJoin(\'' + _escA(x.id) + '\', ' + _escA(JSON.stringify(String(x.body || '').slice(0, 80))).replace(/'/g, '&#39;') + ')">Juntar a ideia</button>' : '';
+      var act = (kind === 'idea' && !x.done_at) ? '<div class="row-actions">' + joinBtn + '<input class="gf-input gf-sm" id="idea-v-' + _escA(x.id) + '" placeholder="1.2.17" style="width:64px"><button onclick="ideaDone(\'' + _escA(x.id) + '\')">Marcar feita</button></div>' : '';
+      return '<tr><td class="mono">' + _fmtDate(x.created_at) + '</td><td>' + who + '</td><td style="max-width:420px;white-space:pre-wrap;">' + _escA(x.body || '') + (x.stars ? ' ' + '★'.repeat(x.stars) : '') + '</td><td>' + st + '</td><td>' + act + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--text3);">nada por aqui</td></tr>';
+  }
+  async function ideaDone(id) {
+    var sb = _sb(), m = document.getElementById('ideas-msg'), el = document.getElementById('idea-v-' + id);
+    var v = el ? el.value.trim() : '';
+    if (!v) { m.style.color = 'var(--danger)'; m.textContent = 'Escreve a versão em que saiu (ex.: 1.2.17).'; return; }
+    if (_ideaPending !== id) { _ideaPending = id; m.style.color = 'var(--warning)'; m.textContent = 'Toca outra vez em «Marcar feita» para confirmar (versão ' + v + '). O autor é avisado se o pediu.'; return; }
+    _ideaPending = null;
+    var r = await sb.adminFeedbackDone(id, v), d = r && r.data;
+    if (r.error) { m.style.color = 'var(--danger)'; m.textContent = 'Erro: ' + _errMsg(r.error); return; }
+    m.style.color = 'var(--success)'; m.textContent = d && d.ok ? (d.notified ? 'Marcada como feita. O autor foi avisado.' : 'Marcada como feita (o autor não pediu aviso).') : ((d && d.reason) || 'Feito.');
+    loadIdeas();
+  }
+
+  // ── Números de novidades (16/12/2026): o que chegou desde a última vez que abriste a secção ──
+  function _saSeenKey(view) { return 'sa_seen_' + view; }
+  function _saNewBadge(view, rows) {
+    var b = document.getElementById('nav-badge-' + view); if (!b) return;
+    var seen = 0; try { seen = Number(localStorage.getItem(_saSeenKey(view)) || 0); } catch (e) {}
+    var n = (rows || []).filter(function(x) { return x && x.created_at && new Date(x.created_at).getTime() > seen; }).length;
+    var active = (document.getElementById('view-' + view) || {}).classList;
+    if (active && active.contains('active')) { _saMarkSeen(view); n = 0; }
+    b.textContent = n || '';
+    b.style.display = n ? '' : 'none';
+  }
+  function _saMarkSeen(view) {
+    try { localStorage.setItem(_saSeenKey(view), String(Date.now())); } catch (e) {}
+    var b = document.getElementById('nav-badge-' + view); if (b) { b.textContent = ''; b.style.display = 'none'; }
+  }
+  document.querySelectorAll('.nav-item[data-view="ideas"], .nav-item[data-view="provsug"]').forEach(function(item) {
+    item.addEventListener('click', function() { _saMarkSeen(item.dataset.view); });
+  });
+
+  // ── Convite aos prestadores indicados (16/12/2026) — PRONTO, DESLIGADO ──
+  // Ligar só quando os prestadores reais forem visíveis aos donos (decisão do Flavio).
+  var PROVIDER_INVITES_ON = false;
+  var _PROV_INVITE_SUBJECT = 'Convite para a Guilda Pet';
+  function _provInviteText(x) {
+    return 'Olá' + (x.name ? ', ' + x.name : '') + '!\n\n'
+      + 'Um dono de animais que conhece o vosso trabalho indicou-vos na Guilda Pet, a app portuguesa que reúne tudo sobre os pets: saúde, agenda, comunidade e os prestadores de confiança de cada zona.\n\n'
+      + 'Estamos a abrir a Guilda aos prestadores e gostávamos de vos ter entre os primeiros. Criar o perfil é gratuito: os donos da vossa zona passam a encontrar-vos na pesquisa, com o vosso horário e serviços, e podem falar convosco pela app.\n\n'
+      + 'Para criar o perfil: descarreguem a app Guilda Pet na Google Play e escolham «Sou prestador».\n\n'
+      + 'Qualquer dúvida, respondam a esta mensagem.\n\nEquipa Guilda Pet\n' + (window.GUILDA_PUBLIC_SITE || '');
+  }
+  function inviteProv(id) {
+    var x = (_PROVSUG || []).find(function(r) { return Number(r.id) === Number(id); }); if (!x) return;
+    var c = String(x.contact || '').trim(), txt = _provInviteText(x);
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)) {
+      window.location.href = 'mailto:' + encodeURIComponent(c) + '?subject=' + encodeURIComponent(_PROV_INVITE_SUBJECT) + '&body=' + encodeURIComponent(txt);
+    } else {
+      try { navigator.clipboard.writeText(txt); alert('Texto do convite copiado. Cola-o na mensagem para ' + (c || 'o prestador') + '.'); } catch (e) { prompt('Copia o texto do convite:', txt); }
+    }
+    setProvSug(id, 'contacted');
+  }
+
+  // ── Indicações de prestadores ────────────────────────────────────────
+  var _PROVSUG = [];
+  var _PS_LBL = { new: 'nova', contacted: 'contactado', joined: 'entrou na Guilda', discarded: 'descartada' };
+  // ── SOS e Lost: ocorrências abertas (20/12/2026) ─────────────────────
+  var _AL_TYPE = { lost: 'Perdido', found: 'Encontrado', incident: 'Incidente' };
+  var _AL_INC = { atropelamento: 'atropelamento', maltrato: 'maltrato', abandono: 'abandono', outro: 'outro' };
+  var _AL_MOD = { approved: 'publicado', pending: 'em revisão', rejected: 'rejeitado' };
+  function _alAgo(iso) {
+    var d = new Date(iso); if (isNaN(d.getTime())) return '—';
+    var m = Math.round((Date.now() - d.getTime()) / 60000);
+    if (m < 60) return m + ' min';
+    if (m < 1440) return Math.round(m / 60) + ' h';
+    return Math.round(m / 1440) + ' d';
+  }
+  function _alIn(iso) {
+    var d = new Date(iso); if (isNaN(d.getTime())) return '—';
+    var m = Math.round((d.getTime() - Date.now()) / 60000);
+    if (m <= 0) return 'a expirar';
+    if (m < 60) return m + ' min';
+    if (m < 1440) return Math.round(m / 60) + ' h';
+    return Math.round(m / 1440) + ' d';
+  }
+  async function loadAlerts() {
+    var sb = _sb(), body = document.getElementById('alerts-body'), sum = document.getElementById('alerts-sum');
+    if (!sb || !sb.adminOpenAlerts || !body) return;
+    var r = await sb.adminOpenAlerts();
+    if (r.error) { body.innerHTML = '<tr><td colspan="8" style="color:var(--danger);">erro: ' + _escA(_errMsg(r.error)) + ' (correu a migração 20261220140000?)</td></tr>'; return; }
+    var d = r.data || {}, s = d.summary || {}, items = Array.isArray(d.items) ? d.items : [];
+    var badge = document.getElementById('nav-badge-alerts'); if (badge) badge.textContent = _fmtNum(+s.total || 0);
+    document.getElementById('alerts-sub').textContent = (+s.total || 0) + ' ocorrências abertas · actualizado às ' + _fmtTime(new Date().toISOString());
+    var tile = function (lbl, v, warn) { return '<div style="background:var(--surface2);border-radius:12px;padding:10px 12px;"><div style="font:600 11px/1.2 Nunito,sans-serif;color:var(--text3);">' + lbl + '</div><div style="font:800 22px/1.2 Nunito,sans-serif;color:' + (warn && v ? 'var(--danger)' : 'var(--text)') + ';">' + _fmtNum(+v || 0) + '</div></div>'; };
+    if (sum) sum.innerHTML = tile('Abertas', s.total) + tile('Do SOS', s.sos, true) + tile('Perdidos', s.lost) + tile('Encontrados', s.found) + tile('Incidentes', s.incident) + tile('Em revisão', s.pending, true) + tile('Expiram em 24 h', s.expiring);
+    body.innerHTML = items.map(function (x) {
+      try {
+        var tipo = (x.source === 'protocol' ? '<b style="color:var(--danger);">SOS</b> · ' : '') + _escA(_AL_TYPE[x.type] || x.type) + (x.type === 'incident' && x.incident_type ? ' (' + _escA(_AL_INC[x.incident_type] || x.incident_type) + ')' : '') + (x.urgency === 'alta' ? ' · urgente' : '');
+        var map = (x.lat != null && x.lng != null) ? '<a href="https://www.openstreetmap.org/?mlat=' + Number(x.lat) + '&mlon=' + Number(x.lng) + '#map=15/' + Number(x.lat) + '/' + Number(x.lng) + '" target="_blank" rel="noopener" class="mono" style="font-size:11px;color:var(--accent);">' + Number(x.lat).toFixed(3) + ', ' + Number(x.lng).toFixed(3) + '</a>' : '';
+        return '<tr><td class="mono">' + _alAgo(x.created_at) + '</td><td>' + tipo + '</td>'
+          + '<td>' + _escA(x.icon || '') + ' <b>' + _escA(x.name) + '</b>' + (x.species ? '<br><span style="font-size:11px;color:var(--text3);">' + _escA(x.species) + '</span>' : '') + '</td>'
+          + '<td>' + _escA(x.location || '—') + (map ? '<br>' + map : '') + '</td>'
+          + '<td>' + _escA(x.owner || '—') + '</td>'
+          + '<td class="mono">' + _alIn(x.expires_at) + (x.cycle > 1 ? '<br><span style="font-size:11px;color:var(--text3);">ciclo ' + Number(x.cycle) + '</span>' : '') + '</td>'
+          + '<td>' + _escA(_AL_MOD[x.moderation] || x.moderation) + '</td>'
+          + '<td style="font-size:12px;">' + Number(x.confirmations || 0) + ' conf. · ' + Number(x.collaborators || 0) + ' colab. · ' + Number(x.chats || 0) + ' conversas</td></tr>';
+      } catch (e) { console.error('[super-admin] ocorrência', x && x.id, e); return ''; }
+    }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text3);">nenhuma ocorrência aberta</td></tr>';
+  }
+
+  async function loadProvSug() {
+    var sb = _sb(), body = document.getElementById('provsug-body'); if (!sb || !sb.adminProviderSuggestions || !body) return;
+    var r = await sb.adminProviderSuggestions();
+    if (r.error) { body.innerHTML = '<tr><td colspan="7" style="color:var(--danger);">erro: ' + _escA(_errMsg(r.error)) + ' (correu a migração 20261215180000?)</td></tr>'; return; }
+    var rows = r.data || [];
+    _PROVSUG = rows;
+    _saNewBadge('provsug', rows);
+    body.innerHTML = rows.map(function(x) {
+      var sel = '<select class="gf-select gf-sm" onchange="setProvSug(' + Number(x.id) + ', this.value)" >'
+        + Object.keys(_PS_LBL).map(function(k) { return '<option value="' + k + '"' + (x.status === k ? ' selected' : '') + '>' + _PS_LBL[k] + '</option>'; }).join('') + '</select>'
+        + (PROVIDER_INVITES_ON ? '<div class="row-actions" style="margin-top:6px;"><button onclick="inviteProv(' + Number(x.id) + ')">Convidar</button></div>' : '');
+      return '<tr><td class="mono">' + _fmtDate(x.created_at) + '</td><td><b>' + _escA(x.name) + '</b></td><td>' + _escA(x.location) + '</td><td>' + _escA(x.service) + '</td>'
+        + '<td>' + _escA(x.contact || '—') + '</td><td>' + (x.username ? '@' + _escA(x.username) + '<br>' : '') + '<span class="mono" style="font-size:11px;">' + _escA(x.email || '') + '</span></td><td>' + sel + '</td></tr>';
+    }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--text3);">ainda sem indicações</td></tr>';
+  }
+  async function setProvSug(id, st) {
+    var sb = _sb(); if (!sb) return;
+    var r = await sb.adminProviderSuggestionStatus(id, st);
+    if (r.error) { alert('Erro: ' + _errMsg(r.error)); }
+    loadProvSug();
+  }
+
+  // ── Uso da app (usage_daily) ─────────────────────────────────────────
+  var _USE_NAME = {
+    'home-owner': 'Início', 'agenda-owner': 'Agenda', 'pet-detail': 'Ficha do pet', 'profile-owner': 'O meu perfil',
+    'public-profile': 'Perfil público', 'settings-owner': 'Definições', 'search': 'Pesquisa', 'pet-friendly': 'Pet Friendly',
+    'lost': 'Lost', 'protocolo-ativo': 'SOS (protocolo activo)', 'chat': 'Mensagens', 'guia': 'Guia da app', 'onboarding': 'Registo inicial',
+    'acao:compromisso': 'Compromisso marcado', 'acao:pet': 'Pet adicionado', 'acao:lembrete': 'Lembretes alterados'
+  };
+  function _useRows(items) {
+    if (!items.length) return '<div class="empty-note">Ainda sem dados neste período.</div>';
+    var max = Math.max.apply(null, items.map(function(x) { return x.n || 0; })) || 1;
+    return items.map(function(x) {
+      var n = x.n || 0, p = x.prev || 0, name = _USE_NAME[x.item] || x.item;
+      var d = p ? Math.round((n - p) / p * 100) : null;
+      var dTxt = d === null ? (n ? 'novo' : '—') : (d > 0 ? '▲ ' + d + '%' : d < 0 ? '▼ ' + Math.abs(d) + '%' : '= 0%');
+      var tip = name + ': ' + n.toLocaleString('pt-PT') + ' (período anterior: ' + p.toLocaleString('pt-PT') + ')';
+      return '<div class="use-row" title="' + _escA(tip) + '"><div class="use-lbl">' + _escA(name) + '</div>'
+        + '<div class="use-track"><div class="use-bar" style="width:' + (n / max * 100).toFixed(1) + '%;"></div></div>'
+        + '<div class="use-n">' + n.toLocaleString('pt-PT') + '</div><div class="use-d">' + dTxt + '</div></div>';
+    }).join('');
+  }
+  async function loadUsage() {
+    var sb = _sb(); if (!sb || !sb.adminUsage) return;
+    var days = parseInt(document.getElementById('use-days').value, 10) || 30;
+    var verSel = document.getElementById('use-ver'), ver = parseInt(verSel.value, 10) || null;
+    var r = await sb.adminUsage(days, ver), d = r && r.data;
+    var scr = document.getElementById('use-screens'), act = document.getElementById('use-actions');
+    if (r.error || !d) { scr.innerHTML = '<div class="empty-note" style="color:var(--danger);">erro: ' + _escA(_errMsg(r && r.error)) + ' (correu a migração 20261215140000_usage_stats?)</div>'; act.innerHTML = ''; return; }
+    var keep = verSel.value;
+    verSel.innerHTML = '<option value="">Todas as versões</option>' + (d.versions || []).map(function(v) { return '<option value="' + v + '">build ' + v + '</option>'; }).join('');
+    verSel.value = keep;
+    var items = d.items || [];
+    scr.innerHTML = _useRows(items.filter(function(x) { return x.item.indexOf('acao:') !== 0; }));
+    act.innerHTML = _useRows(items.filter(function(x) { return x.item.indexOf('acao:') === 0; }));
+    document.getElementById('use-period').textContent = 'últimos ' + days + ' dias' + (ver ? ' · build ' + ver : '') + (d.first_day ? ' · dados desde ' + _fmtDate(d.first_day) : '');
+  }
+
+  // ── Avisos direccionados (app_announcements) ─────────────────────────
+  var _ANN = [], _ANN_EDIT = null, _annPushPending = null;
+  var _ANN_KIND = { maintenance: '🛠️ Manutenção', info: 'ℹ️ Informação', news: '✨ Novidade', offer: '🎁 Oferta' };
+  var _ANN_AUD = { all: 'Todos', free: 'Free', premium: 'Premium', test: 'Contas de teste' };
+  function _annLocal(d) { var x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); }
+  function _annV(id) { var el = document.getElementById(id); return el ? (el.type === 'checkbox' ? el.checked : el.value) : ''; }
+  function annReset() {
+    _ANN_EDIT = null;
+    var now = new Date(), end = new Date(Date.now() + 2 * 864e5);
+    document.getElementById('ann-audience').value = 'test';
+    document.getElementById('ann-kind').value = 'maintenance';
+    document.getElementById('ann-start').value = _annLocal(now);
+    document.getElementById('ann-end').value = _annLocal(end);
+    ['ann-title', 'ann-body', 'ann-cta-label'].forEach(function(i) { document.getElementById(i).value = ''; });
+    document.getElementById('ann-cta').value = '';
+    document.getElementById('ann-push').checked = false;
+    document.getElementById('ann-form-title').textContent = 'Novo aviso';
+    document.getElementById('ann-cancel').style.display = 'none';
+    annPreview();
+  }
+  var _annReachT = null;
+  function annPreview() {
+    var kind = _annV('ann-kind'), ic = { maintenance: '🛠️', info: 'ℹ️', news: '✨', offer: '🎁' }[kind];
+    var cta = _annV('ann-cta') && _annV('ann-cta-label');
+    document.getElementById('ann-preview').innerHTML = '<div style="font-size:28px;">' + ic + '</div>'
+      + '<div style="font:900 16px/1.25 Nunito,sans-serif;margin:4px 0;color:var(--text);">' + (_escA(_annV('ann-title')) || '<span style="color:var(--text3);">Título</span>') + '</div>'
+      + '<div style="font:500 12.5px/1.5 Nunito,sans-serif;color:var(--text2);">' + (_escA(_annV('ann-body')).replace(/\n/g, '<br>') || '<span style="color:var(--text3);">Texto</span>') + '</div>'
+      + (cta ? '<div style="margin-top:10px;padding:10px;border-radius:10px;background:#3B82F6;color:#fff;text-align:center;font:800 12.5px/1 Nunito,sans-serif;">' + _escA(_annV('ann-cta-label')) + '</div>' : '')
+      + '<div style="margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--border);text-align:center;font:800 12.5px/1 Nunito,sans-serif;color:var(--text);">Entendi</div>'
+      + ((kind === 'news' || kind === 'offer') ? '<div style="margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--border);text-align:center;font:700 12px/1 Nunito,sans-serif;color:var(--text2);">Não quero receber novidades</div>' : '');
+    clearTimeout(_annReachT);
+    _annReachT = setTimeout(async function() {
+      var sb = _sb(), el = document.getElementById('ann-reach'); if (!sb || !sb.adminAnnouncementReach || !el) return;
+      var r = await sb.adminAnnouncementReach(_annV('ann-audience'), kind);
+      el.textContent = r.error ? ('alcance: erro (' + _errMsg(r.error) + ' — correu a migração 20261215130000?)') : ('Chega a ' + (Number(r.data) || 0) + ' conta(s)' + ((kind === 'news' || kind === 'offer') ? ' com «Novidades da Guilda» ligado.' : '.'));
+    }, 300);
+  }
+  async function loadAnnouncements() {
+    var sb = _sb(), body = document.getElementById('ann-body-list');
+    if (!sb || !sb.adminAnnouncements || !body) return;
+    if (!document.getElementById('ann-start').value) annReset();
+    var r = await sb.adminAnnouncements();
+    if (r.error) { body.innerHTML = '<tr><td colspan="6" style="color:var(--danger);">erro: ' + _escA(_errMsg(r.error)) + ' (correu a migração 20261215130000_announcements?)</td></tr>'; return; }
+    _ANN = r.data || [];
+    var now = Date.now();
+    var active = _ANN.filter(function(a) { return !a.archived && new Date(a.starts_at).getTime() <= now && new Date(a.ends_at).getTime() > now; }).length;
+    var badge = document.getElementById('nav-badge-ann'); if (badge) badge.textContent = active;
+    body.innerHTML = _ANN.map(function(a) {
+      var st = new Date(a.starts_at).getTime(), en = new Date(a.ends_at).getTime();
+      var state = a.archived ? '<span class="pill free">arquivado</span>' : now < st ? '<span class="pill pending">agendado</span>' : now >= en ? '<span class="pill free">terminado</span>' : '<span class="pill ok">activo</span>';
+      var pushCell = !a.push ? '<span class="mono">não</span>'
+        : a.pushed_at ? '<span class="mono">enviado a ' + (a.pushed_n || 0) + '<br>' + _fmtDate(a.pushed_at) + '</span>'
+        : (!a.archived && now >= st && now < en) ? '<button onclick="askAnnPush(' + a.id + ')">Enviar ao telemóvel</button>' : '<span class="mono">quando estiver activo</span>';
+      return '<tr><td><b>' + _escA(a.title) + '</b><br><span class="mono">' + _ANN_KIND[a.kind] + '</span> ' + state + '</td>'
+        + '<td class="mono">' + _ANN_AUD[a.audience] + '</td>'
+        + '<td class="mono">' + _fmtDate(a.starts_at) + '<br>→ ' + _fmtDate(a.ends_at) + '</td>'
+        + '<td class="mono">' + (a.reach || 0) + '</td>'
+        + '<td><div class="row-actions">' + pushCell + '</div></td>'
+        + '<td><div class="row-actions">' + (a.archived ? '' : '<button onclick="editAnnouncement(' + a.id + ')">Editar</button><button onclick="archiveAnnouncement(' + a.id + ')">Arquivar</button>') + '</div></td></tr>';
+    }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text3);">ainda sem avisos</td></tr>';
+  }
+  function editAnnouncement(id) {
+    var a = _ANN.find(function(x) { return x.id === id; }); if (!a) return;
+    _ANN_EDIT = id;
+    document.getElementById('ann-audience').value = a.audience;
+    document.getElementById('ann-kind').value = a.kind;
+    document.getElementById('ann-start').value = _annLocal(a.starts_at);
+    document.getElementById('ann-end').value = _annLocal(a.ends_at);
+    document.getElementById('ann-title').value = a.title;
+    document.getElementById('ann-body').value = a.body;
+    document.getElementById('ann-cta').value = a.cta_route || '';
+    document.getElementById('ann-cta-label').value = a.cta_label || '';
+    document.getElementById('ann-push').checked = !!a.push;
+    document.getElementById('ann-form-title').textContent = 'Editar aviso';
+    document.getElementById('ann-cancel').style.display = '';
+    annPreview();
+    document.getElementById('view-announcements').scrollIntoView({ behavior: 'smooth' });
+  }
+  async function saveAnnouncement() {
+    var sb = _sb(), msg = document.getElementById('ann-msg'); if (!sb) return;
+    var a = { id: _ANN_EDIT, audience: _annV('ann-audience'), kind: _annV('ann-kind'), title: String(_annV('ann-title')).trim(),
+              body: String(_annV('ann-body')).trim(), ctaRoute: _annV('ann-cta'), ctaLabel: String(_annV('ann-cta-label')).trim(), push: _annV('ann-push') };
+    var st = _annV('ann-start'), en = _annV('ann-end');
+    a.startsAt = st ? new Date(st).toISOString() : null; a.endsAt = en ? new Date(en).toISOString() : null;
+    var bad = a.title.length < 3 ? 'Escreve um título (3 a 80 caracteres).' : a.body.length < 3 ? 'Escreve o texto (3 a 600 caracteres).'
+      : !a.endsAt ? 'Indica o fim.' : (a.startsAt && a.endsAt <= a.startsAt) ? 'O fim tem de ser depois do início.'
+      : (!!a.ctaRoute !== !!a.ctaLabel) ? 'Para ter botão, escolhe o ecrã e escreve o texto do botão (ou deixa os dois vazios).' : '';
+    if (bad) { msg.style.color = 'var(--danger)'; msg.textContent = bad; return; }
+    var r = await sb.adminAnnouncementSave(a);
+    if (r.error) { msg.style.color = 'var(--danger)'; msg.textContent = 'Erro: ' + _errMsg(r.error); return; }
+    msg.style.color = 'var(--success)'; msg.textContent = 'Aviso guardado.' + (a.push ? ' Para o enviar ao telemóvel, usa «Enviar ao telemóvel» na lista quando estiver activo.' : '');
+    annReset(); loadAnnouncements();
+  }
+  async function archiveAnnouncement(id) {
+    var sb = _sb(), msg = document.getElementById('ann-msg'); if (!sb) return;
+    var r = await sb.adminAnnouncementArchive(id);
+    if (r.error) { msg.style.color = 'var(--danger)'; msg.textContent = 'Erro: ' + _errMsg(r.error); return; }
+    msg.style.color = 'var(--success)'; msg.textContent = 'Aviso arquivado: deixa de aparecer na app.';
+    loadAnnouncements();
+  }
+  function askAnnPush(id) {
+    var a = _ANN.find(function(x) { return x.id === id; }), msg = document.getElementById('ann-msg'); if (!a) return;
+    if (_annPushPending !== id) { _annPushPending = id; msg.style.color = 'var(--warning)'; msg.textContent = 'Toca outra vez em «Enviar ao telemóvel» para enviar «' + a.title + '» a ' + (a.reach || 0) + ' conta(s). Só se envia uma vez.'; return; }
+    _annPushPending = null; pushAnnouncement(id);
+  }
+  async function pushAnnouncement(id) {
+    var sb = _sb(), msg = document.getElementById('ann-msg'); if (!sb) return;
+    var r = await sb.adminAnnouncementPush(id);
+    if (r.error) { msg.style.color = 'var(--danger)'; msg.textContent = 'Erro: ' + _errMsg(r.error); return; }
+    msg.style.color = 'var(--success)'; msg.textContent = 'Enviado a ' + (Number(r.data) || 0) + ' conta(s). Quem tem os avisos desligados no telemóvel não o recebe.';
+    loadAnnouncements();
+  }
+
+  // ── Assinaturas das versões (app_releases) ───────────────────────────
+  var _REL = [];
+  var _relIn = ''; // aspecto: biblioteca de campos (gf-…)
+  function _relDeadline(from, days) {
+    var p = String(from || '').split('-'); if (p.length !== 3) return '—';
+    var d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() + (Number(days) || 0));
+    return d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  async function loadReleases() {
+    var sb = _sb(), body = document.getElementById('rel-body');
+    if (!sb || !sb.appReleases || !body) return;
+    var r = await sb.appReleases(1, 1000000);
+    if (r.error) { body.innerHTML = '<tr><td colspan="7" style="color:var(--danger);">erro: ' + _escA(_errMsg(r.error)) + ' (correu a migração 20261215120000_app_releases?)</td></tr>'; return; }
+    _REL = (r.data || []).slice().sort(function(a, b) { return b.version_code - a.version_code; });
+    renderReleases();
+  }
+  function renderReleases() {
+    var body = document.getElementById('rel-body'); if (!body) return;
+    var next = _REL.length ? _REL[0].version_code + 1 : '';
+    var today = new Date(); var iso = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    var row = function(r, isNew) {
+      var k = isNew ? 'new' : r.version_code;
+      return '<tr>'
+        + '<td>' + (isNew ? '<input class="gf-input gf-sm" id="rel-code-new" type="number" min="1" value="' + next + '" style="' + _relIn + 'width:70px">' : '<span class="mono">' + r.version_code + '</span>') + '</td>'
+        + '<td><input class="gf-input gf-sm" id="rel-name-' + k + '" value="' + _escA(isNew ? '' : r.version_name) + '" placeholder="1.2.15" style="' + _relIn + 'width:80px"></td>'
+        + '<td><input class="gf-input gf-sm" id="rel-from-' + k + '" type="date" value="' + _escA(isNew ? iso : r.available_from) + '" style="' + _relIn + '"></td>'
+        + '<td><input class="gf-input gf-sm" id="rel-days-' + k + '" type="number" min="0" max="365" value="' + (isNew ? 20 : r.mandatory_after_days) + '" style="' + _relIn + 'width:64px"></td>'
+        + '<td><input class="gf-input gf-sm" id="rel-crit-' + k + '" type="checkbox"' + (!isNew && r.critical ? ' checked' : '') + '></td>'
+        + '<td class="mono">' + (isNew ? '—' : (r.critical ? '<span class="pill paused">logo</span>' : _relDeadline(r.available_from, r.mandatory_after_days))) + '</td>'
+        + '<td><div class="row-actions"><button onclick="saveRelease(\'' + k + '\')">' + (isNew ? 'Criar' : 'Guardar') + '</button>'
+        + (isNew ? '' : '<button onclick="askDeleteRelease(' + r.version_code + ')">Apagar</button>') + '</div></td></tr>';
+    };
+    body.innerHTML = row(null, true) + _REL.map(function(r) { return row(r, false); }).join('');
+  }
+  async function saveRelease(k) {
+    var sb = _sb(), msg = document.getElementById('rel-msg'); if (!sb) return;
+    var v = function(id) { var el = document.getElementById('rel-' + id + '-' + k); return el ? (el.type === 'checkbox' ? el.checked : el.value) : null; };
+    var code = k === 'new' ? parseInt(v('code'), 10) : Number(k);
+    var rel = { code: code, name: String(v('name') || '').trim(), from: v('from'), days: parseInt(v('days'), 10), critical: !!v('crit') };
+    if (!(rel.code > 0) || !rel.name || !rel.from || !(rel.days >= 0)) { msg.style.color = 'var(--danger)'; msg.textContent = 'Preenche build, versão, data e prazo.'; return; }
+    var r = await sb.adminUpsertAppRelease(rel);
+    if (r.error) { msg.style.color = 'var(--danger)'; msg.textContent = 'Erro: ' + _errMsg(r.error); return; }
+    msg.style.color = 'var(--success)'; msg.textContent = 'Versão ' + rel.name + ' (build ' + rel.code + ') guardada.';
+    loadReleases();
+  }
+  var _relDelPending = null;
+  function askDeleteRelease(code) {
+    var msg = document.getElementById('rel-msg');
+    if (_relDelPending !== code) { _relDelPending = code; msg.style.color = 'var(--warning)'; msg.textContent = 'Toca outra vez em «Apagar» para apagar a assinatura do build ' + code + '. Sem assinatura, essa versão deixa de ser exigida.'; return; }
+    _relDelPending = null; deleteRelease(code);
+  }
+  async function deleteRelease(code) {
+    var sb = _sb(), msg = document.getElementById('rel-msg'); if (!sb) return;
+    var r = await sb.adminDeleteAppRelease(code);
+    if (r.error) { msg.style.color = 'var(--danger)'; msg.textContent = 'Erro: ' + _errMsg(r.error); return; }
+    msg.style.color = 'var(--success)'; msg.textContent = 'Assinatura do build ' + code + ' apagada.';
+    loadReleases();
+  }
+
+  // ── Sistema — ping real ao Supabase ──────────────────────────────────
+  async function checkInfraHealth() {
+    var sb = _sb();
+    var pillEl = document.getElementById('infra-supabase-pill');
+    var noteEl = document.getElementById('infra-supabase-note');
+    var subEl  = document.getElementById('infra-check-sub');
+    if (!sb || !pillEl || !noteEl) return;
+    var t0 = Date.now();
+    var r = await sb.checkIsAdmin(); // pedido real ao Supabase — serve de ping
+    var ms = Date.now() - t0;
+    var ok = r && !r.error;
+    pillEl.innerHTML = ok
+      ? '<span class="pill ok">Online</span>'
+      : '<span class="pill paused">Falhou</span>';
+    noteEl.textContent = ok ? ('respondeu em ' + ms + 'ms') : ('erro: ' + _errMsg(r && r.error));
+    if (subEl) subEl.textContent = 'último ping: ' + _fmtTime(new Date().toISOString());
+  }
+
+  // ── Handles Reservados — SEM window.prompt/confirm/alert (não fiável em
+  // WebView/Capacitor, ver regra APK-first). Tudo inline na própria linha. ──
+  var _handlesRowsCache = [];
+  var _handlesUiState = {}; // { [handle]: 'assigning' | 'confirmDelete' | null }
+
+  async function loadHandles() {
+    var sb = _sb();
+    var tbody = document.getElementById('handles-tbody');
+    if (!sb || !tbody) return;
+    var r = await sb.adminListReservedHandles();
+    if (r.error) {
+      document.getElementById('handles-view-sub').textContent = 'erro ao carregar';
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--danger);">Erro: ' + _errMsg(r.error) + '</td></tr>';
+      return;
+    }
+    _handlesRowsCache = r.data || [];
+    _renderHandlesTable();
+  }
+
+  function _renderHandlesTable() {
+    var tbody = document.getElementById('handles-tbody');
+    var rows = _handlesRowsCache;
+    document.getElementById('handles-view-sub').textContent = _fmtNum(rows.length) + ' handles reservados';
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text3);">Nenhum handle reservado ainda.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(function (h) {
+      var isAssigned = !!h.assigned_owner_id;
+      var mode = _handlesUiState[h.handle] || null;
+      var stateHtml = isAssigned ? '<span class="pill ok">Atribuído</span>' : '<span class="pill pending">Reservado</span>';
+
+      if (mode === 'assigning') {
+        return '<tr>'
+          + '<td class="mono">@' + h.handle + '</td>'
+          + '<td colspan="2"><input class="gf-input gf-sm" id="assign-email-' + h.handle + '" type="email" placeholder="email da conta…" style="width:100%"></td>'
+          + '<td class="row-actions">'
+            + '<button onclick="submitAssignHandle(\'' + h.handle + '\')" style="color:var(--success);">Confirmar</button>'
+            + '<button onclick="cancelHandleRowAction(\'' + h.handle + '\')">Cancelar</button>'
+          + '</td>'
+          + '</tr>'
+          + '<tr><td colspan="4" id="assign-msg-' + h.handle + '" style="font:500 11px/1.4 \'Nunito\',sans-serif;color:var(--danger);padding-top:0;"></td></tr>';
+      }
+      if (mode === 'confirmDelete') {
+        return '<tr>'
+          + '<td class="mono">@' + h.handle + '</td>'
+          + '<td class="mono">' + (h.assigned_email || '—') + '</td>'
+          + '<td colspan="2" style="color:var(--danger);font:600 12px/1.4 \'Nunito\',sans-serif;">Remover @' + h.handle + ' da lista de reservados? '
+            + '<button onclick="submitRemoveHandle(\'' + h.handle + '\')" style="color:var(--danger);margin-left:6px;">Sim, remover</button>'
+            + '<button onclick="cancelHandleRowAction(\'' + h.handle + '\')" style="margin-left:4px;">Cancelar</button>'
+          + '</td>'
+          + '</tr>';
+      }
+
+      var actionsHtml = (isAssigned
+        ? '<button onclick="startAssignHandle(\'' + h.handle + '\')">Editar email</button>'
+          + '<button onclick="startUnassignHandle(\'' + h.handle + '\')">Desatribuir</button>'
+        : '<button onclick="startAssignHandle(\'' + h.handle + '\')">Atribuir</button>')
+        + '<button onclick="startRemoveHandle(\'' + h.handle + '\')" style="color:var(--danger);">Remover</button>';
+
+      return '<tr>'
+        + '<td class="mono">@' + h.handle + '</td>'
+        + '<td class="mono">' + (h.assigned_email || '—') + '</td>'
+        + '<td>' + stateHtml + '</td>'
+        + '<td class="row-actions">' + actionsHtml + '</td>'
+        + '</tr>';
+    }).join('');
+  }
+
+  function cancelHandleRowAction(handle) {
+    delete _handlesUiState[handle];
+    _renderHandlesTable();
+  }
+  function startAssignHandle(handle) {
+    _handlesUiState[handle] = 'assigning';
+    _renderHandlesTable();
+    var inputEl = document.getElementById('assign-email-' + handle);
+    if (inputEl) inputEl.focus();
+  }
+  function startRemoveHandle(handle) {
+    _handlesUiState[handle] = 'confirmDelete';
+    _renderHandlesTable();
+  }
+  function submitAssignHandle(handle) {
+    var inputEl = document.getElementById('assign-email-' + handle);
+    var email = (inputEl && inputEl.value || '').trim();
+    var msgEl = document.getElementById('assign-msg-' + handle);
+    if (!email) { if (msgEl) msgEl.textContent = 'escreve um email'; return; }
+    var sb = _sb();
+    if (!sb) return;
+    if (msgEl) msgEl.textContent = 'a atribuir…';
+    sb.adminAssignReservedHandle(handle, email).then(function (r) {
+      if (!r || !r.data || r.data.ok !== true) {
+        if (msgEl) msgEl.textContent = (r && r.data && r.data.reason) || _errMsg(r && r.error);
+        return;
+      }
+      delete _handlesUiState[handle];
+      loadHandles();
+    });
+  }
+  function submitRemoveHandle(handle) {
+    var sb = _sb();
+    if (!sb) return;
+    sb.adminRemoveReservedHandle(handle).then(function (r) {
+      delete _handlesUiState[handle];
+      if (!r || !r.data || r.data.ok !== true) {
+        loadHandles(); // recarrega de qualquer forma para mostrar o estado real
+        return;
+      }
+      loadHandles();
+    });
+  }
+  // Desatribuir não precisa de confirmação de 2 passos como o Remover —
+  // é reversível (basta atribuir de novo), por isso é directo.
+  function startUnassignHandle(handle) {
+    var sb = _sb();
+    if (!sb) return;
+    sb.adminUnassignReservedHandle(handle).then(function (r) {
+      loadHandles();
+    });
+  }
+
+  function toggleAddHandleForm() {
+    var form = document.getElementById('add-handle-form');
+    var willOpen = form.style.display === 'none';
+    form.style.display = willOpen ? '' : 'none';
+    document.getElementById('add-handle-msg').textContent = '';
+    if (willOpen) {
+      document.getElementById('add-handle-input').value = '';
+      document.getElementById('add-handle-input').focus();
+    }
+  }
+  function submitAddHandle() {
+    var val = (document.getElementById('add-handle-input').value || '').trim();
+    var msgEl = document.getElementById('add-handle-msg');
+    if (!val) { msgEl.textContent = 'escreve um handle'; msgEl.style.color = 'var(--danger)'; return; }
+    var sb = _sb();
+    if (!sb) return;
+    msgEl.textContent = 'a reservar…'; msgEl.style.color = 'var(--text3)';
+    sb.adminAddReservedHandle(val).then(function (r) {
+      if (!r || !r.data || r.data.ok !== true) {
+        msgEl.textContent = (r && r.data && r.data.reason) || _errMsg(r && r.error);
+        msgEl.style.color = 'var(--danger)';
+        return;
+      }
+      toggleAddHandleForm();
+      loadHandles();
+    });
+  }
+
+  // ── Verificação de admin + arranque ──────────────────────────────────
+  // Bloqueia o painel se a pessoa não for admin (ou se a app ainda não
+  // confirmou autenticação) — nunca mostra dados de outros utilizadores
+  // sem essa confirmação servidor-side.
+  function _blockAccess(message) {
+    document.querySelector('.main').innerHTML =
+      '<div style="max-width:420px;margin:60px auto;text-align:center;color:var(--text2);font-size:13.5px;line-height:1.6;">'
+      + '<div style="font-size:32px;margin-bottom:14px;">🔒</div>' + message + '</div>';
+  }
+
+  async function verifyAdminAndLoad() {
+    var sb = _sb();
+    if (!sb) {
+      // Standalone fora do shell — sem SupabaseClient disponível, não há
+      // como verificar nada. Mantém a app fechada em vez de assumir acesso.
+      _blockAccess('Painel aberto fora da app — sem ligação ao Supabase para verificar acesso de administrador.');
+      return;
+    }
+    var r = await sb.checkIsAdmin();
+    if (!r || r.data !== true) {
+      _blockAccess('Acesso restrito a administradores. Esta conta não tem permissão para ver este painel.');
+      return;
+    }
+    loadOverview();
+    loadUsers();
+    loadModeration();
+    loadPets();
+    loadAppointments();
+    loadActivity();
+    loadProviders();
+    try { loadVerifications(); } catch (eV) { console.error("[super-admin] verificações:", eV); }
+    loadVersions();
+    try { loadFounders(); } catch (eFd) { console.error('[super-admin] fundadores:', eFd); }
+    try { loadCases(); } catch (eRc) { console.error('[super-admin] casos:', eRc); }
+    try { loadSiteRequests(); } catch (eSr) { console.error('[super-admin] pedidos do site:', eSr); }
+    try { loadTermsNotices(); } catch (eTn) { console.error('[super-admin] avisos dos Termos:', eTn); }
+    try { loadReleases(); } catch (eRl) { console.error('[super-admin] assinaturas:', eRl); }
+    try { loadAnnouncements(); } catch (eAn) { console.error('[super-admin] avisos:', eAn); }
+    try { loadUsage(); } catch (eUs) { console.error('[super-admin] uso:', eUs); }
+    try { loadSupport(); } catch (eSp) { console.error('[super-admin] conversas:', eSp); }
+    try { loadAlerts(); } catch (eAl) { console.error('[super-admin] SOS e Lost:', eAl); }
+    try { loadIdeas(); } catch (eId) { console.error('[super-admin] sugestões:', eId); }
+    try { ideaReset(); loadTopics(); } catch (eTp) { console.error('[super-admin] ideias:', eTp); }
+    try { loadProvSug(); } catch (ePs) { console.error('[super-admin] indicações:', ePs); }
+    syncSeconds = 0;
+    try { renderSystemInfo(); } catch (eSI) {}
+    checkInfraHealth();
+    loadHandles();
+  }
+
+  window.addEventListener('message', function(e) {
+    var d = e.data || {};
+    if (d.type === 'INIT') {
+      verifyAdminAndLoad();
+    }
+  });
+  // Caso o INIT já tenha sido enviado antes deste script correr (corrida
+  // possível conforme a ordem de carregamento do iframe), tenta também
+  // directamente ao fim de um instante — verifyAdminAndLoad() é idempotente
+  // (só lê dados, não escreve nada, chamar 2x não tem efeito secundário).
+  setTimeout(verifyAdminAndLoad, 400);
+</script>
+<script>
+// 23/12/2026: abre o editor de artigos no browser do telemóvel (na WebView, window.open ficava dentro da app)
+function saOpenEditor() {
+  var url = 'https://guildapet.com/editor.html';
+  try { var B = window.parent && window.parent.GuildaPlayBilling; if (B && B.openUrl) { B.openUrl(url); return; } } catch (e) {}
+  try { window.open(url, '_blank', 'noopener'); } catch (e2) {}
+}
+// 23/12/2026: READY ao shell em bloco próprio (regra do arranque; antes o shell esperava 1,5 s e deixava aviso)
+try { window.parent.postMessage({ type: 'READY' }, '*'); } catch (eR) {}
+</script>
+
+</body>
+</html>

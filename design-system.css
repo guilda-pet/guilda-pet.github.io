@@ -1,0 +1,2006 @@
+/*
+ * ═══════════════════════════════════════════════════════════════
+ *  PETHUB — DESIGN SYSTEM v2.0
+ *  Fonte única de verdade. Não duplicar tokens noutros ficheiros.
+ *  Última atualização: 2026-08-20 — categorias "Aprende com a Guilda": 7→5 (--cat-ALI/CON/SAU/CAS/FOR), CUI/NUT/COM/EXE/EME/BEM removidos (ver nota junto aos tokens)
+ * ═══════════════════════════════════════════════════════════════
+ *
+ *  ÍNDICE
+ *  1. Tokens de cor (brand, semantic, context, surface)
+ *  2. Tema escuro (automático via [data-theme="dark"])
+ *  3. Tipografia (hierarquia fechada: h1 → caption)
+ *  4. Layout & Shell
+ *  5. Componentes base
+ *     5.1  Botões
+ *     5.2  Inputs & Formulários
+ *     5.3  Badges
+ *     5.4  Banners informativos
+ *     5.5  Bottom navigation
+ *     5.6  App header
+ *     5.7  Cards (big-card, cond-card, pet-card)
+ *     5.8  Carrossel
+ *     5.9  Modais & Bottom sheets
+ *     5.10 Placeholders de fase
+ *     5.11 Screens & transições
+ *  6. Responsividade
+ * ═══════════════════════════════════════════════════════════════
+ */
+
+
+/* ─────────────────────────────────────────────
+   1. TOKENS DE COR
+   ───────────────────────────────────────────── */
+:root {
+
+  /* Brand primário — exclusivo para ações, nunca para estrutura */
+  --primary:           #FF7F50;
+  --primary-dark:      #E8602A;
+  --primary-light:     #FF9B78;
+  --primary-dim:       rgba(255,127,80,0.10);
+  --primary-bg:        #FFF4EF;
+  --shadow-pri:        0 6px 20px rgba(255,127,80,0.30);
+
+  /* Semântico — estados funcionais */
+  --success:           #7ED6A5;
+  --success-dim:       rgba(126,214,165,0.14);
+  --success-text:      #2A8A58;
+
+  --warning:           #F6C177;
+  --warning-dim:       rgba(246,193,119,0.14);
+  --warning-text:      #B8730A;
+
+  --error:             #F28B82;
+  --error-dim:         rgba(242,139,130,0.12);
+  --error-text:        #C0392B;
+
+  /* Contexto por papel — fixos, não mudam com tema */
+  --ctx-owner:         #3B82F6;
+  --ctx-owner-dark:    #1D4ED8;
+  --ctx-owner-dim:     rgba(59,130,246,0.12);
+  --ctx-owner-bg:      rgba(59,130,246,0.06);
+  --ctx-provider:      #1E2A38;
+  --ctx-assoc:         #5B2D8E;
+  --ctx-assoc-dim:     rgba(91,45,142,0.12);
+
+  /* Superfícies — tema claro (padrão) */
+  --surface:           #FFFFFF;
+  --surface2:          #FAFBFC;
+  --surface3:          #F2F4F6;
+  --border:            #E6E9ED;
+  --border-strong:     #B7BFCB;
+  --border-focus:      var(--primary);
+
+  /* Texto — tema claro */
+  --text:              #2E2E2E;
+  --text2:             #6B6B6B;
+  --text3:             #A8AAAE;
+
+  /* ── Hero owner — tokens para dark mode centralizado ── */
+  --hero-owner-gradient:  linear-gradient(175deg, var(--ctx-owner) 0%, #5b9ef8 42%, #c7dffe 68%, var(--surface) 100%);
+  --hero-color-val:       #1a2e42;
+  --hero-color-lbl:       #5a7a99;
+  --hero-color-search:    rgba(15,40,80,0.65);
+  --hero-glass-bg:        rgba(255,255,255,0.72);
+  --hero-glass-bg-active: rgba(255,255,255,0.90);
+  --hero-glass-bg-strong: rgba(255,255,255,0.80);
+  --hero-glass-border:    rgba(255,255,255,0.55);
+
+  /* ── Fases da vida do pet (pet-detail.html) — chip + anel da fase actual ── */
+  --stage-filhote-bg:   #DBEAFE; --stage-filhote-text: #1E40AF;
+  --stage-jovem-bg:     #D1FAE5; --stage-jovem-text:   #047857;
+  --stage-adulto-bg:    #FEF3C7; --stage-adulto-text:  #92400E;
+  --stage-senior-bg:    #EDE9FE; --stage-senior-text:  #5B21B6;
+
+  /* ── Categorias "Aprende com a Guilda" — glow do canto superior esquerdo (mesma técnica do cardGlowColor em pet-detail.html) ── */
+  /* (20 Ago 2026) Taxonomia substituída — 7 categorias (Cuidados/Saúde/Nutrição/
+     Comportamento/Exercício/Emergências/Bem-estar) → 5 (Alimentação/Convívio/
+     Saúde/Em casa/Fora de casa). Saúde (SAU) mantém-se sem mudar. As 4 novas
+     reaproveitam a cor da categoria antiga mais próxima em espírito, não
+     valores inventados: ALI←NUT (Nutrição), CON←COM (Comportamento),
+     CAS←BEM (Bem-estar), FOR←EXE (Exercício). CUI/NUT/COM/EXE/EME/BEM
+     removidos — deixaram de ter qualquer categoria a apontar para eles. */
+  --cat-SAU-glow: #F3AFC0; --cat-ALI-glow: #F7C68B; --cat-CON-glow: #C7B8ED;
+  --cat-CAS-glow: #F5DD8F; --cat-FOR-glow: #9DD1F0;
+  /* Texto/tag da categoria — mesmo par que os stage colors (tag usa -glow como fundo, -text como cor) */
+  --cat-SAU-text: #A02350; --cat-ALI-text: #92500C; --cat-CON-text: #5B3FA0;
+  --cat-CAS-text: #8A6A0A; --cat-FOR-text: #14608F;
+
+  /* Sombras */
+  --shadow-card:       0 2px 12px rgba(0,0,0,0.06);
+  --shadow:            0 4px 20px rgba(0,0,0,0.07);
+
+  /* Raios */
+  --radius:            20px;
+  --radius-sm:         12px;
+}
+
+
+/* ─────────────────────────────────────────────
+   2. TEMA ESCURO
+   Derivado automaticamente. Não editar cores
+   de contexto (--ctx-provider, --ctx-assoc).
+   ───────────────────────────────────────────── */
+[data-theme="dark"] {
+  --surface:           #181a1b;
+  --surface2:          #1e2021;
+  --surface3:          #242729;
+  --border:            rgba(255,255,255,0.09);
+  --border-strong:     rgba(255,255,255,0.17);
+
+  --text:              #e8e6e3;
+  --text2:             #b2aba1;
+  --text3:             #6b6560;
+
+  --shadow-card:       0 2px 12px rgba(0,0,0,0.30);
+
+  /* ── Hero owner — dark mode ── */
+  --hero-owner-gradient:  linear-gradient(175deg, #1a3a7a 0%, #162d5e 42%, #0e1e3a 68%, var(--surface) 100%);
+  --hero-color-val:       #c8dcf8;
+  --hero-color-lbl:       #7a9abf;
+  --hero-color-search:    rgba(180,210,255,0.75);
+  --hero-glass-bg:        rgba(15,25,45,0.55);
+  --hero-glass-bg-active: rgba(15,25,45,0.75);
+  --hero-glass-bg-strong: rgba(15,25,45,0.70);
+  --hero-glass-border:    rgba(255,255,255,0.14);
+  --primary-bg:        rgba(255,127,80,0.08);
+
+  --success-dim:       rgba(126,214,165,0.10);
+  --warning-dim:       rgba(246,193,119,0.10);
+  --error-dim:         rgba(242,139,130,0.10);
+  --success-text:      var(--success);
+  --warning-text:      var(--warning);
+  --error-text:        var(--error);
+
+  /* ── Fases da vida do pet — dark mode ── */
+  --stage-filhote-bg:   rgba(30,64,175,0.25);  --stage-filhote-text: #93C5FD;
+  --stage-jovem-bg:     rgba(4,120,87,0.28);   --stage-jovem-text:   #6EE7B7;
+  --stage-adulto-bg:    rgba(146,64,14,0.28);  --stage-adulto-text:  #FCD34D;
+  --stage-senior-bg:    rgba(91,33,182,0.28);  --stage-senior-text:  #C4B5FD;
+
+  /* ── Categorias "Aprende com a Guilda" — dark mode ── */
+  /* (20 Ago 2026) Ver nota no bloco :root — mesmo remapeamento, valores
+     idênticos aos das categorias antigas reaproveitadas (SAU sem mudança). */
+  --cat-SAU-glow: rgba(200,60,100,0.30); --cat-ALI-glow: rgba(190,120,30,0.30); --cat-CON-glow: rgba(120,90,200,0.30);
+  --cat-CAS-glow: rgba(180,140,20,0.30); --cat-FOR-glow: rgba(40,120,190,0.30);
+  --cat-SAU-text: #F5AFC4; --cat-ALI-text: #F7CE95; --cat-CON-text: #D3C5F5;
+  --cat-CAS-text: #F5E4A3; --cat-FOR-text: #A9DBF7;
+}
+
+
+/* ─────────────────────────────────────────────
+   SISTEMA PASTEL — cards por categoria/espécie
+   Gradiente diagonal, variação 6% no L do HSL.
+   H e S fixos por categoria.
+   ───────────────────────────────────────────── */
+:root {
+  /* Serviços */
+  --pastel-vet:        linear-gradient(135deg,#E8F5EE,#D4EDE2);
+  --pastel-walk:       linear-gradient(135deg,#FFF4E6,#FDEBD0);
+  --pastel-hotel:      linear-gradient(135deg,#FDE8EB,#FAD4D8);
+  --pastel-groom:      linear-gradient(135deg,#E8F0FE,#D4E3FC);
+  --pastel-sitter:     linear-gradient(135deg,#F3E8FD,#E8D4FA);
+  --pastel-transport:  linear-gradient(135deg,#E8F4FD,#D4EAF9);
+  --pastel-breeder:    linear-gradient(135deg,#FDF6E3,#FAF0C8);
+  --pastel-shop:       linear-gradient(135deg,#F0FDE8,#E3FAD4);
+
+  /* Espécies de animais */
+  --pastel-dog:        linear-gradient(135deg,#FFF4E6,#FDE8CC);
+  --pastel-cat:        linear-gradient(135deg,#F3ECF9,#E8DDEF);
+  --pastel-rabbit:     linear-gradient(135deg,#EBF6ED,#D9EEDD);
+  --pastel-neutral:    linear-gradient(135deg,#F2F4F6,#E8EAED);
+}
+
+
+/* ─────────────────────────────────────────────
+   3. TIPOGRAFIA
+   Hierarquia fechada. Não criar níveis extra.
+
+   h1  → 26px / 700 — títulos de página
+   h2  → 20px / 700 — títulos de secção
+   h3  → 16px / 700 — título de card
+   body→ 14px / 500 — texto normal
+   cap → 12px / 600 — metadata, datas, labels
+   btn → 15px / 700 — texto de botão
+   ───────────────────────────────────────────── */
+:root {
+  --fh1:    700 26px/1.2 'Nunito', sans-serif;
+  --fh2:    700 20px/1.3 'Nunito', sans-serif;
+  --fh3:    700 16px/1.4 'Nunito', sans-serif;
+  --fbody:  500 14px/1.6 'Nunito', sans-serif;
+  --fcap:   600 12px/1.4 'Nunito', sans-serif;
+  --fbtn:   700 15px/1   'Nunito', sans-serif;
+}
+
+/* Classes utilitárias de tipografia */
+.t-h1     { font: var(--fh1);   color: var(--text);  }
+.t-h2     { font: var(--fh2);   color: var(--text);  }
+.t-h3     { font: var(--fh3);   color: var(--text);  }
+.t-body   { font: var(--fbody); color: var(--text2); }
+.t-cap    { font: var(--fcap);  color: var(--text3); }
+.t-primary{ color: var(--primary); }
+.t-success{ color: var(--success-text); }
+.t-warn   { color: var(--warning-text); }
+.t-error  { color: var(--error-text); }
+
+
+/* ─────────────────────────────────────────────
+   4. LAYOUT & SHELL
+   ───────────────────────────────────────────── */
+*, *::before, *::after {
+  margin: 0; padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  font: var(--fbody);
+  background: var(--surface);
+  height: 100%;
+  overflow: hidden;
+  color: var(--text);
+}
+
+input, select, button, textarea {
+  font-family: 'Nunito', sans-serif;
+}
+
+#app {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  position: relative;
+  background: var(--surface);
+}
+
+/* Status bar spacer */
+.status-bar {
+  height: env(safe-area-inset-top, 44px);
+  min-height: 44px;
+  background: inherit;
+  flex-shrink: 0;
+}
+
+/* Scroll container padrão */
+.screen-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  background: var(--surface2);
+}
+.screen-scroll::-webkit-scrollbar { display: none; }
+
+
+/* ─────────────────────────────────────────────
+   SCREENS & TRANSIÇÕES
+   ───────────────────────────────────────────── */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  transform: translateX(20px);
+}
+.screen.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateX(0);
+  z-index: 1;
+}
+.screen.leaving {
+  opacity: 0;
+  transform: translateX(-20px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+
+/* ─────────────────────────────────────────────
+   5.1 BOTÕES
+   ───────────────────────────────────────────── */
+.btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font: var(--fbtn);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  box-shadow: var(--shadow-pri);
+}
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--text2);
+  border: 2px solid var(--border);
+}
+.btn-ghost {
+  background: var(--surface3);
+  color: var(--text2);
+  border: none;
+}
+.btn-danger {
+  background: var(--error-dim);
+  color: var(--error-text);
+  border: 1px solid rgba(242,139,130,0.2);
+}
+.btn-success {
+  background: var(--success-dim);
+  color: var(--success-text);
+  border: 1px solid rgba(126,214,165,0.3);
+}
+.btn-apple {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font: var(--fbtn);
+  cursor: pointer;
+  background: #000;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.btn-google {
+  width: 100%;
+  padding: 15px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: var(--fbtn);
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.btn-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: none;
+  background: var(--surface3);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+.btn-icon:active { background: var(--border); }
+
+/* Botão flutuante FAB */
+.fab {
+  position: fixed;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 80px);
+  right: 20px;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  border: none;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: var(--shadow-pri);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+
+/* ─────────────────────────────────────────────
+   5.2 INPUTS & FORMULÁRIOS
+   Estrutura é neutra. Interação é coral.
+   ───────────────────────────────────────────── */
+.form-group  { margin-bottom: 16px; }
+
+.form-label {
+  font: 600 11px/1 'Nunito', sans-serif;
+  color: var(--text2);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+.req-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--primary);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.opt-tag {
+  font: 600 10px/1 'Nunito', sans-serif;
+  color: var(--text3);
+  background: var(--surface3);
+  padding: 1px 7px;
+  border-radius: 20px;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: 4px;
+}
+
+.input-wrap   { position: relative; }
+.input-icon   {
+  position: absolute;
+  left: 14px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.form-input {
+  width: 100%;
+  padding: 14px 14px 14px 44px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: var(--fbody);
+  color: var(--text);
+  background: var(--surface2);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+  -webkit-appearance: none;
+}
+.form-input:focus {
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--primary-dim);
+}
+
+.form-hint {
+  font: var(--fcap);
+  color: var(--text3);
+  margin-top: 5px;
+  padding-left: 2px;
+}
+
+.form-select {
+  width: 100%;
+  padding: 14px 38px 14px 44px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: var(--fbody);
+  color: var(--text);
+  background: var(--surface2);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B6B6B' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+
+/* Select sem ícone à esquerda */
+.form-select-bare {
+  padding-left: 14px;
+}
+
+.divider {
+  text-align: center;
+  font: var(--fcap);
+  color: var(--text3);
+  margin: 16px 0;
+  position: relative;
+}
+.divider::before, .divider::after {
+  content: '';
+  position: absolute;
+  top: 50%; width: 38%; height: 1px;
+  background: var(--border);
+}
+.divider::before { left: 0; }
+.divider::after  { right: 0; }
+
+/* Secção de formulário */
+.form-section {
+  font: 600 11px/1 'Nunito', sans-serif;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 16px 0 10px;
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.form-section:first-child { border-top: none; padding-top: 0; }
+
+/* Toggle de responsável */
+.resp-toggle {
+  background: var(--surface3);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.resp-toggle-title {
+  font: var(--fh3);
+  color: var(--text);
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.resp-options { display: flex; gap: 8px; }
+.resp-btn {
+  flex: 1;
+  padding: 10px 8px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font: 700 13px/1 'Nunito', sans-serif;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.resp-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-dim);
+  color: var(--primary);
+}
+
+/* Date picker */
+.date-row   { display: flex; gap: 12px; }
+.date-col   { flex: 1; }
+.date-col label {
+  font: var(--fcap);
+  color: var(--text2);
+  margin-bottom: 6px;
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.date-select {
+  width: 100%;
+  padding: 13px 32px 13px 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: var(--fbody);
+  color: var(--text);
+  background: var(--surface2);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B6B6B' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+.activity-display {
+  background: var(--primary-bg);
+  border: 1.5px solid rgba(255,127,80,0.2);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-top: 10px;
+  text-align: center;
+  font: 700 14px/1.3 'Nunito', sans-serif;
+  color: var(--primary);
+}
+.activity-display .sub {
+  font: var(--fcap);
+  color: var(--text2);
+  margin-top: 3px;
+}
+
+
+/* ─────────────────────────────────────────────
+   5.3 BADGES
+   ───────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font: 600 11px/1 'Nunito', sans-serif;
+}
+.b-pending  { background: var(--warning-dim);  color: var(--warning-text); }
+.b-approved { background: var(--success-dim);  color: var(--success-text); }
+.b-verified { background: var(--success-dim);  color: var(--success-text); }
+.b-error    { background: var(--error-dim);    color: var(--error-text);   }
+
+/* Badges sobre headers escuros (contexto Prestador / Associação) */
+.badge-dark-verified {
+  font: 700 10px/1 'Nunito', sans-serif;
+  background: var(--success);
+  color: #1A5C38;
+  padding: 3px 10px;
+  border-radius: 20px;
+  box-shadow: 0 0 0 1.5px rgba(255,255,255,0.35);
+}
+.badge-dark-free {
+  font: 600 10px/1 'Nunito', sans-serif;
+  background: rgba(255,255,255,0.14);
+  color: rgba(255,255,255,0.88);
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+.badge-dark-premium {
+  font: 600 10px/1 'Nunito', sans-serif;
+  background: linear-gradient(135deg,#FFD700,#FFA500);
+  color: white;
+  padding: 3px 10px;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(255,165,0,0.4);
+}
+
+
+/* ─────────────────────────────────────────────
+   5.4 BANNERS INFORMATIVOS
+   ───────────────────────────────────────────── */
+.banner {
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.banner.info   { background: var(--success-dim); border: 1px solid rgba(126,214,165,0.25); }
+.banner.warn   { background: var(--warning-dim); border: 1px solid rgba(246,193,119,0.25); }
+.banner.danger { background: var(--error-dim);   border: 1px solid rgba(242,139,130,0.20); }
+
+.banner-icon  { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.banner-title { font: 700 13px/1 'Nunito', sans-serif; color: var(--text); margin-bottom: 4px; }
+.banner-desc  { font: var(--fcap); color: var(--text2); line-height: 1.5; }
+
+
+/* ─────────────────────────────────────────────
+   5.5 BOTTOM NAVIGATION
+   Base neutra + variantes por perfil.
+   Owner CTA (Pet Friendly) definido aqui.
+   Outros perfis adicionam o seu CTA quando
+   os respectivos módulos forem desenvolvidos.
+   ───────────────────────────────────────────── */
+
+/* ── Base neutra ── */
+.bottom-nav {
+  display: flex;
+  align-items: center;
+  padding: 8px 6px;
+  padding-bottom: calc(env(safe-area-inset-bottom,0px) + 8px);
+  flex-shrink: 0;
+  border-top: 1px solid transparent;
+  position: relative;
+  overflow: visible;
+}
+
+/* ── Variantes por perfil ── */
+.bottom-nav-owner    { background: var(--ctx-owner);    border-color: rgba(255,255,255,0.08); }
+.bottom-nav-provider { background: var(--ctx-provider); border-color: rgba(255,255,255,0.08); }
+.bottom-nav-assoc    { background: var(--ctx-assoc);    border-color: rgba(255,255,255,0.08); }
+
+/* Atalho — Owner é o padrão actual */
+.prov-bottom-nav {
+  background: var(--ctx-owner);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  padding: 8px 6px;
+  padding-bottom: calc(env(safe-area-inset-bottom,0px) + 8px);
+  flex-shrink: 0;
+  position: relative;
+  overflow: visible;
+}
+
+/* ── Items base ── */
+.bnav-item, .prov-bnav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  cursor: pointer;
+  padding: 6px 4px;
+  min-height: 53px;
+  border-radius: 12px;
+  border: none;
+  background: none;
+  transition: background 0.15s;
+}
+.bnav-item:active,
+.prov-bnav-item:active { background: rgba(255,255,255,0.08); }
+
+.bnav-icon, .prov-bnav-icon {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.bnav-label, .prov-bnav-label {
+  font: 700 10px/1 'Nunito', sans-serif;
+  color: rgba(255,255,255,0.75);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.bnav-item.active .bnav-label,
+.prov-bnav-item.active .prov-bnav-label,
+.bnav-cta.active .bnav-cta-label { color: var(--primary); }
+[data-theme="dark"] .bnav-item.active .bnav-label,
+[data-theme="dark"] .prov-bnav-item.active .prov-bnav-label,
+[data-theme="dark"] .bnav-cta.active .bnav-cta-label { color: var(--warning); }
+
+/* ── CTA Owner — Pet Friendly (botão elevado) ──
+   Específico do perfil Owner.
+   Outros perfis definirão o seu CTA aqui quando
+   os respectivos módulos forem desenvolvidos.    */
+.bnav-cta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  cursor: pointer;
+  padding: 6px 4px;
+  min-height: 53px;
+  border: none;
+  background: none;
+  position: relative;
+  z-index: 2;
+}
+.bnav-cta-circle {
+  width: clamp(52px, 13vw, 62px);
+  height: clamp(52px, 13vw, 62px);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  bottom: calc(100% - 35px);
+  left: 50%;
+  transform: translateX(-50%);
+  transition: transform 0.15s;
+}
+.bnav-cta:active .bnav-cta-circle { transform: translateX(-50%) scale(0.92); }
+.bnav-cta-label {
+  font: 700 10px/1 'Nunito', sans-serif;
+  color: rgba(255,255,255,0.75);
+}
+
+/* ── Notif dot sobre ícone ── */
+.notif-dot {
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--error);
+  border: 2px solid var(--surface);
+}
+
+
+/* ─────────────────────────────────────────────
+   5.6 APP HEADER
+   ───────────────────────────────────────────── */
+.app-header {
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+  min-height: 60px;
+  max-height: 60px;
+}
+.back-btn {
+  width: 36px; height: 36px;
+  border-radius: 11px;
+  border: none;
+  background: var(--surface3);
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.header-title {
+  font: 700 17px/1 'Nunito', sans-serif;
+  color: var(--text);
+  flex: 1;
+}
+
+/* Home header — altura fixa para evitar salto ao alternar perfis */
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  min-height: 60px;
+  max-height: 60px;
+  overflow: hidden;
+}
+.home-header-info { overflow: hidden; }
+.home-header-title {
+  font: 900 19px/1 'Nunito', sans-serif;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-header-sub {
+  font: var(--fcap);
+  color: var(--text3);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-header-actions { display: flex; align-items: center; gap: 8px; }
+
+/* Role switcher */
+.role-switcher {
+  display: flex;
+  gap: 2px;
+  background: var(--surface3);
+  border-radius: 50px;
+  padding: 3px;
+  margin: 8px 20px 0;
+  flex-shrink: 0;
+}
+.role-btn {
+  flex: 1;
+  padding: 7px 4px;
+  border: none;
+  background: transparent;
+  border-radius: 50px;
+  cursor: pointer;
+  font: 800 11px/1 'Nunito', sans-serif;
+  color: var(--text2);
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.role-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.09);
+}
+/* Variante sobre fundo escuro */
+.role-btn-dark { color: rgba(255,255,255,0.55); }
+.role-btn-dark.active { color: var(--primary); }
+
+/* Push message bar */
+.push-bar {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  margin: 8px 20px 0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  animation: slideDown 0.3s ease;
+  flex-shrink: 0;
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.push-bar-icon  { font-size: 22px; flex-shrink: 0; }
+.push-bar-text  { flex: 1; }
+.push-bar-title { font: 900 13px/1 'Nunito', sans-serif; color: white; }
+.push-bar-sub   { font: var(--fcap); color: rgba(255,255,255,0.75); margin-top: 3px; display: block; }
+.push-bar-close { color: rgba(255,255,255,0.7); font-size: 18px; cursor: pointer; background: none; border: none; padding: 0 4px; }
+
+
+/* ─────────────────────────────────────────────
+   5.7 CARDS
+   ───────────────────────────────────────────── */
+
+/* Secção header */
+.sec-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px 10px;
+}
+.sec-title { font: var(--fh2); color: var(--text); font-size: 16px; }
+.sec-link  { font: 700 13px/1 'Nunito', sans-serif; color: var(--primary); cursor: pointer; }
+
+/* Big card (grid 2 colunas) */
+.big-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  position: relative;
+  border: 1px solid var(--border);
+  transition: transform 0.15s;
+}
+.big-card:active { transform: scale(0.98); }
+
+.card-badges {
+  position: absolute;
+  top: 8px; right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  z-index: 2;
+}
+.card-badge {
+  font: 900 9px/1 'Nunito', sans-serif;
+  padding: 3px 7px;
+  border-radius: 20px;
+}
+.card-badge.premium  { background: linear-gradient(135deg,#FFD700,#FFA500); color: white; }
+.card-badge.hot      { background: linear-gradient(135deg,#FF4500,#FF7F50); color: white; }
+.card-badge.new      { background: linear-gradient(135deg,#7ED6A5,#4EC584); color: white; }
+
+.big-card-img {
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38px;
+}
+.big-card-body   { padding: 10px 12px 12px; }
+.big-card-name   { font: var(--fh3); color: var(--text); margin-bottom: 2px; font-size: 13px; }
+.big-card-meta   { font: var(--fcap); color: var(--text2); font-size: 11px; }
+.big-card-rating { font: 700 11px/1 'Nunito', sans-serif; color: var(--primary); margin-top: 3px; }
+
+.google-row   { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
+.google-stars { color: #FBBC05; font-size: 10px; }
+.google-label { font: var(--fcap); color: var(--text3); font-size: 9.5px; }
+
+/* Botão favorito sobre card */
+.fav-btn {
+  position: absolute;
+  top: 8px; left: 8px;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.90);
+  backdrop-filter: blur(4px);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.12);
+  z-index: 2;
+  transition: transform 0.2s;
+}
+.fav-btn:active { transform: scale(1.3); }
+.fav-btn svg    { width: 15px; height: 15px; transition: all 0.18s; }
+.fav-btn.active svg     { fill: var(--primary); stroke: var(--primary); }
+.fav-btn:not(.active) svg { fill: none; stroke: var(--text3); }
+[data-theme="dark"] .fav-btn { background: rgba(30,30,40,0.88); }
+
+/* Big grid responsivo */
+.big-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 22px;
+}
+
+/* Condensed card (lista vertical) */
+.condensed-list { display: flex; flex-direction: column; gap: 8px; padding: 0 22px; }
+.cond-card {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: transform 0.15s;
+}
+.cond-card:active { transform: scale(0.99); }
+.cond-icon  {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+  flex-shrink: 0;
+}
+.cond-info { flex: 1; min-width: 0; }
+.cond-name {
+  font: var(--fh3);
+  color: var(--text);
+  margin-bottom: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 14px;
+}
+.cond-meta   { font: var(--fcap); color: var(--text2); }
+.cond-right  { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+.cond-rating { font: 700 12px/1 'Nunito', sans-serif; color: var(--primary); }
+.cond-time   { font: var(--fcap); color: var(--text3); }
+
+/* Pet adopt card (Associação) */
+.pet-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  margin: 0 22px 14px;
+  position: relative;
+  border: 1px solid var(--border);
+}
+.pet-card-img {
+  height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 72px;
+  position: relative;
+}
+.pet-card-new {
+  position: absolute;
+  top: 10px; left: 10px;
+  background: linear-gradient(135deg, var(--success), #4EC584);
+  color: white;
+  font: 900 9.5px/1 'Nunito', sans-serif;
+  padding: 3px 9px;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(126,214,165,0.35);
+  z-index: 2;
+}
+.pet-card-body { padding: 14px; }
+.pet-card-name { font: 900 18px/1 'Nunito', sans-serif; color: var(--text); }
+.pet-card-meta { font: var(--fbody); color: var(--text2); margin-bottom: 10px; }
+
+.pet-tags      { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.pet-tag       {
+  background: var(--surface3);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font: 700 11px/1 'Nunito', sans-serif;
+  color: var(--text2);
+}
+
+.pet-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.pet-status-select {
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 30px 7px 12px;
+  font: 700 13px/1 'Nunito', sans-serif;
+  color: var(--text);
+  background: var(--surface2);
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236B6B6B' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+
+.pet-actions { display: flex; gap: 8px; }
+.pet-btn {
+  flex: 1;
+  padding: 11px;
+  border: none;
+  border-radius: 10px;
+  font: var(--fbtn);
+  cursor: pointer;
+  font-size: 13px;
+}
+.pet-btn.secondary { background: var(--surface3); color: var(--text2); }
+
+/* Fav no card de animal */
+.pet-fav-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.pet-fav-btn {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  flex-shrink: 0;
+}
+.pet-fav-btn svg { width: 16px; height: 16px; }
+.pet-fav-btn.active { border-color: var(--primary); background: var(--primary-dim); }
+.pet-fav-btn.active svg   { fill: var(--primary); stroke: var(--primary); }
+.pet-fav-btn:not(.active) svg { fill: none; stroke: var(--text3); }
+.pet-fav-count { font: 700 12px/1 'Nunito', sans-serif; color: var(--text3); }
+.pet-fav-count.active { color: var(--primary); }
+
+
+/* ─────────────────────────────────────────────
+   5.8 CARROSSEL INFINITO
+   ───────────────────────────────────────────── */
+.carousel-wrap {
+  overflow: hidden;
+  padding: 0 0 4px;
+  position: relative;
+  touch-action: pan-y;
+}
+.carousel-track {
+  display: flex;
+  gap: 10px;
+  padding: 0 22px;
+  cursor: grab;
+  user-select: none;
+  will-change: transform;
+}
+.carousel-track.dragging { cursor: grabbing; }
+
+.mini-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 14px 16px;
+  min-width: 72px;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: transform 0.15s;
+}
+.mini-chip:active { transform: scale(0.96); }
+.mini-chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.mini-chip-icon  { font-size: 24px; }
+.mini-chip-label {
+  font: 700 10px/1 'Nunito', sans-serif;
+  color: var(--text2);
+  white-space: nowrap;
+}
+.mini-chip.active .mini-chip-label { color: rgba(255,255,255,0.9); }
+
+
+/* ─────────────────────────────────────────────
+   5.9 MODAIS & BOTTOM SHEETS
+   ───────────────────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.50);
+  display: flex;
+  align-items: flex-end;
+  z-index: 100;
+}
+
+.bottom-sheet {
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  padding: 24px 22px;
+  width: 100%;
+  padding-bottom: calc(env(safe-area-inset-bottom,0px) + 24px);
+  max-height: 88vh;
+  overflow-y: auto;
+}
+.sheet-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 4px;
+  margin: 0 auto 20px;
+}
+.sheet-title { font: var(--fh2); color: var(--text); margin-bottom: 8px; font-size: 19px; }
+.sheet-desc  { font: var(--fbody); color: var(--text2); line-height: 1.6; margin-bottom: 16px; }
+
+/* Pet details sheet */
+.pds-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.pds-icon   {
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+}
+.pds-title    { font: 900 22px/1 'Nunito', sans-serif; color: var(--text); }
+.pds-subtitle { font: var(--fbody); color: var(--text2); }
+
+.pds-stats { display: flex; gap: 8px; margin-bottom: 10px; }
+.pds-stat  {
+  flex: 1;
+  background: var(--surface3);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+}
+.pds-stat-label { font: 800 9.5px/1 'Nunito', sans-serif; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.pds-stat-value { font: 900 14px/1 'Nunito', sans-serif; color: var(--text); }
+
+.pds-section { font: 900 12px/1 'Nunito', sans-serif; color: var(--text); margin: 14px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+.pds-text    { font: var(--fbody); color: var(--text2); line-height: 1.6; }
+
+/* Inactivate impacts list */
+.impact-list { background: var(--surface3); border-radius: 12px; padding: 14px; margin-bottom: 18px; }
+.impact-item { display: flex; align-items: flex-start; gap: 9px; font: var(--fbody); color: var(--text2); margin-bottom: 8px; line-height: 1.4; }
+.impact-item:last-child { margin-bottom: 0; }
+
+/* Requests sheet */
+.req-item  { background: var(--surface2); border-radius: 14px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--border); }
+.req-header{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.req-name  { font: var(--fh3); color: var(--text); font-size: 14px; }
+.req-meta  { font: var(--fcap); color: var(--text2); margin-bottom: 10px; }
+.req-actions{ display: flex; gap: 8px; }
+.req-btn   { flex: 1; padding: 9px; border: none; border-radius: 10px; font: var(--fbtn); cursor: pointer; font-size: 12px; }
+.req-btn.accept  { background: var(--success-dim); color: var(--success-text); border: 1px solid rgba(126,214,165,0.3); }
+.req-btn.decline { background: var(--error-dim);   color: var(--error-text);   border: 1px solid rgba(242,139,130,0.2); }
+.req-btn.contact { background: var(--primary-dim); color: var(--primary);      border: 1px solid rgba(255,127,80,0.2); }
+
+
+/* ─────────────────────────────────────────────
+   5.10 PLACEHOLDERS DE FASE
+   ───────────────────────────────────────────── */
+.ph-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 28px;
+  text-align: center;
+  gap: 10px;
+  flex: 1;
+}
+.ph-icon  { font-size: 56px; line-height: 1; }
+.ph-title { font: var(--fh2); color: var(--text); font-size: 19px; }
+.ph-desc  { font: var(--fbody); color: var(--text2); line-height: 1.6; max-width: 280px; }
+.ph-badge {
+  font: 900 11px/1 'Nunito', sans-serif;
+  background: var(--primary-dim);
+  color: var(--primary);
+  padding: 4px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255,127,80,0.2);
+  margin-top: 4px;
+}
+
+.ph-menu-item {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 15px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  font: var(--fh3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  transition: transform 0.15s;
+}
+.ph-menu-item:active { transform: scale(0.99); }
+.ph-menu-item .ph-arrow { margin-left: auto; color: var(--text3); }
+
+
+/* ─────────────────────────────────────────────
+   5.11 COMPONENTES MISC
+   ───────────────────────────────────────────── */
+
+/* OTP */
+.otp-row { display: flex; gap: 10px; justify-content: center; margin: 24px 0; }
+.otp-box {
+  width: 52px; height: 60px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 900 24px/1 'Nunito', sans-serif;
+  color: var(--text);
+}
+.otp-box.filled {
+  border-color: var(--primary);
+  background: var(--primary-dim);
+  color: var(--primary);
+}
+
+/* Splash */
+.splash-icon { font-size: 80px; animation: pop 0.6s cubic-bezier(.34,1.56,.64,1); }
+.splash-name { font: 900 42px/1 'Nunito', sans-serif; color: white; letter-spacing: -1.5px; }
+.splash-tag  { font: 600 15px/1 'Nunito', sans-serif; color: rgba(255,255,255,0.78); }
+.splash-bar  { width: 54px; height: 4px; background: rgba(255,255,255,0.22); border-radius: 4px; margin-top: 50px; overflow: hidden; }
+.splash-fill { height: 100%; background: white; border-radius: 4px; animation: loadbar 1.6s ease-in-out infinite; }
+
+/* Role cards (onboarding) */
+.role-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--surface);
+  margin-bottom: 14px;
+}
+.role-card.selected { border-color: var(--primary); background: var(--primary-dim); }
+.role-emoji { font-size: 32px; }
+.role-info  { flex: 1; }
+.role-title { font: var(--fh3); color: var(--text); margin-bottom: 3px; }
+.role-card.selected .role-title { color: var(--primary); }
+.role-desc  { font: var(--fbody); color: var(--text2); line-height: 1.4; }
+.role-check {
+  width: 26px; height: 26px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: white;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.role-card.selected .role-check { background: var(--primary); border-color: var(--primary); }
+
+/* Progress bar onboarding */
+.progress-bar-wrap {
+  background: var(--primary-bg);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+.pb-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+.pb-summary { font: 600 12px/1 'Nunito', sans-serif; color: var(--text2); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pb-summary strong { color: var(--primary); }
+.pb-badge { font: 900 12px/1 'Nunito', sans-serif; color: var(--primary); background: var(--surface); border-radius: 20px; padding: 3px 10px; box-shadow: 0 1px 4px rgba(255,127,80,0.15); flex-shrink: 0; }
+.pb-track { height: 5px; background: rgba(255,127,80,0.15); border-radius: 5px; position: relative; }
+.pb-fill  { height: 100%; background: linear-gradient(90deg, var(--primary-dark), var(--primary)); border-radius: 5px; transition: width 0.4s cubic-bezier(.34,1.56,.64,1); position: relative; }
+.pb-dot   { width: 12px; height: 12px; border-radius: 50%; background: var(--primary); border: 2.5px solid white; box-shadow: 0 0 0 2px var(--primary); position: absolute; right: -6px; top: 50%; transform: translateY(-50%); }
+
+/* Step header */
+.step-header { padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.step-meta   { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.step-label  { font: var(--fcap); color: var(--text2); }
+.step-count  { font: 900 12px/1 'Nunito', sans-serif; color: var(--primary); }
+.step-track  { height: 4px; background: var(--surface3); border-radius: 4px; overflow: hidden; }
+.step-fill   { height: 100%; background: linear-gradient(90deg, var(--primary), var(--primary-light)); border-radius: 4px; transition: width 0.4s; }
+.step-dots   { display: flex; gap: 6px; margin-top: 12px; align-items: center; }
+.step-dot    { display: flex; align-items: center; gap: 5px; font: 600 11px/1 'Nunito', sans-serif; color: var(--text3); }
+.step-dot.done   { color: var(--primary); }
+.step-dot.active { color: var(--primary); font-weight: 900; }
+.step-circle { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font: 900 9px/1 'Nunito', sans-serif; color: var(--text3); flex-shrink: 0; }
+.step-dot.done .step-circle   { background: var(--primary); border-color: var(--primary); color: white; }
+.step-dot.active .step-circle { border-color: var(--primary); color: var(--primary); }
+.step-line   { flex: 1; height: 1px; background: var(--border); }
+
+/* Subcategory grid */
+.subcat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px; }
+.subcat-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 18px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--surface);
+  text-align: center;
+  position: relative;
+}
+.subcat-card.selected { border-color: var(--primary); background: var(--primary-dim); }
+.subcat-check {
+  position: absolute;
+  top: 9px; right: 9px;
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: white;
+}
+.subcat-card.selected .subcat-check { background: var(--primary); border-color: var(--primary); }
+.subcat-emoji { font-size: 28px; }
+.subcat-label { font: var(--fh3); color: var(--text); font-size: 12px; line-height: 1.3; }
+.subcat-card.selected .subcat-label { color: var(--primary); }
+
+/* Pending screen */
+.pending-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  text-align: center;
+  gap: 12px;
+  overflow-y: auto;
+  background: var(--surface);
+}
+
+/* Home hero */
+.home-hero {
+  background: linear-gradient(150deg, var(--primary) 0%, var(--primary-dark) 100%);
+  padding: 16px 22px 22px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.home-hero::after {
+  content: '';
+  position: absolute;
+  width: 160px; height: 160px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+  right: -20px; top: -30px;
+}
+.hero-greeting { font: 600 14px/1 'Nunito', sans-serif; opacity: 0.78; margin-bottom: 2px; }
+.hero-name     { font: 900 22px/1.2 'Nunito', sans-serif; margin-bottom: 8px; }
+.hero-since    { font: 600 10px/1 'Nunito', sans-serif; color: rgba(255,255,255,0.6); margin-bottom: 10px; }
+.hero-badges   { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+
+.search-bar {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+  position: relative;
+  z-index: 1;
+}
+.search-placeholder { font: var(--fbody); color: var(--text3); }
+
+/* Provider stats */
+.stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 18px; }
+.stat-box   { background: rgba(255,255,255,0.07); border-radius: 13px; padding: 14px 10px; text-align: center; border: 1px solid rgba(255,255,255,0.09); }
+.stat-val   { font: 900 22px/1 'Nunito', sans-serif; color: white; margin-bottom: 3px; }
+.stat-lbl   { font: 800 9px/1 'Nunito', sans-serif; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* ─────────────────────────────────────────────
+   5.12 CARD DE COMPROMISSO (appt-item)
+   Base validada no home-owner.
+   Consumido por: home-owner, agenda-owner, pet-detail.
+   Estrutura em 2 linhas de conteúdo + footer, padrão visual
+   alinhado com alg-card/trt-card/lic-card/cir-card (gradiente
+   de cor + barra lateral de 5px), mas aplicado ao card inteiro,
+   não só a um cabeçalho.
+   Coluna de hora (esquerda) e coluna de avatar (direita) têm
+   a MESMA largura fixa (72px), calculada para caber 'DOM · 27/06'
+   (o maior dos 7 dias da semana neste formato) sem quebra.
+   Única divisória interna do card: entre a coluna da hora e a
+   info (.ai-time border-right). Sem outras linhas internas.
+   Variantes de cor via contexto (--ctx-owner,
+   --ctx-provider, --ctx-assoc).
+   ───────────────────────────────────────────── */
+
+/* Card base — container relativo para a barra absoluta de 5px.
+   background-color sólido como base — impede que o gradiente
+   inline (background:linear-gradient) herde o fundo do elemento pai
+   (ex: o hero azul da HO). O gradiente fica por cima deste sólido. */
+.appt-item {
+  background-color: var(--surface);
+  position: relative;
+  border-radius: 16px;
+  margin: 0 20px 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: border-color .15s, opacity .15s, filter .15s;
+}
+.appt-item:active { opacity: .92; }
+
+/* Estados de status (pendente/confirmado/concluído/cancelado) — a cor da
+   borda já não vem destas classes (estavam desincronizadas da barra:
+   .confirmed-item usava --success/verde, enquanto a barra já usava
+   --primary/coral via barColor()). Passa a vir inline, da MESMA função
+   barColor() usada na barra — ver buildApptCard. Fica UMA fonte de cor
+   por status, nunca duas a competir.
+   As classes abaixo continuam a existir só para os estados de
+   SOBREPOSIÇÃO temporal (happening/past/unresolved), que ignoram de
+   propósito a cor do status original. */
+
+/* Estados contextuais — owner (default) */
+.appt-item.is-happening { border-color: var(--ctx-assoc); }
+
+/* Estados contextuais — provider */
+.appt-item.is-happening--provider { border-color: var(--ctx-provider); }
+
+/* Estados contextuais — assoc */
+.appt-item.is-happening--assoc { border-color: var(--ctx-assoc); }
+
+/* Estado: compromisso passado — esmaecido, sem ênfase, sem opção de edição (ver buildApptCard) */
+.appt-item.is-past {
+  opacity: .55;
+  filter: grayscale(.4);
+  border-color: var(--border);
+  cursor: default;
+}
+
+/* Estado: compromisso passado SEM resolução — esmaecido como is-past,
+   mas com alerta (mesma semântica de cor que .ai-status.pending / .unresolved)
+   para continuar a chamar a atenção apesar de já ter passado. Mantém-se
+   clicável (cursor:pointer herdado da base) — ainda precisa de acção. */
+.appt-item.is-past-unresolved {
+  opacity: .7;
+  filter: grayscale(.25);
+  border-color: var(--warning);
+}
+
+/* Estado: card de Histórico (resolvido — done/cancelled/no_show),
+   independente da data. Ao contrário de .is-past, NÃO troca a cor da
+   borda para cinzento neutro nem aplica grayscale — mantém a cor do
+   status (bar/borda/gradiente/badge), só reduz a opacidade do card
+   inteiro, para recuar visualmente sem perder a identificação de cor.
+   Aplicado explicitamente pelo call site (ver Histórico em
+   agenda-owner.html), não calculado centralmente — é uma decisão de
+   APRESENTAÇÃO (onde o card aparece), não de ESTADO do compromisso. */
+.appt-item.is-archived { opacity: .4; filter: grayscale(.5); cursor: default; }
+
+/* Barra colorida — 5px, posicionada de forma absoluta a toda a altura
+   do card (mesmo padrão dos cards de Saúde: alg-card/trt-card/etc.) */
+.ai-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 5px; z-index: 1; }
+
+/* ── Grid principal do conteúdo — 2 colunas de largura fixa (hora/avatar)
+   + 1 coluna flexível (info/pet), 2 linhas.
+   A coluna da hora ABRANGE as duas linhas (grid-row:1/3) com
+   align-self:stretch — por isso o seu conteúdo fica genuinamente
+   centrado em relação ao card todo, não só à primeira linha (era
+   essa a causa raiz do desequilíbrio: a hora só "via" a 1ª linha). */
+/* Linhas da grid com ALTURA FIXA (em vez de auto/implícita) — corrige
+   um bug real encontrado em 30/06/2026: emojis compostos (ex: "✂️",
+   com selector de variação) têm métricas de altura de linha diferentes
+   da fonte normal em alguns motores de renderização mobile (WebView
+   Android via Capacitor), o que fazia um card com "✂️ Cuidados" sair
+   visivelmente mais alto do que um com "🏨 Hospedagem" no dispositivo
+   real, apesar de serem pixel-a-pixel idênticos no Chromium desktop
+   (onde os testes deste projecto são feitos). overflow:hidden no
+   contentor é a rede de segurança: garante altura fixa mesmo que um
+   glifo specific exceda a caixa, em vez de empurrar o card inteiro. */
+.appt-content {
+  display: grid;
+  grid-template-columns: 67px 1fr 67px;
+  grid-template-rows: 32px 18px;
+  row-gap: 1px;
+  padding: 12px 12px 12px 10px;
+  overflow: hidden;
+}
+
+.ai-day     { font: 700 9px/1 'Nunito',sans-serif; color: var(--text3); text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; margin-bottom: 2px; }
+/* Largura medida com a fonte real (Nunito Bold) do projecto: o dia mais
+   largo nesta combinação é "DOM · 27/06" ≈ 57.3px (texto + letter-spacing).
+   Padding assimétrico (1px esq. / 6px dta.) para compensar o facto de o
+   .appt-content já ter 5px de respiro à esquerda (10px padding − 5px da
+   barra) que não existe no lado direito (a divisória está rente à própria
+   caixa) — sem isto, o texto fica mais próximo da divisória do que da
+   barra. Com este ajuste as duas distâncias ficam iguais (6px cada).
+   A borda direita (divisória) agora vem naturalmente do próprio
+   .ai-time, porque ele abrange as duas linhas — já não precisa de ser
+   simulada com um ::after à parte.
+   Largura final = texto(57.3) + padding(1+6) + margem de segurança ≈ 67px. */
+.ai-time    {
+  grid-column: 1; grid-row: 1 / 3; align-self: stretch;
+  text-align: center; border-right: 1px solid var(--border-strong);
+  padding: 2px 6px 2px 1px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+.ai-time-val{ font: 900 11px/1 'Nunito',sans-serif; color: var(--text); white-space: nowrap; }
+.ai-time-dur{ font: 600 10px/1 'Nunito',sans-serif; color: var(--text3); margin-top: 3px; }
+
+/* Linha 1, coluna 2 — serviço + prestador.
+   Altura fixa total (32px, ver grid-template-rows) + cada linha de texto
+   com a sua própria altura/overflow fixos — dupla protecção contra
+   emojis com métrica de linha maior em WebView mobile. */
+.ai-info    { grid-column: 2; grid-row: 1; align-self: center; min-width: 0; padding: 0 4px 0 10px; overflow: hidden; }
+.ai-service { height: 17px; line-height: 17px; overflow: hidden; font: 700 14px/17px 'Nunito',sans-serif; color: var(--text); margin-bottom: 1px; white-space: nowrap; text-overflow: ellipsis; }
+.ai-provider{ height: 14px; line-height: 14px; overflow: hidden; font: 600 11px/14px 'Nunito',sans-serif; color: var(--text2); white-space: nowrap; text-overflow: ellipsis; }
+.ai-client  { height: 14px; line-height: 14px; overflow: hidden; font: 600 11px/14px 'Nunito',sans-serif; color: var(--text2); white-space: nowrap; text-overflow: ellipsis; }
+
+/* Linha 1, coluna 3 — avatar, encostado ao topo */
+.ai-avatar-col { grid-column: 3; grid-row: 1; align-self: start; justify-self: end; display: flex; overflow: hidden; }
+.ai-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; flex-shrink: 0; overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15,23,42,.14);
+}
+
+/* Linha 2, coluna 2 — nome do pet (alinhado com serviço/prestador) */
+.ai-pet { grid-column: 2; grid-row: 2; align-self: center; min-width: 0; padding: 0 4px 0 10px; height: 14px; line-height: 14px; overflow: hidden; font: 600 10px/14px 'Nunito',sans-serif; color: var(--text3); white-space: nowrap; text-overflow: ellipsis; }
+
+/* Linha 2, coluna 3 — preço (reservado/oculto) + status, alinhados com o avatar */
+.ai-pet-right { grid-column: 3; grid-row: 2; align-self: center; justify-self: end; display: flex; align-items: center; gap: 6px; height: 16px; overflow: hidden; }
+
+/* Preço — cor contextual */
+.ai-price           { font: 800 13px/1 'Nunito',sans-serif; color: var(--ctx-owner); }
+.ai-price-hidden    { visibility: hidden; }
+.ai-price--provider { font: 800 13px/1 'Nunito',sans-serif; color: var(--ctx-provider); }
+.ai-price--assoc    { font: 800 13px/1 'Nunito',sans-serif; color: var(--ctx-assoc); }
+
+/* Badges de estado */
+.ai-status          { font: 700 10px/1 'Nunito',sans-serif; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+.ai-status.confirmed{ background: var(--ctx-owner-dim);  color: var(--ctx-owner-dark); }
+.ai-status.pending  { background: var(--warning-dim);  color: var(--warning-text); }
+.ai-status.done     { background: var(--success-dim);  color: var(--success-text); }
+.ai-status.cancelled{ background: var(--error-dim);    color: var(--error-text); }
+.ai-status.happening{ background: var(--ctx-assoc-dim); color: var(--ctx-assoc); }
+.ai-status.unresolved{ background: var(--warning-dim);  color: var(--warning-text); }
+.ai-now-badge       { font: 700 9px/1 'Nunito',sans-serif; color: var(--ctx-owner); background: var(--ctx-owner-dim); padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+
+/* Paginação dots (carrossel) */
+.appt-dots      { display: flex; justify-content: center; gap: 5px; margin-top: 7px; min-height: 8px; }
+.appt-dot       { width: 5px; height: 5px; border-radius: 50%; background: var(--border); transition: background .2s; }
+.appt-dot.active{ background: var(--ctx-owner); }
+.appt-empty-text{ font: 500 12px/1 'Nunito',sans-serif; color: var(--text3); }
+
+/* Agenda row — mantida para retrocompatibilidade, apontar para appt-item em novos módulos */
+.agenda-row {
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  margin: 0 22px 10px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border);
+}
+.ag-time    { text-align: center; min-width: 46px; }
+.ag-time-val{ font: 900 15px/1 'Nunito',sans-serif; color: var(--text); }
+.ag-time-lbl{ font: var(--fcap); color: var(--text3); }
+.ag-bar     { width: 2px; height: 40px; border-radius: 2px; flex-shrink: 0; }
+.ag-service { font: var(--fh3); color: var(--text); margin-bottom: 2px; font-size: 14px; }
+.ag-client  { font: var(--fcap); color: var(--text2); }
+.ag-avatar  { width: 36px; height: 36px; border-radius: 50%; background: var(--primary-dim); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+/* Pending request card */
+.request-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  margin: 0 22px 16px;
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border);
+}
+.request-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.request-title  { font: var(--fh3); color: var(--text); }
+.request-meta   { font: var(--fbody); color: var(--text2); margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.request-actions{ display: flex; gap: 10px; }
+.request-btn    { flex: 1; padding: 12px; border: none; border-radius: var(--radius-sm); font: var(--fbtn); cursor: pointer; }
+.request-btn.accept  { background: linear-gradient(135deg, var(--success), #4EC584); color: white; box-shadow: 0 3px 10px rgba(126,214,165,0.3); }
+.request-btn.decline { background: var(--surface3); color: var(--text2); border: 1px solid var(--border); }
+
+/* Theme toggle (perfil) */
+.theme-toggle-row {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border);
+}
+.toggle-switch {
+  width: 52px; height: 30px;
+  border-radius: 15px;
+  border: none;
+  cursor: pointer;
+  position: relative;
+  background: var(--surface3);
+  transition: background 0.3s;
+  flex-shrink: 0;
+}
+.toggle-switch.on { background: var(--primary); }
+.toggle-knob {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: white;
+  position: absolute;
+  top: 4px; left: 4px;
+  transition: transform 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+}
+.toggle-switch.on .toggle-knob { transform: translateX(22px); }
+
+/* "Ver todas" overlay */
+.all-view {
+  position: absolute;
+  inset: 0;
+  background: var(--surface2);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.32,0,0.67,0);
+}
+.all-view.open { transform: translateY(0); }
+.all-view-header {
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  min-height: 56px;
+}
+.all-view-title { font: var(--fh2); color: var(--text); flex: 1; }
+
+
+/* ─────────────────────────────────────────────
+   6. RESPONSIVIDADE
+   ───────────────────────────────────────────── */
+
+/* Tablet */
+@media (min-width: 480px) {
+  .big-grid { grid-template-columns: repeat(3,1fr); }
+  .home-hero { padding: 20px 28px 28px; }
+}
+
+/* Desktop — centra o app como telefone */
+@media (min-width: 768px) {
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    box-shadow: 0 0 60px rgba(0,0,0,0.15);
+  }
+  html, body { background: #F0F0F0; }
+  [data-theme="dark"] body { background: #141617; }
+  .big-grid { grid-template-columns: repeat(3,1fr); }
+}
+
+@media (min-width: 1024px) {
+  #app { max-width: 420px; }
+}
+
+/* Animações globais */
+@keyframes pop {
+  0%   { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes loadbar {
+  0%   { transform: translateX(-140%); }
+  100% { transform: translateX(280%); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Utilitários */
+.flex-1    { flex: 1; }
+.text-muted{ color: var(--text3); }
+.mt-8  { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mb-8  { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.px-20 { padding-left: 20px; padding-right: 20px; }
+.py-12 { padding-top: 12px; padding-bottom: 12px; }
+
+/* Dias da semana (24/12/2026, regra do Flavio): numa linha de dias, o sábado leva contorno laranja e o domingo
+   contorno vermelho, para se ver logo onde a semana começa e acaba (duas caixas «S» confundiam-se).
+   Contorno por dentro (outline), sem mudar o tamanho nem o estado seleccionado. Preenchimentos, se os houver: pastel. */
+.wd-sat { outline: 1.5px solid #F5A04A; outline-offset: -1.5px; }
+.wd-sun { outline: 1.5px solid #EF5B5B; outline-offset: -1.5px; }
+
+/* Campo de telemóvel único (24/12/2026): guilda-phone.js desenha-o em todos os ecrãs (Dono e Prestador).
+   Mesmas medidas do campo-padrão (.form-input): borda 2px, cantos --radius-sm, fundo --surface2, foco laranja. */
+.gp-phone { display: flex; align-items: center; width: 100%; box-sizing: border-box; border: 2px solid var(--gf-border, var(--border)); border-radius: var(--radius-sm); background: var(--surface2); overflow: hidden; transition: border-color .2s, background .2s, box-shadow .2s; }
+.gp-phone:focus-within { border-color: var(--primary); background: var(--surface); box-shadow: 0 0 0 3px var(--primary-dim); }
+.gp-phone-cc { display: flex; align-items: center; gap: 5px; height: 48px; padding: 0 10px 0 12px; flex-shrink: 0; background: none; border: none; border-right: 2px solid var(--border); cursor: pointer; font: 600 13px/1 'Nunito', sans-serif; color: var(--text); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.gp-phone-cc:active { background: var(--surface); }
+.gp-phone-flag { font-size: 17px; line-height: 1; }
+.gp-phone-code { color: var(--text2); }
+.gp-phone-chev { color: var(--text3); }
+.gp-phone-num { flex: 1; min-width: 0; height: 48px; box-sizing: border-box; padding: 0 14px; border: none; background: transparent; outline: none; font: var(--fbody); color: var(--text); -webkit-appearance: none; }
+.gp-phone-num::placeholder { color: var(--text3); }
+.gp-phone-ov { display: none; position: fixed; inset: 0; z-index: 10050; }
+.gp-phone-ov.open { display: block; }
+.gp-phone-dd { display: none; position: fixed; z-index: 10051; flex-direction: column; max-height: var(--gp-max-h, 320px); background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.15); overflow: hidden; }
+.gp-phone-dd.open { display: flex; }
+.gp-phone-search { flex-shrink: 0; border: none; border-bottom: 1.5px solid var(--border); padding: 12px 16px; font: var(--fbody); color: var(--text); background: var(--surface); outline: none; -webkit-appearance: none; }
+.gp-phone-list { overflow-y: auto; flex: 1; }
+.gp-phone-item { display: flex; align-items: center; gap: 10px; padding: 11px 16px; cursor: pointer; font: var(--fbody); color: var(--text); }
+.gp-phone-item:active, .gp-phone-item.on { background: var(--surface2); }
+.gp-phone-name { flex: 1; }
+.gp-phone-icode { font: 600 13px/1 'Nunito', sans-serif; color: var(--text3); }
+
+/* ═══ Biblioteca de campos (24/12/2026, regra do Flavio) ═══════════════════════════════════════════════════════════
+   Todo o campo da app usa estas classes; o ecrã só decide a posição (margens, largura), nunca o aspecto.
+   Se faltar um tipo de campo, acrescenta-se AQUI primeiro e passa a ser a referência.
+     .gf-input     texto, email, número, data, hora, palavra-passe   (52px de altura)
+     .gf-select    lista de escolha (com a seta)
+     .gf-textarea  texto longo
+     .gf-label     rótulo por cima do campo        .gf-hint  ajuda por baixo        .is-err  campo com erro
+     .gp-phone     telemóvel com indicativo (guilda-phone.js) — as mesmas medidas
+   Medidas = campo de telemóvel aprovado: borda 2px, cantos --radius-sm, fundo --surface2, foco laranja neutro. */
+.gf-input, .gf-select, .gf-textarea {
+  display: block; width: 100%; box-sizing: border-box; margin: 0;
+  height: 52px; padding: 0 14px;
+  border: 2px solid var(--gf-border, var(--border)); border-radius: var(--radius-sm);
+  background-color: var(--surface2); color: var(--text);
+  font: var(--fbody); letter-spacing: normal; text-align: left;
+  outline: none; -webkit-appearance: none; appearance: none;
+  transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+.gf-textarea { height: auto; min-height: 104px; padding: 13px 14px; resize: vertical; }
+.gf-select {
+  padding-right: 38px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+}
+.gf-input::placeholder, .gf-textarea::placeholder { color: var(--text3); opacity: 1; }
+.gf-input:focus, .gf-select:focus, .gf-textarea:focus { border-color: var(--primary); background-color: var(--surface); box-shadow: 0 0 0 3px var(--primary-dim); }
+.gf-input:disabled, .gf-select:disabled, .gf-textarea:disabled, .gf-input[readonly].gf-locked { opacity: .55; cursor: not-allowed; -webkit-text-fill-color: var(--text2); }
+.gf-input.is-err, .gf-select.is-err, .gf-textarea.is-err, .gp-phone.is-err { border-color: var(--error); }
+.gf-input[type="date"], .gf-input[type="time"] { line-height: 48px; }
+.gf-label { display: block; font: 700 11px/1 'Nunito', sans-serif; color: var(--text2); text-transform: uppercase; letter-spacing: .6px; }
+.gf-hint { font: var(--fcap); color: var(--text3); }
+/* Código (PIN, código da app autenticadora, código de partilha): o mesmo campo, centrado e com os dígitos espaçados */
+.gf-input.gf-code { text-align: center; font: 800 20px/1 'Nunito', sans-serif; letter-spacing: .3em; }
+/* Compacto (filtros e tabelas de consulta, ex.: super-admin): o mesmo campo, mais baixo */
+.gf-input.gf-sm, .gf-select.gf-sm { height: 38px; padding: 0 10px; font: 600 13px/1.2 'Nunito', sans-serif; border-radius: 10px; }
+.gf-select.gf-sm { padding-right: 30px; background-position: right 10px center; }
+.gf-textarea.gf-sm { min-height: 64px; padding: 8px 10px; font: 600 13px/1.4 'Nunito', sans-serif; border-radius: 10px; }
+/* Prefixo fixo à esquerda (ex.: «@» do nome de utilizador): <div class="gf-affix"><span class="gf-affix-pre">@</span><input class="gf-input"></div> */
+.gf-affix { position: relative; }
+.gf-affix-pre { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font: var(--fbody); color: var(--text3); pointer-events: none; }
+.gf-affix .gf-input { padding-left: 32px; }
+/* Só de leitura (ex.: o email já escolhido): o mesmo campo, sem foco */
+.gf-input[readonly]:not(.gf-locked) { cursor: default; }
+.gf-input[readonly]:not(.gf-locked):focus { border-color: var(--border); background-color: var(--surface2); box-shadow: none; }
+/* Data com «Hoje» (24/12/2026): guilda-fields.js junta a caixa à direita do rótulo de cada campo de data */
+.gf-label-row { display: flex !important; align-items: center; justify-content: space-between; gap: 10px; }
+.gf-label-txt { min-width: 0; }
+.gf-today { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; cursor: pointer; font: 600 12px/1 'Nunito', sans-serif; color: var(--gf-accent, var(--ctx-owner)); text-transform: none; letter-spacing: 0; }
+.gf-today input { width: 15px; height: 15px; margin: 0; accent-color: var(--gf-accent, var(--ctx-owner)); cursor: pointer; }
+.gf-today-row { display: flex; justify-content: flex-end; margin-bottom: 6px; }
+
+/* ═══ Biblioteca de botões (24/12/2026, regra do Flavio) ═════════════════════════════════════════════════════════
+   O aspecto vem daqui; o ecrã só decide a posição. Se faltar um tipo, entra AQUI primeiro e passa a ser a referência.
+     .gf-btn + .gf-btn-primary    acção principal, na cor do perfil (Dono azul, Prestador ardósia — --gf-ctx)
+               .gf-btn-brand      laranja da marca (ecrãs neutros: entrada, registo)
+               .gf-btn-secondary  Cancelar, Voltar, alternativas
+               .gf-btn-danger     Recusar, Apagar (suave)        .gf-btn-destroy  confirmar o definitivo (cheio)
+               .gf-btn-alert      vermelho do Lost / SOS          .gf-btn-ghost    só texto
+     .gf-btn-sm  pequeno (dentro de cartões e linhas)             .gf-btns  grupo a toda a largura (--cols) */
+.gf-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; box-sizing: border-box; min-height: 48px; margin: 0; padding: 0 18px; border: none; border-radius: 14px; font: 800 14px/1.2 'Nunito', sans-serif; text-align: center; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity .15s, transform .12s, background-color .15s; }
+.gf-btn:active { opacity: .85; transform: scale(.99); }
+.gf-btn:disabled, .gf-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; transform: none; }
+.gf-btn-primary { background: var(--gf-ctx, var(--ctx-owner)); color: var(--gf-ctx-ink, #fff); }
+.gf-btn-brand { background: linear-gradient(135deg, #F4845F 0%, #E8603C 55%, #D44F2A 100%); color: #fff; box-shadow: 0 4px 14px rgba(232,96,60,0.30); }
+.gf-btn-secondary { background: var(--surface2); color: var(--text2); border: 2px solid var(--border); font-weight: 700; }
+.gf-btn-danger { background: var(--error-dim); color: var(--error-text); font-weight: 700; }
+.gf-btn-destroy { background: var(--error); color: #fff; }
+.gf-btn-alert { background: linear-gradient(135deg, #EF4444, #F87171); color: #fff; box-shadow: 0 4px 14px rgba(239,68,68,.30); }
+.gf-btn-ghost { background: transparent; color: var(--text2); font-weight: 700; }
+.gf-btn-sm { width: auto; min-height: 34px; padding: 0 12px; border-radius: 10px; font-size: 12px; gap: 6px; white-space: nowrap; }
+.gf-btns { display: grid; grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr)); gap: 10px; }
+
+/* ═══ Biblioteca de filtros (24/12/2026, regra do Flavio) ═════════════════════════════════════════════════════════
+   <div class="gf-filter"> com <button class="gf-chip"> dentro; o «Todos» (ou equivalente) leva .gf-chip-all.
+   Arrumação (guilda-fields.js): «Todos» sozinho na 1.ª linha; os outros em 2 colunas se forem pares, em 3 se forem
+   ímpares; a última linha incompleta estica para ocupar a largura toda (nunca há buracos).
+   Contador: data-n="12" no botão (o ecrã põe-no quando sabe os números). Escolhido: .active / .on / .sel. */
+.gf-filter { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.gf-filter > .gf-chip { grid-column: span 3; }
+.gf-chip { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; box-sizing: border-box; min-height: 36px; margin: 0; padding: 0 10px; border: 1.5px solid var(--border); border-radius: 50px; background: var(--surface); color: var(--text2); font: 700 12px/1.15 'Nunito', sans-serif; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s, color .15s, border-color .15s; }
+.gf-filter > .gf-chip-all { grid-column: 1 / -1; }
+.gf-chip.active, .gf-chip.on, .gf-chip.sel, .gf-chip[aria-pressed="true"] { background: var(--gf-ctx, var(--ctx-owner)); border-color: transparent; color: var(--gf-ctx-ink, #fff); }
+.gf-chip:active { opacity: .85; }
+.gf-chip[data-n]::after { content: attr(data-n); display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--surface2); color: var(--text3); font: 800 10.5px/1 'Nunito', sans-serif; }
+.gf-chip.active[data-n]::after, .gf-chip.on[data-n]::after, .gf-chip.sel[data-n]::after { background: rgba(255,255,255,0.25); color: inherit; }
+/* Sobre fundo escuro translúcido (janelas escuras da entrada): o mesmo botão, em vidro */
+.gf-btn-glass { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.80); border: 1.5px solid rgba(255,255,255,0.16); font-weight: 700; }
+
+/* Opção de formulário (escolher uma ou várias, dentro de um formulário; não é filtro de lista): .gf-opt, escolhida .sel / .on / .active */
+.gf-opt { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 48px; box-sizing: border-box; margin: 0; padding: 10px 12px; border: 2px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text2); font: 700 13px/1.25 'Nunito', sans-serif; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .15s, background-color .15s, color .15s; }
+.gf-opt.sel, .gf-opt.on, .gf-opt.active { border-color: var(--gf-ctx, var(--ctx-owner)); background: var(--gf-ctx-dim, var(--ctx-owner-dim)); color: var(--gf-ctx-text, var(--ctx-owner)); }
+.gf-opt:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Cartão de escolha (25/12/2026): escolha com ícone, título e subtítulo (tipo de serviço, serviço de uma marcação,
+   atalhos «Usar o meu nome»). Grelha .gf-cards (2 colunas; .full ocupa a linha: a opção mais importante quando o
+   número é ímpar). Escolhido = .sel (borda e fundo do contexto + ✓). Fundo pastel próprio: --gf-card-bg.
+   Sem borda à vista sobre o pastel: --gf-card-line:transparent. .row = ícone ao lado do texto (cartões baixos). .gf-card-more = saída genérica («Outro», «Não sei»): por baixo,
+   a toda a largura, mais discreta. */
+.gf-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.gf-cards > .full, .gf-cards > .gf-card-more { grid-column: 1 / -1; }
+.gf-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; min-height: 56px; box-sizing: border-box; margin: 0; padding: 14px 34px 14px 12px; border: 1.5px solid var(--gf-card-line, var(--gf-border, var(--border))); border-radius: 16px; background: var(--gf-card-bg, var(--surface)); color: var(--text); font: 700 13px/1.25 'Nunito', sans-serif; text-align: left; cursor: pointer; box-shadow: var(--shadow-card); -webkit-tap-highlight-color: transparent; transition: border-color .15s, box-shadow .15s; }
+.gf-card-i { display: block; font-size: 24px; line-height: 1; }
+.gf-card-t { display: block; font: 900 14px/1.25 'Nunito', sans-serif; color: var(--text); margin-top: 3px; }
+.gf-card-t:first-child { margin-top: 0; }
+.gf-card-s { display: block; font: 600 11px/1.4 'Nunito', sans-serif; color: var(--text3); }
+.gf-card.row { flex-direction: row; align-items: center; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+.gf-card.row .gf-card-i { font-size: 20px; }
+.gf-card.row .gf-card-t { margin-top: 0; font-size: 13px; }
+.gf-card.sel { border-color: var(--gf-ctx, var(--ctx-owner)); box-shadow: 0 0 0 1.5px var(--gf-ctx, var(--ctx-owner)) inset, var(--shadow-card); }
+.gf-card.sel::after { content: '✓'; position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--gf-ctx, var(--ctx-owner)); color: var(--gf-ctx-ink, #fff); font: 900 11px/20px 'Nunito', sans-serif; text-align: center; }
+.gf-card.row.sel::after { top: 50%; margin-top: -10px; }
+.gf-card:disabled { opacity: .5; cursor: not-allowed; }
+.gf-card-more { min-height: 40px; padding: 8px 12px; justify-content: center; align-items: center; flex-direction: row; gap: 6px; box-shadow: none; background: transparent; border-style: dashed; color: var(--text3); font: 700 12px/1.2 'Nunito', sans-serif; text-align: center; }
+.gf-card-more .gf-card-t { font: inherit; color: inherit; margin: 0; }
+.gf-card-more.sel { color: var(--gf-ctx-text, var(--ctx-owner)); background: var(--gf-ctx-dim, var(--ctx-owner-dim)); }
+.gf-card-more.sel::after { display: none; }
+[data-theme="dark"] .gf-card { background: var(--surface); border-color: var(--gf-card-ink, var(--border)); }
+
+/* Lista de escolha (24/12/2026, regra do Flavio): escolhas longas ou múltiplas. Toca no campo → abre a lista →
+   escolhe um de cada vez; o escolhido aparece por baixo (com ✕ para tirar) e fica riscado na lista.
+   Desenhada por GuildaPick (guilda-fields.js). Escolhas curtas (2 a 4, uma resposta) ficam à vista (gf-opt). */
+.gf-pick { display: grid; gap: 8px; min-width: 0; }
+.gf-pick-btn { text-align: left; color: var(--text3); }
+.gf-pick-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.gf-pick-items:empty { display: none; }
+.gf-pick-item { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 36px; box-sizing: border-box; padding: 0 6px 0 12px; border-radius: 18px; background: var(--gf-ctx-dim, var(--ctx-owner-dim)); color: var(--gf-ctx-text, var(--ctx-owner)); font: 700 12.5px/1.2 'Nunito', sans-serif; }
+.gf-pick-item.sev { background: var(--error-dim); color: var(--error-text); }
+.gf-pick-item span { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; padding: 6px 0; }
+.gf-pick-item button { flex-shrink: 0; width: 26px; height: 26px; border: none; border-radius: 50%; background: transparent; color: inherit; font: 800 13px/1 'Nunito', sans-serif; cursor: pointer; }
+.gf-pick-item button:active { background: rgba(0,0,0,.06); }
+.gf-pick-ov { display: none; position: fixed; inset: 0; z-index: 10050; }
+.gf-pick-ov.open { display: block; }
+.gf-pick-dd { display: none; position: fixed; z-index: 10051; flex-direction: column; max-height: var(--gp-max-h, 340px); background: var(--surface); border: 1.5px solid var(--border); border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,.15); overflow: hidden; }
+.gf-pick-dd.open { display: flex; }
+.gf-pick-dd-list { overflow-y: auto; flex: 1; }
+.gf-pick-grp { padding: 10px 16px 4px; font: 800 10.5px/1.2 'Nunito', sans-serif; letter-spacing: .6px; text-transform: uppercase; color: var(--text3); }
+.gf-pick-opt { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 11px 16px; border: none; background: transparent; text-align: left; font: var(--fbody); color: var(--text); cursor: pointer; }
+.gf-pick-opt:active { background: var(--surface2); }
+.gf-pick-opt.done { color: var(--text3); text-decoration: line-through; cursor: default; }
+.gf-pick-opt.sev:not(.done) { color: var(--error-text); }
+.gf-pick-opt small { margin-left: auto; display: inline-block; color: var(--text3); text-decoration: none; font-size: 11.5px; }
+
+/* Interruptor (24/12/2026): ligar/desligar (ex.: mostrar um bloco opcional da ficha). <button class="gf-switch" role="switch" aria-checked="false"> */
+.gf-switch { position: relative; flex-shrink: 0; width: 44px; height: 26px; margin: 0; padding: 0; border: none; border-radius: 13px; background: var(--border); cursor: pointer; transition: background-color .2s; -webkit-tap-highlight-color: transparent; }
+.gf-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.gf-switch[aria-checked="true"] { background: var(--gf-ctx, var(--ctx-owner)); }
+.gf-switch[aria-checked="true"]::after { transform: translateX(18px); }
+.gf-switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .gf-switch, .gf-switch::after { transition: none; } }
+.gf-switch.is-alert[aria-checked="true"] { background: var(--error); }
+/* Linha com interruptor (25/12/2026): texto + interruptor, a linha toda é tocável. O estado vive no aria-checked
+   do .gf-switch (o ecrã actualiza-o). <button type="button" class="gf-switch-row" onclick="…">
+   <span class="gf-switch-row-t">Texto<small>apoio opcional</small></span><span class="gf-switch" aria-checked="false"></span></button>
+   .is-alert = ligado a vermelho (ex.: «urgente»). O ecrã só dá a posição (margens). */
+.gf-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box; margin: 0; padding: 12px 14px; border: 1.5px solid var(--gf-border, var(--border)); border-radius: 12px; background: var(--surface2); color: var(--text); font: 700 13px/1.3 'Nunito', sans-serif; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gf-switch-row-t small { display: block; margin-top: 2px; font: 600 11px/1.4 'Nunito', sans-serif; color: var(--text3); }
+.gf-switch-row .gf-switch { pointer-events: none; }
