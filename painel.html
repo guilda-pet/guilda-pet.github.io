@@ -1,121 +1,149 @@
 <!DOCTYPE html>
-<!-- Super-admin na web (25/12/2026): entrada do painel de administração em guildapet.com/painel.html.
-     O painel é o mesmo da app (super-admin.html, copiado pelo gerador do site); esta página faz a parte do shell:
-     entrada, dois passos OBRIGATÓRIOS, confirmação de administrador no servidor (is_current_user_admin), fim de sessão
-     por inactividade (30 min). Os dados continuam protegidos no servidor (RLS, dois passos, funções só para admin):
-     esta página não dá acesso a nada que a conta não tenha. Fora dos motores de busca e sem ligação no site. -->
 <html lang="pt-PT">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<title>Guilda Pet · Painel</title>
+<title>Guilda Pet</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <style>
   :root { --bg:#0B1220; --card:#121B2E; --line:#22304A; --ink:#E8EDF5; --ink2:#A9B4C6; --brand:#E8603C; --err:#F28B82; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; background: var(--bg); color: var(--ink); font: 500 15px/1.5 'Segoe UI', system-ui, sans-serif; }
-  #login { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
-  .card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 28px 22px; display: grid; gap: 12px; }
-  .brand { display: flex; align-items: center; gap: 10px; font: 800 17px/1.2 'Segoe UI', system-ui, sans-serif; }
+  .wrap { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  .card { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 28px 22px; display: grid; gap: 12px; text-align: center; }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 10px; font: 800 17px/1.2 'Segoe UI', system-ui, sans-serif; }
   .brand img { width: 34px; height: 34px; }
   h1 { margin: 6px 0 0; font: 800 20px/1.25 'Segoe UI', system-ui, sans-serif; }
-  p.sub { margin: 0; color: var(--ink2); font-size: 13.5px; }
   label { font: 700 12px/1 'Segoe UI', system-ui, sans-serif; color: var(--ink2); text-transform: uppercase; letter-spacing: .5px; margin-top: 4px; }
-  input { width: 100%; height: 48px; padding: 0 14px; border-radius: 12px; border: 2px solid var(--line); background: #0E1626; color: var(--ink); font: 500 15px/1 'Segoe UI', system-ui, sans-serif; outline: none; }
+  input { width: 100%; height: 48px; padding: 0 14px; text-align: center; border-radius: 12px; border: 2px solid var(--line); background: #0E1626; color: var(--ink); font: 500 15px/1 'Segoe UI', system-ui, sans-serif; outline: none; }
   input:focus { border-color: var(--brand); }
+  input.code { letter-spacing: .35em; font: 800 24px/1 ui-monospace, Consolas, monospace; }
   button.go { height: 48px; border: 0; border-radius: 14px; background: var(--brand); color: #fff; font: 800 15px/1 'Segoe UI', system-ui, sans-serif; cursor: pointer; margin-top: 6px; }
   button.go:disabled { opacity: .5; cursor: default; }
+  button.link { border: 0; background: none; color: var(--ink2); font: 700 13px/1.2 'Segoe UI', system-ui, sans-serif; text-decoration: underline; cursor: pointer; }
   .err { color: var(--err); font-size: 13.5px; min-height: 1em; }
-  .note { color: var(--ink2); font-size: 12px; }
   #app { position: fixed; inset: 0; display: none; }
   #app iframe { width: 100%; height: 100%; border: 0; display: block; }
   #out { position: fixed; right: 12px; bottom: 12px; z-index: 5; height: 36px; padding: 0 14px; border-radius: 18px; border: 1px solid var(--line); background: rgba(18,27,46,.92); color: var(--ink2); font: 700 12.5px/1 'Segoe UI', system-ui, sans-serif; cursor: pointer; display: none; }
 </style>
-<script src="env.js"></script>
-<script src="supabase-client.js"></script>
-<script src="guilda-mfa.js"></script>
 </head>
 <body>
-<div id="login">
-  <form class="card" id="f" autocomplete="on">
+<div class="wrap" id="step-pw">
+  <form class="card" id="f-pw" autocomplete="on">
     <div class="brand"><img src="escudo-96.png" alt="">Guilda Pet</div>
-    <h1>Painel de administração</h1>
-    <p class="sub">Só para a conta de administrador. Pede o código da app autenticadora.</p>
+    <h1>Entrar</h1>
     <label for="em">Email</label>
     <input id="em" type="email" autocomplete="username" required>
     <label for="pw">Palavra-passe</label>
     <input id="pw" type="password" autocomplete="current-password" required>
     <button class="go" id="go" type="submit">Entrar</button>
     <div class="err" id="err" role="alert"></div>
-    <div class="note">A sessão termina sozinha depois de 30 minutos sem actividade.</div>
   </form>
 </div>
-<div id="app"><iframe id="frame" title="Painel"></iframe></div>
+<div class="wrap" id="step-code" style="display:none;">
+  <form class="card" id="f-code" autocomplete="off">
+    <div class="brand"><img src="escudo-96.png" alt="">Guilda Pet</div>
+    <label for="code">Código</label>
+    <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+    <button class="go" id="go2" type="submit">Confirmar</button>
+    <div class="err" id="err2" role="alert"></div>
+    <button class="link" id="back" type="button">Voltar</button>
+  </form>
+</div>
+<div id="app"><iframe id="frame" title="Guilda Pet"></iframe></div>
 <button id="out" type="button">Terminar sessão</button>
 <script>
 (function () {
   'use strict';
-  var SC = window.SupabaseClient, $ = function (id) { return document.getElementById(id); };
-  // Ligar ao servidor (o mesmo que o index.html da app faz no arranque)
-  try { if (SC && window.SUPABASE_URL && window.SUPABASE_ANON_KEY) SC.init(window.SUPABASE_URL, window.SUPABASE_ANON_KEY); } catch (eI) { console.error('[painel] init', eI); }
-  var api = { request: function (m, p, b) { return SC.authRequest(m, p, b); }, token: function () { return SC.accessToken(); }, save: function (d) { SC.adoptAuthSession(d); } };
-  function err(t) { $('err').textContent = t || ''; }
-  function busy(on) { $('go').disabled = on; $('go').textContent = on ? 'A verificar…' : 'Entrar'; }
+  var URL_ = 'https://hkttsiuyfiseqzfouzbl.supabase.co', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhrdHRzaXV5ZmlzZXF6Zm91emJsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg2MTAxMDgsImV4cCI6MjA5NDE4NjEwOH0.8RSjjvZ3HisrkQVLYutA5p8EexYlCOz6mByb7m7y-MA', BUCKET = 'admin-panel';
+  var $ = function (id) { return document.getElementById(id); };
+  var S = null, FACTOR = null;
 
-  // Depois da palavra-passe: dois passos obrigatórios e confirmação de administrador no servidor
-  async function gate() {
-    var st = await GuildaMFA.status(api);
-    if (st.error) throw new Error('rede');
-    if (!st.active) { await out(); err('Na web, o painel exige os dois passos. Liga-os na app (Definições › Autenticação em dois passos) e volta a entrar.'); return false; }
-    var fx = await GuildaMFA.needed(api);
-    if (fx && !(await GuildaMFA.ask(api, fx, { color: '#E8603C' }))) { await out(); err('Código não confirmado.'); return false; }
-    var a = await SC.checkIsAdmin();
-    if (!a || a.data !== true) { await out(); err('Esta conta não tem acesso ao painel.'); return false; }
-    return true;
+  function show(id) { ['step-pw', 'step-code'].forEach(function (x) { $(x).style.display = x === id ? 'flex' : 'none'; }); }
+  function err(id, t) { $(id).textContent = t || ''; }
+  function busy(id, on, txt) { $(id).disabled = on; $(id).textContent = txt; }
+  async function req(method, path, body, token) {
+    var h = { apikey: KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (token || KEY) };
+    var r = await fetch(URL_ + path, { method: method, headers: h, body: body ? JSON.stringify(body) : undefined });
+    var d = null; try { d = await r.json(); } catch (e) {}
+    return { ok: r.ok, status: r.status, data: d };
   }
-  function openPanel() {
-    $('login').style.display = 'none'; $('app').style.display = 'block'; $('out').style.display = 'block';
-    var fr = $('frame'); fr.src = 'super-admin.html';
+  function netMsg(e) { return navigator.onLine === false || /fetch|network/i.test(String(e && e.message)) ? 'Sem ligação. Tenta de novo.' : 'Não foi possível entrar. Tenta de novo.'; }
+  async function signOut() {
+    try { if (S) await req('POST', '/auth/v1/logout', {}, S.access_token); } catch (e) {}
+    try { localStorage.removeItem('guilda_supabase_session'); } catch (e) {}
+    location.replace(location.pathname);
+  }
+
+  $('f-pw').addEventListener('submit', async function (e) {
+    e.preventDefault(); err('err'); busy('go', true, 'A entrar…');
+    try {
+      var r = await req('POST', '/auth/v1/token?grant_type=password', { email: $('em').value.trim(), password: $('pw').value });
+      if (!r.ok || !r.data || !r.data.access_token) { err('err', r.status === 400 ? 'Email ou palavra-passe incorrectos.' : 'Não foi possível entrar. Tenta de novo.'); return; }
+      S = r.data; $('pw').value = '';
+      var u = await req('GET', '/auth/v1/user', null, S.access_token);
+      var f = ((u.data && u.data.factors) || []).filter(function (x) { return x.factor_type === 'totp' && x.status === 'verified'; })[0];
+      if (!f) { await req('POST', '/auth/v1/logout', {}, S.access_token); S = null; err('err', 'Esta conta não tem acesso.'); return; }
+      FACTOR = f.id; show('step-code'); $('code').focus();
+    } catch (ex) { console.error('[painel]', ex); err('err', netMsg(ex)); }
+    finally { busy('go', false, 'Entrar'); }
+  });
+
+  $('code').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 6); if (this.value.length === 6) $('f-code').requestSubmit(); });
+  $('back').addEventListener('click', function () { signOut(); });
+  $('f-code').addEventListener('submit', async function (e) {
+    e.preventDefault(); err('err2');
+    var code = $('code').value.replace(/\D/g, '');
+    if (code.length !== 6 || $('go2').disabled) return;
+    busy('go2', true, 'A confirmar…');
+    try {
+      var c = await req('POST', '/auth/v1/factors/' + FACTOR + '/challenge', {}, S.access_token);
+      var v = c.ok ? await req('POST', '/auth/v1/factors/' + FACTOR + '/verify', { challenge_id: c.data && c.data.id, code: code }, S.access_token) : c;
+      if (!v.ok || !v.data || !v.data.access_token) { err('err2', 'Código errado ou expirado.'); $('code').value = ''; return; }
+      v.data.user = v.data.user || S.user; S = v.data;
+      var a = await req('POST', '/rest/v1/rpc/is_current_user_admin', {}, S.access_token);
+      if (!a.ok || a.data !== true) { err('err2', 'Esta conta não tem acesso.'); setTimeout(signOut, 1500); return; }
+      await openPanel();
+    } catch (ex) { console.error('[painel]', ex); err('err2', netMsg(ex)); }
+    finally { busy('go2', false, 'Confirmar'); }
+  });
+
+  async function privateFile(name) {
+    var r = await fetch(URL_ + '/storage/v1/object/authenticated/' + BUCKET + '/' + name, { headers: { apikey: KEY, Authorization: 'Bearer ' + S.access_token } });
+    if (!r.ok) throw new Error('private ' + r.status);
+    return await r.text();
+  }
+  async function openPanel() {
+    var client = await privateFile('client.js'), html = await privateFile('admin.html');
+    await new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = URL.createObjectURL(new Blob([client], { type: 'text/javascript' }));
+      s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+    window.SupabaseClient.init(URL_, KEY);
+    window.SupabaseClient.adoptAuthSession(S);
+    $('step-code').style.display = 'none'; $('app').style.display = 'block'; $('out').style.display = 'block';
+    var fr = $('frame');
     fr.onload = function () { try { fr.contentWindow.postMessage({ type: 'INIT', state: { theme: 'dark' } }, '*'); watchIdle(fr); } catch (e) {} };
-  }
-  async function out() {
-    try { await SC.signOut(); } catch (e) {}
-    $('frame').src = 'about:blank'; $('app').style.display = 'none'; $('out').style.display = 'none'; $('login').style.display = 'flex';
+    fr.srcdoc = html;
   }
 
-  // Fim de sessão por inactividade (30 min), contando também a actividade dentro do painel
   var last = Date.now();
   function bump() { last = Date.now(); }
   ['mousemove', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) { document.addEventListener(ev, bump, { passive: true }); });
   function watchIdle(fr) { try { ['mousemove', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) { fr.contentWindow.document.addEventListener(ev, bump, { passive: true, capture: true }); }); } catch (e) {} }
-  setInterval(function () { if ($('app').style.display === 'block' && Date.now() - last > 30 * 60000) { out(); err('A sessão terminou por inactividade. Entra de novo.'); } }, 30000);
+  setInterval(function () { if ($('app').style.display === 'block' && Date.now() - last > 30 * 60000) signOut(); }, 30000);
 
-  // Mensagens do painel (o mesmo protocolo do shell da app): voltar = terminar sessão; avisos; READY
   window.addEventListener('message', function (e) {
     if (e.source !== $('frame').contentWindow) return;
     var d = e.data || {};
     if (d.type === 'READY') { try { $('frame').contentWindow.postMessage({ type: 'INIT', state: { theme: 'dark' } }, '*'); } catch (eI) {} }
-    else if (d.type === 'NAVIGATE') { out(); }
+    else if (d.type === 'NAVIGATE') { signOut(); }
   });
-
-  $('out').addEventListener('click', function () { out(); });
-  $('f').addEventListener('submit', async function (e) {
-    e.preventDefault(); err(''); busy(true);
-    try {
-      var r = await SC.signIn({ email: $('em').value.trim(), password: $('pw').value });
-      if (r.error) { err('Email ou palavra-passe incorrectos.'); return; }
-      $('pw').value = '';
-      if (await gate()) openPanel();
-    } catch (ex) { console.error('[painel] entrar', ex); err('Sem ligação. Tenta de novo.'); }
-    finally { busy(false); }
-  });
-
-  // Sessão já aberta neste navegador: volta a passar pela verificação completa
-  (async function () {
-    try { if (SC && SC.isAuthenticated && SC.isAuthenticated() && (await gate())) openPanel(); } catch (e) {}
-  })();
+  $('out').addEventListener('click', function () { signOut(); });
+  try { localStorage.removeItem('guilda_supabase_session'); } catch (e) {}
 })();
 </script>
 </body>
